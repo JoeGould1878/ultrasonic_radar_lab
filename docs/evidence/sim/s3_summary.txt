@@ -156,7 +156,7 @@ SC8 SPEED (Joe 27/11). Final config, resweeps ON every 10 s.
     tried: lock_loop already does that (go_sector uses the resweep's cluster).
     Result: no better. In the back-and-forth movement the speed only drops at a turnaround, so
     the deferred resweep fires there and the target then moves away at full speed during it.
-    Defer helps only a target that really stops (a still target still gets every resweep, see below).
+    A hand that pauses (S3-A6) was not simulated; a still target still gets every resweep (below).
 3c  Speed table, 8 runs each (tangential: 60 s moving; radial: from 45 cm until 140 cm). The runs
     differ only in sensor noise (same movement and resweep timing): see the phase check below.
     case                     config                 locked % worst run resweeps kept/all switched deferred  losses (cause, plan)

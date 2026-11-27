@@ -1072,7 +1072,7 @@ def summary(cfg, timing, P, eq, sc, st, bsw, off, rm, fl, fol, rsw, bd, spd, phs
     p("    tried: lock_loop already does that (go_sector uses the resweep's cluster).")
     p("    Result: no better. In the back-and-forth movement the speed only drops at a turnaround, so")
     p("    the deferred resweep fires there and the target then moves away at full speed during it.")
-    p("    Defer helps only a target that really stops (a still target still gets every resweep, see below).")
+    p("    A hand that pauses (S3-A6) was not simulated; a still target still gets every resweep (below).")
     p("3c  Speed table, 8 runs each (tangential: 60 s moving; radial: from 45 cm until 140 cm). The runs")
     p("    differ only in sensor noise (same movement and resweep timing): see the phase check below.")
     p(f"    {'case':24s} {'config':22s} {'locked %':>8s} {'worst run':>9s} {'resweeps kept/all':>17s} "
