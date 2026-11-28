@@ -1,6 +1,6 @@
 S3 lock-on simulation (sim/lock_sim.py). Real C components in the loop; S2 physics.
-Config (app_config.h): step 2 deg, arc 15-165, ping 60 ms, dist_tol 8 cm, min_bins 2, confirm 2, sector_half 15, lost_pings 9, resweep 10 s, bridge 1, gate = sector_half.
-Experiment controller with all switches off vs lock_loop: 4002 pings, 0 differences.
+Config (app_config.h): step 2 deg, arc 15-165, ping 60 ms, dist_tol 8 cm, min_bins 2, confirm 2, sector_half 15, lost_pings 9, resweep 0 s, bridge 1, gate = sector_half.
+Experiment controller with all switches off vs lock_loop: 8004 pings, 0 differences.
 
 C = Python on the S2 logs (host_tests/test_scenes, max age = ONE pass there; firmware uses pass + ping):
   bridge 0: 190 of 190 passes match (154 with a cluster, 36 with none)
@@ -10,24 +10,24 @@ C = Python on the S2 logs (host_tests/test_scenes, max age = ONE pass there; fir
 
 STATIC T1 in LOCK (10 runs x 30 s each; error = sector-pass centre vs truth)
   case             bridge  lock<=2 passes worst passes err mean err max edge % losses
-  T1 15 deg 50 cm       0          10/10            2     3.99    6.00   96.1      0
-  T1 30 deg 50 cm       0          10/10            2     0.57    6.00    0.0      0
-  T1 60 deg 50 cm       0          10/10            2     0.52    4.00    0.0      0
-  T1 90 deg 50 cm       0          10/10            2     0.28    4.00    0.0      0
+  T1 15 deg 50 cm       0          10/10            2     3.97    6.00   96.1      0
+  T1 30 deg 50 cm       0          10/10            2     0.60    6.00    0.0      0
+  T1 60 deg 50 cm       0          10/10            2     0.59    5.00    0.0      0
+  T1 90 deg 50 cm       0          10/10            2     0.36    4.00    0.0      0
   T1 120 deg 50 cm      0          10/10            2     0.52    5.00    0.0      0
-  T1 150 deg 50 cm      0          10/10            2     0.22    4.00    0.0      0
-  T1 165 deg 50 cm      0          10/10            2     4.08    7.00   94.2      0
-  T1 90 deg 100 cm      0          10/10            2     0.47    4.00    0.0      0
+  T1 150 deg 50 cm      0          10/10            2     0.38    4.00    0.0      0
+  T1 165 deg 50 cm      0          10/10            2     4.09    7.00   92.1      0
+  T1 90 deg 100 cm      0          10/10            2     0.44    4.00    0.0      0
   T1 90 deg 150 cm      0           6/10            6     2.81    6.00    0.0     11
-  T1 15 deg 50 cm       1          10/10            2     3.99    5.00   99.1      0
-  T1 30 deg 50 cm       1          10/10            2     0.06    1.00    0.0      0
-  T1 60 deg 50 cm       1          10/10            2     0.04    1.00    0.0      0
-  T1 90 deg 50 cm       1          10/10            2     0.02    1.00    0.0      0
-  T1 120 deg 50 cm      1          10/10            2     0.04    1.00    0.0      0
-  T1 150 deg 50 cm      1          10/10            2     0.02    1.00    0.0      0
-  T1 165 deg 50 cm      1          10/10            2     4.00    5.00   98.7      0
-  T1 90 deg 100 cm      1          10/10            2     0.05    1.00    0.0      0
-  T1 90 deg 150 cm      1           8/10            6     2.56    6.00    0.0      8
+  T1 15 deg 50 cm       1          10/10            2     3.99    5.00   98.2      0
+  T1 30 deg 50 cm       1          10/10            2     0.07    2.00    0.0      0
+  T1 60 deg 50 cm       1          10/10            2     0.06    1.00    0.0      0
+  T1 90 deg 50 cm       1          10/10            2     0.04    1.00    0.0      0
+  T1 120 deg 50 cm      1          10/10            2     0.05    1.00    0.0      0
+  T1 150 deg 50 cm      1          10/10            2     0.03    1.00    0.0      0
+  T1 165 deg 50 cm      1          10/10            2     4.00    5.00   97.4      0
+  T1 90 deg 100 cm      1          10/10            2     0.04    1.00    0.0      0
+  T1 90 deg 150 cm      1           8/10            6     2.49    6.00    0.0     10
 
 BRIDGING in SWEEP (Python rule = C): nearest-cluster edge-midpoint error, T1 at 30-150 deg x 50/100/150 cm
   bridge 0: mean 0.40 deg, 95th pct 3.0, worst 6.0, passes > 5 deg 5/600, passes with no cluster 0
@@ -57,7 +57,7 @@ SECTOR_HALF: centred, then the target jumps off-centre at 20 s (resweeps off, 10
     20   14  10/10       0.11 /  1.00            0.0         0.80            40.0                 2
 
 REMOVAL and LOST_PINGS (removal: 10 runs; false losses: still T1, 5 runs x ~60 s locked)
-  lost_pings  3: back to full sweep worst 695 ms, mean 338 ms (never: 0); false losses per run: normal 0.0, noisy 0.6
+  lost_pings  3: back to full sweep worst 695 ms, mean 338 ms (never: 0); false losses per run: normal 0.0, noisy 0.2
   lost_pings  6: back to full sweep worst 1503 ms, mean 752 ms (never: 0); false losses per run: normal 0.0, noisy 0.0
   lost_pings  9: back to full sweep worst 1503 ms, mean 1016 ms (never: 0); false losses per run: normal 0.0, noisy 0.0
   lost_pings 12: back to full sweep worst 1563 ms, mean 1022 ms (never: 0); false losses per run: normal 0.0, noisy 0.0
@@ -117,7 +117,7 @@ FOLLOWING (resweeps off; 8 runs; tangential = along the 50 cm arc, 45-135 deg; S
     EXP F2 lead            locked 100.0 %  losses/min  0.0  err mean/max  0.0/ 1.0  [no losses]
     EXP (e) jump-in        locked 100.0 %  losses/min  0.0  err mean/max  0.0/ 1.0  [no losses]
 
-RESWEEP every 10 s (8 runs x 60 s), firmware with fix (b)+(c) (749592d). Still + closer object was the
+RESWEEP every 10 s (the rejected setting, forced here; 8 runs x 60 s), fix (b)+(c) (749592d). Still + closer object was the
 'nearest cluster across the full arc' case, NOT a movement failure. 'kept' = same object after the
 resweep; 'SWITCHED' = still LOCKED but silently on another object (counted as a failure). The runs that
 chose (b)+(c) over (a) (firmware before the fix, (c), (a), (b)) are in 91190ea's s3_summary.txt.
@@ -134,7 +134,7 @@ chose (b)+(c) over (a) (firmware before the fix, (c), (a), (b)) are in 91190ea's
       tangential 5 cm/s                                kept  8/16, SWITCHED object  0 (lost: ping 0, gate 8, no cluster 0)  locked  60.9 %
       tangential 10 cm/s                               kept  0/ 8, SWITCHED object  0 (lost: ping 0, gate 8, no cluster 0)  locked  29.1 %
 
-SC8 SPEED (Joe 27/11). Final config, resweeps ON every 10 s.
+SC8 SPEED (Joe 27/11). Final config, resweeps ON every 10 s (forced: the rejected setting; the option taken is below).
 3a  Where the time goes, tangential 5 cm/s, 8 runs x 60 s (same runs as the RESWEEP table above).
     % of the 60 s; walk-in = SECTOR plan, beam still walking back into the sector from the end of the
     full pass / resweep. Unlocked time is charged to the loss that started it.
@@ -180,9 +180,48 @@ SC8 SPEED (Joe 27/11). Final config, resweeps ON every 10 s.
     radial away 5 cm/s       EXP defer > 3 deg/s       100.0     100.0        8/8               0        0  none
     radial away 10 cm/s      EXP defer > 3 deg/s       100.0     100.0        0/0               0        0  none
     still                    EXP defer > 3 deg/s       100.0     100.0       24/24              0        0  none
-    Phase check (firmware): tangential, movement starting at 10, 11 ... 19 s (10 runs x 60 s):
+    Phase check (firmware, resweeps on): tangential, movement starting at 10, 11 ... 19 s (10 runs x 60 s):
       2 cm/s: mean 100.0 %, worst 100.0 %   [100 100 100 100 100 100 100 100 100 100]
       2.5 cm/s: mean  88.8 %, worst  80.7 %   [100 100 100 82 81 85 85 85 85 85]
       3 cm/s: mean  77.5 %, worst  70.4 %   [85 91 79 78 77 76 74 72 70 70]
     firmware: highest tangential speed with every run 100 % locked: 2 cm/s; >= 95 %: 2 cm/s; radial 100 %: 10 cm/s (highest tested)
     EXP defer > 3 deg/s: highest tangential speed with every run 100 % locked: 2 cm/s; >= 95 %: 2 cm/s; radial 100 %: 10 cm/s (highest tested)
+
+SC8 OPTION 2 (resweeps off)  Joe 27/11, team agreed: no resweeps while locked, SC8 speed 5 cm/s.
+Final config: bridge 1, lost_pings 9, fix (b)+(c), resweep 0 s (= APP_LOCK_RESWEEP_S 0), sector_half 15, dist_tol 8, min_bins 2, confirm 2.
+8 runs per case. Tangential/radial: movement starts at 10 s + offset 0.00, 1.29, 2.57, 3.86, 5.14, 6.43, 7.71, 9.00 s (phase of the back-and-forth; runs also differ in
+sensor noise). Tangential: 60 s of movement along the 50 cm arc, 45-135 deg, never pausing (S3-A6).
+Radial: from 45 cm until 140 cm. % locked = share of the movement time with the state LOCKED.
+    case                   locked % mean worst run losses  loss causes (cause, plan)
+    tangential 2 cm/s              100.0     100.0      0  none
+    tangential 3 cm/s              100.0     100.0      0  none
+    tangential 4 cm/s              100.0     100.0      0  none
+    tangential 5 cm/s              100.0     100.0      0  none
+    tangential 6 cm/s              100.0     100.0      0  none
+    tangential 8 cm/s              100.0     100.0      0  none
+    tangential 10 cm/s             100.0     100.0      0  none
+    tangential 12 cm/s              18.4       9.7     25  on_pass no cluster (sector): 19; on_ping misses (sector): 6
+    tangential 15 cm/s              16.6       6.5     25  on_pass no cluster (sector): 12; on_ping misses (sector): 13
+    radial away 5 cm/s             100.0     100.0      0  none
+    radial away 10 cm/s            100.0     100.0      0  none
+    per run, tangential: 2: 100 100 100 100 100 100 100 100; 3: 100 100 100 100 100 100 100 100; 4: 100 100 100 100 100 100 100 100; 5: 100 100 100 100 100 100 100 100; 6: 100 100 100 100 100 100 100 100; 8: 100 100 100 100 100 100 100 100; 10: 100 100 100 100 100 100 100 100; 12: 22 17 10 22 26 17 10 22; 15: 14 22 16 6 19 7 26 22
+  Removal (back to a FULL plan after the tube is taken away, SC8: < 2 s):
+    still                8 runs timed (0 not locked at removal), worst 1672 ms, mean 1086 ms, never 0
+    tangential 5 cm/s    8 runs timed (0 not locked at removal), worst 1741 ms, mean 973 ms, never 0
+  Empty scene, 2 min x 10 runs, false locks (SC8: 0): normal 0, noisy 0
+  Lock within 2 passes (FULL passes up to the one that locked), T1 at 50 cm, 8 runs each:
+    bearing (deg)         15    30    45    60    75    90   105   120   135   150   165
+    locked <= 2 passes   8/8   8/8   8/8   8/8   8/8   8/8   8/8   8/8   8/8   8/8   8/8
+    worst passes           2     2     2     2     2     2     2     2     2     2     2
+  VERDICT at 5 cm/s (a speed passes when every run stays 100 % locked):
+    PASS  lock within 2 passes, 15-165 deg: 88/88 runs
+    PASS  keep the lock at 5 cm/s tangential: mean 100.0 %, worst run 100.0 %
+    PASS  keep the lock at 5 cm/s radial: worst run 100.0 %
+    PASS  back to full sweep < 2 s: worst 1741 ms
+    PASS  no false lock in 2 min empty: normal 0, noisy 0
+    highest tangential speed tested with every run >= 100 % locked: 10 cm/s (next tested speed fails)
+    highest tangential speed tested with every run >= 95 % locked: 10 cm/s (next tested speed fails)
+    radial: every run 100 % locked up to 10 cm/s (highest tested 10)
+  Not simulated: a hand that pauses or jerks, targets other than one tube, a second object entering the
+  sector. With resweeps off, a second object appearing elsewhere is never looked for until the lock is
+  lost (removal / loss), and a lost target in a moving scene goes back to FULL. -> T-LOCK video, I7.

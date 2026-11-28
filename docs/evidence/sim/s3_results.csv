@@ -2,56 +2,56 @@ exp,case,variant,metric,value
 static,T1 15deg 50cm,bridge 0,lock_max,2
 static,T1 15deg 50cm,bridge 0,within2,10
 static,T1 15deg 50cm,bridge 0,never,0
-static,T1 15deg 50cm,bridge 0,err_mean,3.991
+static,T1 15deg 50cm,bridge 0,err_mean,3.972
 static,T1 15deg 50cm,bridge 0,err_max,6.000
-static,T1 15deg 50cm,bridge 0,edge_pct,96.137
+static,T1 15deg 50cm,bridge 0,edge_pct,96.114
 static,T1 15deg 50cm,bridge 0,losses,0
 static,T1 30deg 50cm,bridge 0,lock_max,2
 static,T1 30deg 50cm,bridge 0,within2,10
 static,T1 30deg 50cm,bridge 0,never,0
-static,T1 30deg 50cm,bridge 0,err_mean,0.570
+static,T1 30deg 50cm,bridge 0,err_mean,0.602
 static,T1 30deg 50cm,bridge 0,err_max,6.000
 static,T1 30deg 50cm,bridge 0,edge_pct,0.000
 static,T1 30deg 50cm,bridge 0,losses,0
 static,T1 60deg 50cm,bridge 0,lock_max,2
 static,T1 60deg 50cm,bridge 0,within2,10
 static,T1 60deg 50cm,bridge 0,never,0
-static,T1 60deg 50cm,bridge 0,err_mean,0.524
-static,T1 60deg 50cm,bridge 0,err_max,4.000
+static,T1 60deg 50cm,bridge 0,err_mean,0.591
+static,T1 60deg 50cm,bridge 0,err_max,5.000
 static,T1 60deg 50cm,bridge 0,edge_pct,0.000
 static,T1 60deg 50cm,bridge 0,losses,0
 static,T1 90deg 50cm,bridge 0,lock_max,2
 static,T1 90deg 50cm,bridge 0,within2,10
 static,T1 90deg 50cm,bridge 0,never,0
-static,T1 90deg 50cm,bridge 0,err_mean,0.283
+static,T1 90deg 50cm,bridge 0,err_mean,0.358
 static,T1 90deg 50cm,bridge 0,err_max,4.000
 static,T1 90deg 50cm,bridge 0,edge_pct,0.000
 static,T1 90deg 50cm,bridge 0,losses,0
 static,T1 120deg 50cm,bridge 0,lock_max,2
 static,T1 120deg 50cm,bridge 0,within2,10
 static,T1 120deg 50cm,bridge 0,never,0
-static,T1 120deg 50cm,bridge 0,err_mean,0.525
+static,T1 120deg 50cm,bridge 0,err_mean,0.516
 static,T1 120deg 50cm,bridge 0,err_max,5.000
 static,T1 120deg 50cm,bridge 0,edge_pct,0.000
 static,T1 120deg 50cm,bridge 0,losses,0
 static,T1 150deg 50cm,bridge 0,lock_max,2
 static,T1 150deg 50cm,bridge 0,within2,10
 static,T1 150deg 50cm,bridge 0,never,0
-static,T1 150deg 50cm,bridge 0,err_mean,0.221
+static,T1 150deg 50cm,bridge 0,err_mean,0.375
 static,T1 150deg 50cm,bridge 0,err_max,4.000
 static,T1 150deg 50cm,bridge 0,edge_pct,0.000
 static,T1 150deg 50cm,bridge 0,losses,0
 static,T1 165deg 50cm,bridge 0,lock_max,2
 static,T1 165deg 50cm,bridge 0,within2,10
 static,T1 165deg 50cm,bridge 0,never,0
-static,T1 165deg 50cm,bridge 0,err_mean,4.084
+static,T1 165deg 50cm,bridge 0,err_mean,4.091
 static,T1 165deg 50cm,bridge 0,err_max,7.000
-static,T1 165deg 50cm,bridge 0,edge_pct,94.194
+static,T1 165deg 50cm,bridge 0,edge_pct,92.114
 static,T1 165deg 50cm,bridge 0,losses,0
 static,T1 90deg 100cm,bridge 0,lock_max,2
 static,T1 90deg 100cm,bridge 0,within2,10
 static,T1 90deg 100cm,bridge 0,never,0
-static,T1 90deg 100cm,bridge 0,err_mean,0.466
+static,T1 90deg 100cm,bridge 0,err_mean,0.444
 static,T1 90deg 100cm,bridge 0,err_max,4.000
 static,T1 90deg 100cm,bridge 0,edge_pct,0.000
 static,T1 90deg 100cm,bridge 0,losses,0
@@ -65,42 +65,42 @@ static,T1 90deg 150cm,bridge 0,losses,11
 static,T1 15deg 50cm,bridge 1,lock_max,2
 static,T1 15deg 50cm,bridge 1,within2,10
 static,T1 15deg 50cm,bridge 1,never,0
-static,T1 15deg 50cm,bridge 1,err_mean,3.987
+static,T1 15deg 50cm,bridge 1,err_mean,3.989
 static,T1 15deg 50cm,bridge 1,err_max,5.000
-static,T1 15deg 50cm,bridge 1,edge_pct,99.130
+static,T1 15deg 50cm,bridge 1,edge_pct,98.158
 static,T1 15deg 50cm,bridge 1,losses,0
 static,T1 30deg 50cm,bridge 1,lock_max,2
 static,T1 30deg 50cm,bridge 1,within2,10
 static,T1 30deg 50cm,bridge 1,never,0
-static,T1 30deg 50cm,bridge 1,err_mean,0.062
-static,T1 30deg 50cm,bridge 1,err_max,1.000
+static,T1 30deg 50cm,bridge 1,err_mean,0.066
+static,T1 30deg 50cm,bridge 1,err_max,2.000
 static,T1 30deg 50cm,bridge 1,edge_pct,0.000
 static,T1 30deg 50cm,bridge 1,losses,0
 static,T1 60deg 50cm,bridge 1,lock_max,2
 static,T1 60deg 50cm,bridge 1,within2,10
 static,T1 60deg 50cm,bridge 1,never,0
-static,T1 60deg 50cm,bridge 1,err_mean,0.038
+static,T1 60deg 50cm,bridge 1,err_mean,0.058
 static,T1 60deg 50cm,bridge 1,err_max,1.000
 static,T1 60deg 50cm,bridge 1,edge_pct,0.000
 static,T1 60deg 50cm,bridge 1,losses,0
 static,T1 90deg 50cm,bridge 1,lock_max,2
 static,T1 90deg 50cm,bridge 1,within2,10
 static,T1 90deg 50cm,bridge 1,never,0
-static,T1 90deg 50cm,bridge 1,err_mean,0.025
+static,T1 90deg 50cm,bridge 1,err_mean,0.042
 static,T1 90deg 50cm,bridge 1,err_max,1.000
 static,T1 90deg 50cm,bridge 1,edge_pct,0.000
 static,T1 90deg 50cm,bridge 1,losses,0
 static,T1 120deg 50cm,bridge 1,lock_max,2
 static,T1 120deg 50cm,bridge 1,within2,10
 static,T1 120deg 50cm,bridge 1,never,0
-static,T1 120deg 50cm,bridge 1,err_mean,0.045
+static,T1 120deg 50cm,bridge 1,err_mean,0.054
 static,T1 120deg 50cm,bridge 1,err_max,1.000
 static,T1 120deg 50cm,bridge 1,edge_pct,0.000
 static,T1 120deg 50cm,bridge 1,losses,0
 static,T1 150deg 50cm,bridge 1,lock_max,2
 static,T1 150deg 50cm,bridge 1,within2,10
 static,T1 150deg 50cm,bridge 1,never,0
-static,T1 150deg 50cm,bridge 1,err_mean,0.020
+static,T1 150deg 50cm,bridge 1,err_mean,0.031
 static,T1 150deg 50cm,bridge 1,err_max,1.000
 static,T1 150deg 50cm,bridge 1,edge_pct,0.000
 static,T1 150deg 50cm,bridge 1,losses,0
@@ -109,22 +109,22 @@ static,T1 165deg 50cm,bridge 1,within2,10
 static,T1 165deg 50cm,bridge 1,never,0
 static,T1 165deg 50cm,bridge 1,err_mean,4.000
 static,T1 165deg 50cm,bridge 1,err_max,5.000
-static,T1 165deg 50cm,bridge 1,edge_pct,98.667
+static,T1 165deg 50cm,bridge 1,edge_pct,97.419
 static,T1 165deg 50cm,bridge 1,losses,0
 static,T1 90deg 100cm,bridge 1,lock_max,2
 static,T1 90deg 100cm,bridge 1,within2,10
 static,T1 90deg 100cm,bridge 1,never,0
-static,T1 90deg 100cm,bridge 1,err_mean,0.049
+static,T1 90deg 100cm,bridge 1,err_mean,0.037
 static,T1 90deg 100cm,bridge 1,err_max,1.000
 static,T1 90deg 100cm,bridge 1,edge_pct,0.000
 static,T1 90deg 100cm,bridge 1,losses,0
 static,T1 90deg 150cm,bridge 1,lock_max,6
 static,T1 90deg 150cm,bridge 1,within2,8
 static,T1 90deg 150cm,bridge 1,never,0
-static,T1 90deg 150cm,bridge 1,err_mean,2.557
+static,T1 90deg 150cm,bridge 1,err_mean,2.489
 static,T1 90deg 150cm,bridge 1,err_max,6.000
 static,T1 90deg 150cm,bridge 1,edge_pct,0.000
-static,T1 90deg 150cm,bridge 1,losses,8
+static,T1 90deg 150cm,bridge 1,losses,10
 bridge_sweep,"T1 30-150deg x 50/100/150cm, 40 passes",bridge 0,err_mean,0.402
 bridge_sweep,"T1 30-150deg x 50/100/150cm, 40 passes",bridge 0,err_p95,3.000
 bridge_sweep,"T1 30-150deg x 50/100/150cm, 40 passes",bridge 0,err_max,6.000
@@ -267,7 +267,7 @@ removal,T1 90deg 50cm,lost_pings 3,removal_max_ms,695
 removal,T1 90deg 50cm,lost_pings 3,removal_mean_ms,337.500
 removal,T1 90deg 50cm,lost_pings 3,never,0
 removal,T1 90deg 50cm,lost_pings 3,false_losses_per_min_normal,0.000
-removal,T1 90deg 50cm,lost_pings 3,false_losses_per_min_noisy,0.600
+removal,T1 90deg 50cm,lost_pings 3,false_losses_per_min_noisy,0.200
 removal,T1 90deg 50cm,lost_pings 6,removal_max_ms,1503
 removal,T1 90deg 50cm,lost_pings 6,removal_mean_ms,751.500
 removal,T1 90deg 50cm,lost_pings 6,never,0
@@ -775,3 +775,92 @@ sc8_phase,"tangential 2.5 cm/s, start 10-19 s",firmware,locked_pct_mean,88.790
 sc8_phase,"tangential 2.5 cm/s, start 10-19 s",firmware,locked_pct_worst,80.700
 sc8_phase,"tangential 3 cm/s, start 10-19 s",firmware,locked_pct_mean,77.490
 sc8_phase,"tangential 3 cm/s, start 10-19 s",firmware,locked_pct_worst,70.400
+sc8_opt2,tangential 2 cm/s,resweep 0,mean_pct,100.000
+sc8_opt2,tangential 2 cm/s,resweep 0,worst_pct,100.000
+sc8_opt2,tangential 2 cm/s,resweep 0,losses,0
+sc8_opt2,tangential 2 cm/s,resweep 0,causes,
+sc8_opt2,tangential 3 cm/s,resweep 0,mean_pct,100.000
+sc8_opt2,tangential 3 cm/s,resweep 0,worst_pct,100.000
+sc8_opt2,tangential 3 cm/s,resweep 0,losses,0
+sc8_opt2,tangential 3 cm/s,resweep 0,causes,
+sc8_opt2,tangential 4 cm/s,resweep 0,mean_pct,100.000
+sc8_opt2,tangential 4 cm/s,resweep 0,worst_pct,100.000
+sc8_opt2,tangential 4 cm/s,resweep 0,losses,0
+sc8_opt2,tangential 4 cm/s,resweep 0,causes,
+sc8_opt2,tangential 5 cm/s,resweep 0,mean_pct,100.000
+sc8_opt2,tangential 5 cm/s,resweep 0,worst_pct,100.000
+sc8_opt2,tangential 5 cm/s,resweep 0,losses,0
+sc8_opt2,tangential 5 cm/s,resweep 0,causes,
+sc8_opt2,tangential 6 cm/s,resweep 0,mean_pct,100.000
+sc8_opt2,tangential 6 cm/s,resweep 0,worst_pct,100.000
+sc8_opt2,tangential 6 cm/s,resweep 0,losses,0
+sc8_opt2,tangential 6 cm/s,resweep 0,causes,
+sc8_opt2,tangential 8 cm/s,resweep 0,mean_pct,100.000
+sc8_opt2,tangential 8 cm/s,resweep 0,worst_pct,100.000
+sc8_opt2,tangential 8 cm/s,resweep 0,losses,0
+sc8_opt2,tangential 8 cm/s,resweep 0,causes,
+sc8_opt2,tangential 10 cm/s,resweep 0,mean_pct,100.000
+sc8_opt2,tangential 10 cm/s,resweep 0,worst_pct,100.000
+sc8_opt2,tangential 10 cm/s,resweep 0,losses,0
+sc8_opt2,tangential 10 cm/s,resweep 0,causes,
+sc8_opt2,tangential 12 cm/s,resweep 0,mean_pct,18.450
+sc8_opt2,tangential 12 cm/s,resweep 0,worst_pct,9.700
+sc8_opt2,tangential 12 cm/s,resweep 0,losses,25
+sc8_opt2,tangential 12 cm/s,resweep 0,causes,on_pass no cluster (sector): 19; on_ping misses (sector): 6
+sc8_opt2,tangential 15 cm/s,resweep 0,mean_pct,16.550
+sc8_opt2,tangential 15 cm/s,resweep 0,worst_pct,6.500
+sc8_opt2,tangential 15 cm/s,resweep 0,losses,25
+sc8_opt2,tangential 15 cm/s,resweep 0,causes,on_pass no cluster (sector): 12; on_ping misses (sector): 13
+sc8_opt2,radial away 5 cm/s,resweep 0,mean_pct,100.000
+sc8_opt2,radial away 5 cm/s,resweep 0,worst_pct,100.000
+sc8_opt2,radial away 5 cm/s,resweep 0,losses,0
+sc8_opt2,radial away 5 cm/s,resweep 0,causes,
+sc8_opt2,radial away 10 cm/s,resweep 0,mean_pct,100.000
+sc8_opt2,radial away 10 cm/s,resweep 0,worst_pct,100.000
+sc8_opt2,radial away 10 cm/s,resweep 0,losses,0
+sc8_opt2,radial away 10 cm/s,resweep 0,causes,
+sc8_opt2,"removal, still",resweep 0,timed,8
+sc8_opt2,"removal, still",resweep 0,not_locked_at_removal,0
+sc8_opt2,"removal, still",resweep 0,never,0
+sc8_opt2,"removal, still",resweep 0,worst_ms,1672
+sc8_opt2,"removal, still",resweep 0,mean_ms,1085.500
+sc8_opt2,"removal, tangential 5 cm/s",resweep 0,timed,8
+sc8_opt2,"removal, tangential 5 cm/s",resweep 0,not_locked_at_removal,0
+sc8_opt2,"removal, tangential 5 cm/s",resweep 0,never,0
+sc8_opt2,"removal, tangential 5 cm/s",resweep 0,worst_ms,1741
+sc8_opt2,"removal, tangential 5 cm/s",resweep 0,mean_ms,973.000
+sc8_opt2,"empty 2 min x 10, normal",resweep 0,false_locks,0
+sc8_opt2,"empty 2 min x 10, noisy",resweep 0,false_locks,0
+sc8_opt2,"lock, T1 15deg 50cm",resweep 0,within2,8
+sc8_opt2,"lock, T1 15deg 50cm",resweep 0,never,0
+sc8_opt2,"lock, T1 15deg 50cm",resweep 0,worst,2
+sc8_opt2,"lock, T1 30deg 50cm",resweep 0,within2,8
+sc8_opt2,"lock, T1 30deg 50cm",resweep 0,never,0
+sc8_opt2,"lock, T1 30deg 50cm",resweep 0,worst,2
+sc8_opt2,"lock, T1 45deg 50cm",resweep 0,within2,8
+sc8_opt2,"lock, T1 45deg 50cm",resweep 0,never,0
+sc8_opt2,"lock, T1 45deg 50cm",resweep 0,worst,2
+sc8_opt2,"lock, T1 60deg 50cm",resweep 0,within2,8
+sc8_opt2,"lock, T1 60deg 50cm",resweep 0,never,0
+sc8_opt2,"lock, T1 60deg 50cm",resweep 0,worst,2
+sc8_opt2,"lock, T1 75deg 50cm",resweep 0,within2,8
+sc8_opt2,"lock, T1 75deg 50cm",resweep 0,never,0
+sc8_opt2,"lock, T1 75deg 50cm",resweep 0,worst,2
+sc8_opt2,"lock, T1 90deg 50cm",resweep 0,within2,8
+sc8_opt2,"lock, T1 90deg 50cm",resweep 0,never,0
+sc8_opt2,"lock, T1 90deg 50cm",resweep 0,worst,2
+sc8_opt2,"lock, T1 105deg 50cm",resweep 0,within2,8
+sc8_opt2,"lock, T1 105deg 50cm",resweep 0,never,0
+sc8_opt2,"lock, T1 105deg 50cm",resweep 0,worst,2
+sc8_opt2,"lock, T1 120deg 50cm",resweep 0,within2,8
+sc8_opt2,"lock, T1 120deg 50cm",resweep 0,never,0
+sc8_opt2,"lock, T1 120deg 50cm",resweep 0,worst,2
+sc8_opt2,"lock, T1 135deg 50cm",resweep 0,within2,8
+sc8_opt2,"lock, T1 135deg 50cm",resweep 0,never,0
+sc8_opt2,"lock, T1 135deg 50cm",resweep 0,worst,2
+sc8_opt2,"lock, T1 150deg 50cm",resweep 0,within2,8
+sc8_opt2,"lock, T1 150deg 50cm",resweep 0,never,0
+sc8_opt2,"lock, T1 150deg 50cm",resweep 0,worst,2
+sc8_opt2,"lock, T1 165deg 50cm",resweep 0,within2,8
+sc8_opt2,"lock, T1 165deg 50cm",resweep 0,never,0
+sc8_opt2,"lock, T1 165deg 50cm",resweep 0,worst,2

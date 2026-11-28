@@ -27,6 +27,10 @@ DESIGN QUESTIONS
         does the locked time go at 5 cm/s (by phase and loss cause), does one
         fix help (defer a due resweep while the target moves), and what is
         the highest speed that stays 100 % / >= 95 % locked?
+    Q7  SC8 option 2 (Joe 27/11, APP_LOCK_RESWEEP_S 0 = no resweep while
+        locked): does every SC8 sub-criterion pass at 5 cm/s, and what is the
+        highest speed that holds 100 % / >= 95 %? Run on the app_config.h
+        values as they are now (the "SC8 OPTION 2" section of the summary).
 
 METHOD
     Closed loop, one ping per period (S1: 60 ms): the C lock_loop picks the
@@ -70,7 +74,11 @@ CONFIRM ON HARDWARE
     through the same C code.
 
 OUTPUTS (docs/evidence/sim/)
-    s3_summary.txt, s3_results.csv   every number below
+    s3_summary.txt, s3_results.csv   every number below. Q1-Q4 and the
+                       SC8 OPTION 2 section use app_config.h as it is (resweep
+                       0 = off); Q5/Q6 (RESWEEP, SC8 SPEED) force the old 10 s
+                       resweep (RESWEEP_ON_MS) so the evidence for rejecting
+                       it stays reproducible.
     s3_following.png   locked time vs speed for the candidate settings
     s3_resweep.png     resweep outcome, firmware (b)+(c), lost_pings 6 vs 9
     s3_speed.png       SC8 speed table (3c), firmware vs the defer experiment
@@ -389,6 +397,7 @@ class Results:
 PLAN_NAME = {PLAN_FULL: "full", PLAN_SECTOR: "sector", PLAN_RESWEEP: "resweep"}
 SEEDS = 10
 MOVE_T0 = 10000                    # S3-A1: movement starts after the lock
+RESWEEP_ON_MS = 10000              # the rejected setting (APP_LOCK_RESWEEP_S was 10); Q5/Q6 evidence only
 SC8_DPS = math.degrees(10.0 / 52.5)  # 10 cm/s at the 50 cm arc = 10.9 deg/s
 
 
@@ -404,13 +413,14 @@ def tally(loss_list):
 def exp_equivalence(lib, cfg, timing, P):
     """The EXPERIMENT controller with all switches off == lock_loop."""
     n = diff = 0
-    for v in (0, 10):
-        for sd in range(3):
-            fn = lambda: [arc_tube(90, 50, v_cms=v, t_move=MOVE_T0)]
-            a = run(lib, cfg, timing, fn(), P, 40000, seed=sd)
-            b = run(lib, cfg, timing, fn(), P, 40000, seed=sd, x={})
-            n += len(a.t)
-            diff += sum(1 for i, j, x, y in zip(a.info, b.info, a.angle, b.angle) if i != j or x != y)
+    for rs in (P["resweep_ms"], RESWEEP_ON_MS):          # config (off) and the rejected 10 s
+        for v in (0, 10):
+            for sd in range(3):
+                fn = lambda: [arc_tube(90, 50, v_cms=v, t_move=MOVE_T0)]
+                a = run(lib, cfg, timing, fn(), dict(P, resweep_ms=rs), 40000, seed=sd)
+                b = run(lib, cfg, timing, fn(), dict(P, resweep_ms=rs), 40000, seed=sd, x={})
+                n += len(a.t)
+                diff += sum(1 for i, j, x, y in zip(a.info, b.info, a.angle, b.angle) if i != j or x != y)
     return n, diff
 
 
@@ -614,7 +624,7 @@ def exp_resweep(lib, cfg, timing, P, R):
     out = {}
     for lost in sorted({6, int(P["lost_pings"])}):
         for vname, x in RESWEEP_VARIANTS:
-            p = dict(P, lost_pings=lost)
+            p = dict(P, lost_pings=lost, resweep_ms=RESWEEP_ON_MS)
             for cname, fn in RESWEEP_CASES:
                 oc, fr, ll = [], [], []
                 for k in range(8):
@@ -685,7 +695,8 @@ def exp_breakdown(lib, cfg, timing, P, R, x=None, tag="firmware"):
     deferred = 0
     for k in range(8):
         objs = [arc_tube(90, 50, v_cms=5, t_move=MOVE_T0)]
-        log = run(lib, cfg, timing, objs, P, 70000, seed=seed_of("rsw", "tangential 5 cm/s", k), x=x)
+        log = run(lib, cfg, timing, objs, dict(P, resweep_ms=RESWEEP_ON_MS), 70000,
+                  seed=seed_of("rsw", "tangential 5 cm/s", k), x=x)
         a, b, c = breakdown(log, MOVE_T0)
         for d, e in ((ph, a), (lost_to, b), (where, c)):
             for kk, v in e.items():
@@ -724,7 +735,8 @@ def speed_case(lib, cfg, timing, P, kind, v, x=None):
     fr, ll, oc, deferred = [], [], [], 0
     for k in range(8):
         objs = fn()
-        log = run(lib, cfg, timing, objs, P, dur, seed=seed_of("speed", kind, v, k), x=x)
+        log = run(lib, cfg, timing, objs, dict(P, resweep_ms=RESWEEP_ON_MS), dur,
+                  seed=seed_of("speed", kind, v, k), x=x)
         fr.append(locked_frac(log, MOVE_T0))
         ll += losses(log, MOVE_T0)
         oc += resweep_outcomes(log, objs)
@@ -753,6 +765,80 @@ def exp_speed(lib, cfg, timing, P, R):
     return out
 
 
+# ------------------------------------- SC8 option 2: resweeps off (Q7) ----
+SC8_TANG = (2, 3, 4, 5, 6, 8, 10, 12, 15)
+SC8_RADIAL = (5, 10)
+SC8_RUNS = 8
+SC8_OFFSETS = [int(round(9000 * k / (SC8_RUNS - 1))) for k in range(SC8_RUNS)]   # 0 ... 9 s after MOVE_T0
+SC8_BEARINGS = list(range(15, 166, 15))
+
+
+def exp_sc8(lib, cfg, timing, P, R):
+    """Q7: every SC8 sub-criterion on the config as it is (resweeps off).
+    Movement starts MOVE_T0 + 0..9 s (8 offsets), which varies the phase of
+    the back-and-forth; the 8 runs also differ in sensor noise."""
+    assert P["resweep_ms"] == 0, "SC8 option 2 section needs APP_LOCK_RESWEEP_S 0"
+    out = {"speed": {}, "removal": {}, "empty": {}, "lock": {}}
+    # keep the lock: tangential and radial
+    for cname, kind, v in [(f"tangential {v:g} cm/s", "arc", v) for v in SC8_TANG] + \
+                          [(f"radial away {v:g} cm/s", "radial", v) for v in SC8_RADIAL]:
+        fr, ll = [], []
+        for k, off in enumerate(SC8_OFFSETS):
+            tm = MOVE_T0 + off
+            if kind == "arc":
+                dur, objs = tm + 60000, [arc_tube(90, 50, v_cms=v, t_move=tm)]
+            else:
+                dur, objs = tm + int(95.0 / v * 1000), [radial_tube(90, 45, v, tm)]
+            log = run(lib, cfg, timing, objs, P, dur, seed=seed_of("sc8", kind, v, k))
+            fr.append(100 * locked_frac(log, tm))
+            ll += losses(log, tm)
+        o = dict(mean_pct=mean(fr), worst_pct=min(fr), losses=len(ll), causes=tally(ll), runs=fr)
+        out["speed"][cname] = o
+        for m, val in o.items():
+            if m != "runs":
+                R.add("sc8_opt2", cname, "resweep 0", m, val if m != "causes" else "; ".join(f"{a}: {b}" for a, b in val.items()))
+    # removal: back to a full sweep (plan FULL) after t_off; still, and moving at 5 cm/s
+    for cname, v in (("still", 0.0), ("tangential 5 cm/s", 5.0)):
+        times, unlocked = [], 0
+        for k in range(SC8_RUNS):
+            t_off = 20000 + 1000 * k + 137 * k          # 20-27 s: after the lock, moving or not
+            log = run(lib, cfg, timing, [arc_tube(90, 50, v_cms=v, t_move=MOVE_T0, t_off=t_off)], P,
+                      t_off + 8000, seed=seed_of("sc8rm", v, k))
+            at = next(i for t, i in zip(log.t, log.info) if t >= t_off)
+            if at["state"] != LOCKED:                    # not locked at removal: nothing to time
+                unlocked += 1
+                continue
+            tf = next((t for t, i in zip(log.t, log.info) if t >= t_off and i["plan"] == PLAN_FULL), None)
+            times.append(None if tf is None else tf - t_off)
+        got = [x for x in times if x is not None]
+        o = dict(timed=len(times), not_locked_at_removal=unlocked, never=len(times) - len(got),
+                 worst_ms=max(got) if got else None, mean_ms=mean(got))
+        out["removal"][cname] = o
+        for m, val in o.items():
+            R.add("sc8_opt2", f"removal, {cname}", "resweep 0", m, val)
+    # empty scene, 2 min x 10 runs
+    for sname, sensor in (("normal", s2.Sensor()), ("noisy", s2.Sensor(**s2.NOISY))):
+        n = 0
+        for k in range(SEEDS):
+            log = run(lib, cfg, timing, [], P, 120000, seed=seed_of("sc8empty", sname, k), sensor=sensor)
+            n += sum(1 for _, kind, _ in events(log) if kind == "lock")
+        out["empty"][sname] = n
+        R.add("sc8_opt2", f"empty 2 min x {SEEDS}, {sname}", "resweep 0", "false_locks", n)
+    # lock within 2 passes, 15-165 deg at 50 cm
+    for b in SC8_BEARINGS:
+        lp = []
+        for k in range(SC8_RUNS):
+            log = run(lib, cfg, timing, [arc_tube(b, 50)], P, 30000, seed=seed_of("sc8lock", b, k))
+            lp.append(passes_to_lock(log))
+        got = [x for x in lp if x is not None]
+        o = dict(within2=sum(1 for x in got if x <= 2), never=len(lp) - len(got),
+                 worst=max(got) if got else None)
+        out["lock"][b] = o
+        for m, val in o.items():
+            R.add("sc8_opt2", f"lock, T1 {b}deg 50cm", "resweep 0", m, val)
+    return out
+
+
 PHASE_SPEEDS = (2.0, 2.5, 3.0)
 
 
@@ -766,8 +852,8 @@ def exp_phase(lib, cfg, timing, P, R):
         fr = []
         for k in range(10):
             tm = MOVE_T0 + 1000 * k
-            log = run(lib, cfg, timing, [arc_tube(90, 50, v_cms=v, t_move=tm)], P, tm + 60000,
-                      seed=seed_of("phase", v, k))
+            log = run(lib, cfg, timing, [arc_tube(90, 50, v_cms=v, t_move=tm)],
+                      dict(P, resweep_ms=RESWEEP_ON_MS), tm + 60000, seed=seed_of("phase", v, k))
             fr.append(100 * locked_frac(log, tm))
         out[v] = fr
         R.add("sc8_phase", f"tangential {v:g} cm/s, start 10-19 s", "firmware", "locked_pct_mean", mean(fr))
@@ -975,7 +1061,7 @@ def chart_timeline(lib, cfg, timing, P, path):
 
 
 # ------------------------------------------------------------- summary ----
-def summary(cfg, timing, P, eq, sc, st, bsw, off, rm, fl, fol, rsw, bd, spd, phs) -> str:
+def summary(cfg, timing, P, eq, sc, st, bsw, off, rm, fl, fol, rsw, bd, spd, phs, sc8) -> str:
     L = []
     p = L.append
     err, missed, merge = bsw
@@ -1036,7 +1122,7 @@ def summary(cfg, timing, P, eq, sc, st, bsw, off, rm, fl, fol, rsw, bd, spd, phs
             p(f"    {vname:22s} locked {o['locked_pct']:5.1f} %  losses/min {o['losses_per_min']:4.1f}  "
               f"err mean/max {o['err_mean']:4.1f}/{o['err_max']:4.1f}  [{cs}]")
     p("")
-    p("RESWEEP every 10 s (8 runs x 60 s), firmware with fix (b)+(c) (749592d). Still + closer object was the")
+    p("RESWEEP every 10 s (the rejected setting, forced here; 8 runs x 60 s), fix (b)+(c) (749592d). Still + closer object was the")
     p("'nearest cluster across the full arc' case, NOT a movement failure. 'kept' = same object after the")
     p("resweep; 'SWITCHED' = still LOCKED but silently on another object (counted as a failure). The runs that")
     p("chose (b)+(c) over (a) (firmware before the fix, (c), (a), (b)) are in 91190ea's s3_summary.txt.")
@@ -1051,7 +1137,7 @@ def summary(cfg, timing, P, eq, sc, st, bsw, off, rm, fl, fol, rsw, bd, spd, phs
                   f"gate {o['lost_gate']}, no cluster {o['lost_nocluster']})  locked {o['locked_pct']:5.1f} %")
     p("")
     tag_x = f"EXP defer > {DEFER_DPS:g} deg/s"
-    p("SC8 SPEED (Joe 27/11). Final config, resweeps ON every 10 s.")
+    p("SC8 SPEED (Joe 27/11). Final config, resweeps ON every 10 s (forced: the rejected setting; the option taken is below).")
     p("3a  Where the time goes, tangential 5 cm/s, 8 runs x 60 s (same runs as the RESWEEP table above).")
     p("    % of the 60 s; walk-in = SECTOR plan, beam still walking back into the sector from the end of the")
     p("    full pass / resweep. Unlocked time is charged to the loss that started it.")
@@ -1083,7 +1169,7 @@ def summary(cfg, timing, P, eq, sc, st, bsw, off, rm, fl, fol, rsw, bd, spd, phs
             cs = "; ".join(f"{a}: {b}" for a, b in o["causes"].items()) or "none"
             p(f"    {cname:24s} {tag:22s} {o['locked_pct']:8.1f} {o['worst_run_pct']:9.1f} "
               f"{o['kept']:>8d}/{o['resweeps']:<8d} {o['switched']:8d} {o['deferred']:8d}  {cs}")
-    p("    Phase check (firmware): tangential, movement starting at 10, 11 ... 19 s (10 runs x 60 s):")
+    p("    Phase check (firmware, resweeps on): tangential, movement starting at 10, 11 ... 19 s (10 runs x 60 s):")
     for v, fr in phs.items():
         p(f"      {v:g} cm/s: mean {mean(fr):5.1f} %, worst {min(fr):5.1f} %   [" +
           " ".join(f"{x:.0f}" for x in fr) + "]")
@@ -1092,6 +1178,65 @@ def summary(cfg, timing, P, eq, sc, st, bsw, off, rm, fl, fol, rsw, bd, spd, phs
         r100 = highest_ok(spd, tag, "radial", 100.0)
         p(f"    {tag}: highest tangential speed with every run 100 % locked: {h100} cm/s; >= 95 %: {h95} cm/s; "
           f"radial 100 %: {r100} cm/s (highest tested)")
+    p("")
+    p("SC8 OPTION 2 (resweeps off)  Joe 27/11, team agreed: no resweeps while locked, SC8 speed 5 cm/s.")
+    p(f"Final config: bridge {P['bridge']:g}, lost_pings {P['lost_pings']:g}, fix (b)+(c), resweep "
+      f"{P['resweep_ms'] / 1000:g} s (= APP_LOCK_RESWEEP_S 0), sector_half {P['sector_half']:g}, "
+      f"dist_tol {P['dist_tol']:g}, min_bins {P['min_bins']:g}, confirm {P['confirm']:g}.")
+    p(f"{SC8_RUNS} runs per case. Tangential/radial: movement starts at {MOVE_T0 / 1000:g} s + offset "
+      f"{', '.join(f'{o / 1000:.2f}' for o in SC8_OFFSETS)} s (phase of the back-and-forth; runs also differ in")
+    p("sensor noise). Tangential: 60 s of movement along the 50 cm arc, 45-135 deg, never pausing (S3-A6).")
+    p("Radial: from 45 cm until 140 cm. % locked = share of the movement time with the state LOCKED.")
+    p(f"    {'case':22s} {'locked % mean':>13s} {'worst run':>9s} {'losses':>6s}  loss causes (cause, plan)")
+    for cname, o in sc8["speed"].items():
+        cs = "; ".join(f"{a}: {b}" for a, b in o["causes"].items()) or "none"
+        p(f"    {cname:22s} {o['mean_pct']:13.1f} {o['worst_pct']:9.1f} {o['losses']:6d}  {cs}")
+    p("    per run, tangential: " + "; ".join(f"{c.split()[1]}: " + " ".join(f"{x:.0f}" for x in o["runs"])
+                                             for c, o in sc8["speed"].items() if c.startswith("tangential")))
+    p("  Removal (back to a FULL plan after the tube is taken away, SC8: < 2 s):")
+    for cname, o in sc8["removal"].items():
+        p(f"    {cname:20s} {o['timed']} runs timed ({o['not_locked_at_removal']} not locked at removal), worst "
+          f"{o['worst_ms']} ms, mean {o['mean_ms']:.0f} ms, never {o['never']}")
+    p(f"  Empty scene, 2 min x {SEEDS} runs, false locks (SC8: 0): normal {sc8['empty']['normal']}, "
+      f"noisy {sc8['empty']['noisy']}")
+    p("  Lock within 2 passes (FULL passes up to the one that locked), T1 at 50 cm, 8 runs each:")
+    p("    bearing (deg)      " + " ".join(f"{b:>5d}" for b in sc8["lock"]))
+    p("    locked <= 2 passes " + " ".join(f"{o['within2']:>3d}/{SC8_RUNS}" for o in sc8["lock"].values()))
+    p("    worst passes       " + " ".join(f"{str(o['worst']):>5s}" for o in sc8["lock"].values()))
+    p("  VERDICT at 5 cm/s (a speed passes when every run stays 100 % locked):")
+    sp = sc8["speed"]
+    keep = sp["tangential 5 cm/s"]
+    rm_worst = max([o["worst_ms"] for o in sc8["removal"].values() if o["worst_ms"] is not None] or [None])
+    lock_ok = all(o["within2"] == SC8_RUNS for o in sc8["lock"].values())
+    verdict = [
+        ("lock within 2 passes, 15-165 deg", lock_ok,
+         f"{sum(o['within2'] for o in sc8['lock'].values())}/{SC8_RUNS * len(sc8['lock'])} runs"),
+        ("keep the lock at 5 cm/s tangential", keep["worst_pct"] >= 100.0 - 1e-9,
+         f"mean {keep['mean_pct']:.1f} %, worst run {keep['worst_pct']:.1f} %"),
+        ("keep the lock at 5 cm/s radial", sp["radial away 5 cm/s"]["worst_pct"] >= 100.0 - 1e-9,
+         f"worst run {sp['radial away 5 cm/s']['worst_pct']:.1f} %"),
+        ("back to full sweep < 2 s", all(o["never"] == 0 for o in sc8["removal"].values())
+         and rm_worst is not None and rm_worst < 2000, f"worst {rm_worst} ms"),
+        ("no false lock in 2 min empty", sc8["empty"]["normal"] == 0 and sc8["empty"]["noisy"] == 0,
+         f"normal {sc8['empty']['normal']}, noisy {sc8['empty']['noisy']}"),
+    ]
+    for name, ok, why in verdict:
+        p(f"    {'PASS' if ok else 'FAIL'}  {name}: {why}")
+    for floor in (100.0, 95.0):
+        best = None
+        for v in SC8_TANG:
+            if sp[f"tangential {v:g} cm/s"]["worst_pct"] >= floor - 1e-9:
+                best = v
+            else:
+                break
+        p(f"    highest tangential speed tested with every run >= {floor:g} % locked: {best} cm/s "
+          f"(next tested speed fails)" if best != SC8_TANG[-1] else
+          f"    highest tangential speed tested with every run >= {floor:g} % locked: {best} cm/s (highest tested)")
+    rr = [v for v in SC8_RADIAL if sp[f"radial away {v:g} cm/s"]["worst_pct"] >= 100.0 - 1e-9]
+    p(f"    radial: every run 100 % locked up to {max(rr) if rr else None} cm/s (highest tested {SC8_RADIAL[-1]})")
+    p("  Not simulated: a hand that pauses or jerks, targets other than one tube, a second object entering the")
+    p("  sector. With resweeps off, a second object appearing elsewhere is never looked for until the lock is")
+    p("  lost (removal / loss), and a lost target in a moving scene goes back to FULL. -> T-LOCK video, I7.")
     return "\n".join(L) + "\n"
 
 
@@ -1116,6 +1261,7 @@ def main() -> None:
                                                           tag=f"EXP defer > {DEFER_DPS:g} deg/s")}
     spd = exp_speed(lib, cfg, timing, P, R)
     phs = exp_phase(lib, cfg, timing, P, R)
+    sc8 = exp_sc8(lib, cfg, timing, P, R)
 
     OUT.mkdir(parents=True, exist_ok=True)
     import csv
@@ -1128,7 +1274,7 @@ def main() -> None:
     chart_speed(spd, OUT / "s3_speed.png")
     chart_bridge(*bsw, OUT / "s3_bridge.png")
     chart_timeline(lib, cfg, timing, P, OUT / "s3_timeline.png")
-    text = summary(cfg, timing, P, eq, sc, st, bsw, off, rm, fl, fol, rsw, bd, spd, phs)
+    text = summary(cfg, timing, P, eq, sc, st, bsw, off, rm, fl, fol, rsw, bd, spd, phs, sc8)
     (OUT / "s3_summary.txt").write_text(text)
     print(text)
     print(f"Wrote {len(R.rows)} result rows and 5 charts to {OUT.relative_to(ROOT)}/")
