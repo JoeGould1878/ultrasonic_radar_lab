@@ -201,10 +201,10 @@ z
     <path d="M 381.6 792 
 L 1346.4 792 
 Q 1353.6 792 1353.6 784.8 
-L 1353.6 633.6 
-Q 1353.6 626.4 1346.4 626.4 
-L 381.6 626.4 
-Q 374.4 626.4 374.4 633.6 
+L 1353.6 612 
+Q 1353.6 604.8 1346.4 604.8 
+L 381.6 604.8 
+Q 374.4 604.8 374.4 612 
 L 374.4 784.8 
 Q 374.4 792 381.6 792 
 z
@@ -299,7 +299,7 @@ z
 " style="fill: #f4f6f8"/>
     </g>
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(219.6 213.241437)">target_track_init()</text>
-    <text style="font-size: 7.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(219.6 223.156469)">/ lose() (L151-163)</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(219.6 223.156469)">/ lose() (L181-193)</text>
    </g>
    <g id="text_7">
     <g id="patch_23">
@@ -317,14 +317,14 @@ z
     </g>
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(47.171938 412.932031)">on_pass</text>
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(33.445625 423.606469)">[!c.valid]</text>
-    <text style="font-size: 7.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(51.747375 433.082125)">(L195)</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(33.445625 433.082125)">(L229-230)</text>
    </g>
    <g id="text_8">
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(390.821062 310.742859)">on_pass [c.valid &amp;&amp;</text>
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(388.65375 319.384828)"> confirm_sweeps &gt; 1]</text>
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(386.486437 328.026797)">/ start_candidate(c):</text>
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(397.323 336.668203)">  seen_count = 1</text>
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(388.65375 345.309609)">(L194-197, L181-187)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(388.65375 345.309609)">(L229-231, L215-220)</text>
    </g>
    <g id="text_9">
     <g id="patch_24">
@@ -340,64 +340,68 @@ Q 451.479938 173.7 453.639938 173.7
 z
 " style="fill: #f4f6f8; stroke: #9aa7b5; stroke-width: 0.6; stroke-linejoin: miter"/>
     </g>
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #16202b" x="655.2" y="168.94575" transform="rotate(-0 655.2 168.94575)">on_pass [c.valid &amp;&amp; confirm_sweeps &lt;= 1] / start_candidate(c): locks at once (L194-197, L186)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #16202b" x="655.2" y="168.94575" transform="rotate(-0 655.2 168.94575)">on_pass [c.valid &amp;&amp; confirm_sweeps &lt;= 1] / start_candidate(c): locks at once (L229-231, L220)</text>
    </g>
    <g id="text_10">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(392.988375 400.069828)">on_pass [!c.valid]</text>
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(390.821062 408.750047)">/ lose() (L208-209)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(388.65375 400.069828)">on_pass [!g.valid &amp;&amp;</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(410.326875 408.750047)"> !c.valid]</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(414.6615 417.430266)">/ lose()</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(397.323 426.071672)">(L244, L247-248)</text>
    </g>
    <g id="text_11">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(607.519125 281.226234)">on_pass [in_gate(c) &amp;&amp;</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(614.021063 281.226234)">on_pass [g.valid &amp;&amp;</text>
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(588.013312 289.868203)"> ++seen_count &lt; confirm_sweeps]</text>
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(605.351813 298.509609)">/ target = c (L200-202)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(605.351813 298.509609)">/ target = g (L235-238)</text>
    </g>
    <g id="text_12">
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(684 434.591578)">candidate restart:</text>
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(684 443.271797)">on_pass [!in_gate(c) &amp;&amp; c.valid]</text>
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(684 451.913766)">/ start_candidate(c):</text>
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(684 460.555172)">  seen_count = 1 (L206-207)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(684 443.271797)">on_pass [!g.valid &amp;&amp; c.valid]</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(684 451.913766)">(none in the gate -&gt;</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(684 460.593984)"> nearest cluster)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(684 469.235953)">/ start_candidate(c):</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(684 477.877359)">  seen_count = 1 (L244-246)</text>
    </g>
    <g id="text_13">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(830.719125 302.101453)">on_pass [in_gate(c) &amp;&amp;</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(837.221063 302.101453)">on_pass [g.valid &amp;&amp;</text>
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(843.723 310.742859)"> ++seen_count &gt;=</text>
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(843.723 319.384828)"> confirm_sweeps]</text>
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(850.224938 328.026234)">/ target = c;</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(850.224938 328.026234)">/ target = g;</text>
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(843.723 336.668203)">  miss_count = 0</text>
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(856.726875 345.309609)">(L200-205)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(856.726875 345.309609)">(L235-241)</text>
    </g>
    <g id="text_14">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1123.2 272.584828)">on_pass [in_gate(c)]</text>
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1123.2 281.226234)">/ target = c;</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1123.2 272.584828)">on_pass [g.valid]</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1123.2 281.226234)">/ target = g;</text>
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1123.2 289.868203)">  miss_count = 0</text>
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1123.2 298.509609)">(L213-215)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1123.2 298.509609)">(L252-255)</text>
    </g>
    <g id="text_15">
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1252.8 359.707922)">on_ping</text>
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1252.8 368.349891)">[near &amp;&amp; hit]</text>
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1252.8 376.991859)">/ miss_count = 0</text>
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1252.8 385.633266)">(L233-237)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1252.8 385.633266)">(L270-277)</text>
    </g>
    <g id="text_16">
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1195.2 434.591578)">on_ping [near &amp;&amp; !hit &amp;&amp;</text>
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1195.2 443.271797)"> ++miss_count &lt; lost_pings]</text>
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1195.2 451.913766)">/ ++miss_count</text>
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1195.2 460.555172)">(L238-240)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1195.2 460.555172)">(L278-281)</text>
    </g>
    <g id="text_17">
     <g id="patch_25">
-     <path d="M 547.677219 529.03 
-L 762.722781 529.03 
-Q 765.002781 529.03 765.002781 526.75 
-L 765.002781 517.25 
-Q 765.002781 514.97 762.722781 514.97 
-L 547.677219 514.97 
-Q 545.397219 514.97 545.397219 517.25 
-L 545.397219 526.75 
-Q 545.397219 529.03 547.677219 529.03 
+     <path d="M 554.540375 529.03 
+L 755.859625 529.03 
+Q 758.139625 529.03 758.139625 526.75 
+L 758.139625 517.25 
+Q 758.139625 514.97 755.859625 514.97 
+L 554.540375 514.97 
+Q 552.260375 514.97 552.260375 517.25 
+L 552.260375 526.75 
+Q 552.260375 529.03 554.540375 529.03 
 z
 " style="fill: #f4f6f8; stroke: #9aa7b5; stroke-width: 0.6; stroke-linejoin: miter"/>
     </g>
-    <text style="font-size: 7.6px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #16202b" x="655.2" y="524.011625" transform="rotate(-0 655.2 524.011625)">lost: on_pass [!in_gate(c)] / lose() (L216-217)</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #16202b" x="655.2" y="524.011625" transform="rotate(-0 655.2 524.011625)">lost: on_pass [!g.valid] / lose() (L256-257)</text>
    </g>
    <g id="text_18">
     <g id="patch_26">
@@ -413,42 +417,45 @@ Q 445.677937 606.79 447.957937 606.79
 z
 " style="fill: #f4f6f8; stroke: #9aa7b5; stroke-width: 0.6; stroke-linejoin: miter"/>
     </g>
-    <text style="font-size: 7.6px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #16202b" x="626.4" y="601.771625" transform="rotate(-0 626.4 601.771625)">lost: on_ping [near &amp;&amp; !hit &amp;&amp; ++miss_count &gt;= lost_pings] / lose() (L239-241)</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #16202b" x="626.4" y="601.771625" transform="rotate(-0 626.4 601.771625)">lost: on_ping [near &amp;&amp; !hit &amp;&amp; ++miss_count &gt;= lost_pings] / lose() (L280-282)</text>
    </g>
    <g id="text_19">
-    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="383.04" y="641.498672" transform="rotate(-0 383.04 641.498672)">Guards and names (from the code)</text>
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="383.04" y="619.898672" transform="rotate(-0 383.04 619.898672)">Guards and names (from the code)</text>
    </g>
    <g id="text_20">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="663.589125" transform="rotate(-0 383.04 663.589125)">c          = target_track_find_cluster(): the NEAREST valid cluster of fresh OK bins (L107-141)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="641.989125" transform="rotate(-0 383.04 641.989125)">c = target_track_find_cluster(): the NEAREST (smallest dist) valid cluster of fresh OK bins (L166-171, keep_best L117-121)</text>
    </g>
    <g id="text_21">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="681.949125" transform="rotate(-0 383.04 681.949125)">in_gate(c) = c.valid &amp;&amp; |c.centre_deg - target.centre_deg| &lt;= gate_deg (L176-179)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="660.349125" transform="rotate(-0 383.04 660.349125)">g = in_gate(): of the valid clusters whose centre is within gate_deg of target.centre_deg, the one NEAREST THAT BEARING;</text>
    </g>
    <g id="text_22">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="700.309125" transform="rotate(-0 383.04 700.309125)">near       = target.left_deg &lt;= angle_deg &lt;= target.right_deg; other pings are ignored (L230-231)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="678.709125" transform="rotate(-0 383.04 678.709125)">    a closer object elsewhere in the arc never wins (L207-213, keep_best L123-127). g.valid = there is one.</text>
    </g>
    <g id="text_23">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="718.669125" transform="rotate(-0 383.04 718.669125)">hit        = status == READING_OK &amp;&amp; dist_cm &lt;= max_range_cm &amp;&amp; |dist_cm - target.dist_cm| &lt;= dist_tol_cm (L233-235)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="697.069125" transform="rotate(-0 383.04 697.069125)">near = target.left_deg &lt;= angle_deg &lt;= target.right_deg (+/- EPS_DEG); other pings are ignored (L270-272)</text>
    </g>
    <g id="text_24">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="737.029125" transform="rotate(-0 383.04 737.029125)">on_ping does nothing unless TRACK_LOCKED (L227-228). "lost" is not a state: lose() sets TRACK_SEARCHING (L143-149).</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="715.429125" transform="rotate(-0 383.04 715.429125)">hit  = status == READING_OK &amp;&amp; dist_cm &lt;= max_range_cm &amp;&amp; |dist_cm - target.dist_cm| &lt;= dist_tol_cm (L273-275)</text>
    </g>
    <g id="text_25">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="755.389125" transform="rotate(-0 383.04 755.389125)">confirm_sweeps = APP_LOCK_CONFIRM_SWEEPS (2); lost_pings = APP_LOCK_LOST_PINGS (6); dist_tol_cm = APP_LOCK_DIST_TOL_CM (8); gate_deg = APP_LOCK_SECTOR_HALF_DEG (15, via lock_loop)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="733.789125" transform="rotate(-0 383.04 733.789125)">on_ping does nothing unless TRACK_LOCKED (L267-269). "lost" is not a state: lose() sets TRACK_SEARCHING (L173-179).</text>
    </g>
    <g id="text_26">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="773.749125" transform="rotate(-0 383.04 773.749125)">target_track_reset(): any state -&gt; TRACK_SEARCHING, limits back to the arc (L247-252).</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="752.149125" transform="rotate(-0 383.04 752.149125)">confirm_sweeps = APP_LOCK_CONFIRM_SWEEPS (2); lost_pings = APP_LOCK_LOST_PINGS (9); dist_tol_cm = APP_LOCK_DIST_TOL_CM (8); gate_deg = APP_LOCK_SECTOR_HALF_DEG (15, via lock_loop)</text>
    </g>
    <g id="text_27">
-    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="25.2" y="700.918594" transform="rotate(-0 25.2 700.918594)">Legend (UML state diagram)</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="770.509125" transform="rotate(-0 383.04 770.509125)">target_track_reset(): any state -&gt; TRACK_SEARCHING, limits back to the arc (L287-292).</text>
    </g>
    <g id="text_28">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="72" y="726.398438" transform="rotate(-0 72 726.398438)">initial state</text>
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="25.2" y="700.918594" transform="rotate(-0 25.2 700.918594)">Legend (UML state diagram)</text>
    </g>
    <g id="text_29">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="72" y="747.998438" transform="rotate(-0 72 747.998438)">state (name as in the code)</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="72" y="726.398438" transform="rotate(-0 72 726.398438)">initial state</text>
    </g>
    <g id="text_30">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="72" y="747.998438" transform="rotate(-0 72 747.998438)">state (name as in the code)</text>
+   </g>
+   <g id="text_31">
     <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="72" y="769.598437" transform="rotate(-0 72 769.598437)">transition: event [guard] / action  (Lnn = line in the .c)</text>
    </g>
   </g>

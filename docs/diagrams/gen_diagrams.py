@@ -430,63 +430,66 @@ def target_track_diagram(cfg):
     state(ax, *C, "TRACK_CANDIDATE")
     state(ax, *L, "TRACK_LOCKED")
     initial(ax, 29, 90)
-    trans(ax, (29, 88.8), (29, top), "target_track_init()\n/ lose() (L151-163)", (30.5, 82), ha="left")
+    trans(ax, (29, 88.8), (29, top), "target_track_init()\n/ lose() (L181-193)", (30.5, 82), ha="left")
 
     # SEARCHING
-    self_loop(ax, 14, mid, "left", "on_pass\n[!c.valid]\n(L195)", (11, mid - 7), ha="right")
+    self_loop(ax, 14, mid, "left", "on_pass\n[!c.valid]\n(L229-230)", (11, mid - 7), ha="right")
     trans(ax, (44, mid + 2), (76, mid + 2), None)
     ax.text(60, mid + 3.2, "on_pass [c.valid &&\n confirm_sweeps > 1]\n/ start_candidate(c):\n  seen_count = 1\n"
-            "(L194-197, L181-187)", fontsize=7.2, color=INK, ha="center", va="bottom", family="DejaVu Sans Mono")
+            "(L229-231, L215-220)", fontsize=7.2, color=INK, ha="center", va="bottom", family="DejaVu Sans Mono")
     trans(ax, (38, top), (144, top), None, rad=-0.45)
     on_line_label(ax, 91, top + 23.8, "on_pass [c.valid && confirm_sweeps <= 1] / start_candidate(c): "
-                  "locks at once (L194-197, L186)", size=7.2)
+                  "locks at once (L229-231, L220)", size=7.2)
 
     # CANDIDATE
     trans(ax, (76, mid - 2), (44, mid - 2), None)
-    ax.text(60, mid - 3.2, "on_pass [!c.valid]\n/ lose() (L208-209)", fontsize=7.2, color=INK, ha="center",
+    ax.text(60, mid - 3.2, "on_pass [!g.valid &&\n !c.valid]\n/ lose()\n(L244, L247-248)", fontsize=7.2, color=INK, ha="center",
             va="top", family="DejaVu Sans Mono")
     self_loop(ax, 91, top, "top", None, None)
-    ax.text(91, top + 5.2, "on_pass [in_gate(c) &&\n ++seen_count < confirm_sweeps]\n/ target = c (L200-202)",
+    ax.text(91, top + 5.2, "on_pass [g.valid &&\n ++seen_count < confirm_sweeps]\n/ target = g (L235-238)",
             fontsize=7.2, color=INK, ha="center", va="bottom", family="DejaVu Sans Mono")
     self_loop(ax, 91, bot, "bottom", None, None)
-    ax.text(95, bot - 3.5, "candidate restart:\non_pass [!in_gate(c) && c.valid]\n/ start_candidate(c):\n"
-            "  seen_count = 1 (L206-207)", fontsize=7.2, color=INK, ha="left", va="top", family="DejaVu Sans Mono")
+    ax.text(95, bot - 3.5, "candidate restart:\non_pass [!g.valid && c.valid]\n(none in the gate ->\n nearest cluster)\n/ start_candidate(c):\n"
+            "  seen_count = 1 (L244-246)", fontsize=7.2, color=INK, ha="left", va="top", family="DejaVu Sans Mono")
     trans(ax, (106, mid + 2), (138, mid + 2), None)
-    ax.text(122, mid + 3.2, "on_pass [in_gate(c) &&\n ++seen_count >=\n confirm_sweeps]\n/ target = c;\n"
-            "  miss_count = 0\n(L200-205)", fontsize=7.2, color=INK, ha="center", va="bottom",
+    ax.text(122, mid + 3.2, "on_pass [g.valid &&\n ++seen_count >=\n confirm_sweeps]\n/ target = g;\n"
+            "  miss_count = 0\n(L235-241)", fontsize=7.2, color=INK, ha="center", va="bottom",
             family="DejaVu Sans Mono")
 
     # LOCKED self-transitions
     self_loop(ax, 160, top, "top", None, None)
-    ax.text(156, top + 5.2, "on_pass [in_gate(c)]\n/ target = c;\n  miss_count = 0\n(L213-215)", fontsize=7.2,
+    ax.text(156, top + 5.2, "on_pass [g.valid]\n/ target = g;\n  miss_count = 0\n(L252-255)", fontsize=7.2,
             color=INK, ha="left", va="bottom", family="DejaVu Sans Mono")
     self_loop(ax, 168, mid, "right", None, None)
-    ax.text(174, mid, "on_ping\n[near && hit]\n/ miss_count = 0\n(L233-237)", fontsize=7.2, color=INK,
+    ax.text(174, mid, "on_ping\n[near && hit]\n/ miss_count = 0\n(L270-277)", fontsize=7.2, color=INK,
             ha="left", va="center", family="DejaVu Sans Mono")
     self_loop(ax, 162, bot, "bottom", None, None)
-    ax.text(166, bot - 3.5, "on_ping [near && !hit &&\n ++miss_count < lost_pings]\n/ ++miss_count\n(L238-240)",
+    ax.text(166, bot - 3.5, "on_ping [near && !hit &&\n ++miss_count < lost_pings]\n/ ++miss_count\n(L278-281)",
             fontsize=7.2, color=INK, ha="left", va="top", family="DejaVu Sans Mono")
 
     # lost: LOCKED -> SEARCHING (two ways)
     trans(ax, (146, bot), (36, bot), None, rad=-0.3)
-    on_line_label(ax, 91, bot - 16.5, "lost: on_pass [!in_gate(c)] / lose() (L216-217)")
+    on_line_label(ax, 91, bot - 16.5, "lost: on_pass [!g.valid] / lose() (L256-257)")
     trans(ax, (152, bot), (22, bot), None, rad=-0.42)
     on_line_label(ax, 87, bot - 27.3, "lost: on_ping [near && !hit && ++miss_count >= lost_pings] / lose() "
-                  "(L239-241)")
+                  "(L280-282)")
 
-    note(ax, 52, 2, 136, 23, "Guards and names (from the code)", [
-        "c          = target_track_find_cluster(): the NEAREST valid cluster of fresh OK bins (L107-141)",
-        "in_gate(c) = c.valid && |c.centre_deg - target.centre_deg| <= gate_deg (L176-179)",
-        "near       = target.left_deg <= angle_deg <= target.right_deg; other pings are ignored (L230-231)",
-        "hit        = status == READING_OK && dist_cm <= max_range_cm && |dist_cm - target.dist_cm| <= dist_tol_cm"
-        " (L233-235)",
-        "on_ping does nothing unless TRACK_LOCKED (L227-228). \"lost\" is not a state: lose() sets TRACK_SEARCHING "
-        "(L143-149).",
+    note(ax, 52, 2, 136, 26, "Guards and names (from the code)", [
+        "c = target_track_find_cluster(): the NEAREST (smallest dist) valid cluster of fresh OK bins "
+        "(L166-171, keep_best L117-121)",
+        "g = in_gate(): of the valid clusters whose centre is within gate_deg of target.centre_deg, the one "
+        "NEAREST THAT BEARING;",
+        "    a closer object elsewhere in the arc never wins (L207-213, keep_best L123-127). g.valid = there is one.",
+        "near = target.left_deg <= angle_deg <= target.right_deg (+/- EPS_DEG); other pings are ignored (L270-272)",
+        "hit  = status == READING_OK && dist_cm <= max_range_cm && |dist_cm - target.dist_cm| <= dist_tol_cm "
+        "(L273-275)",
+        "on_ping does nothing unless TRACK_LOCKED (L267-269). \"lost\" is not a state: lose() sets "
+        "TRACK_SEARCHING (L173-179).",
         f"confirm_sweeps = APP_LOCK_CONFIRM_SWEEPS ({cfg['APP_LOCK_CONFIRM_SWEEPS']}); lost_pings = "
         f"APP_LOCK_LOST_PINGS ({cfg['APP_LOCK_LOST_PINGS']}); dist_tol_cm = APP_LOCK_DIST_TOL_CM "
         f"({cfg['APP_LOCK_DIST_TOL_CM']}); gate_deg = APP_LOCK_SECTOR_HALF_DEG ({cfg['APP_LOCK_SECTOR_HALF_DEG']}, "
         "via lock_loop)",
-        "target_track_reset(): any state -> TRACK_SEARCHING, limits back to the arc (L247-252).",
+        "target_track_reset(): any state -> TRACK_SEARCHING, limits back to the arc (L287-292).",
     ], size=7.2)
     legend_states(ax, 2, 2)
     return fig
@@ -495,7 +498,7 @@ def target_track_diagram(cfg):
 def lock_loop_diagram(cfg):
     fig, ax = new_canvas(190, 112, "lock_loop: LOCK mode sweep plans (D3)",
                          "components/lock_loop/lock_loop.c. lock_plan_t; the event is lock_loop_on_reading() "
-                         "(every ping). \"pass end\" = sweep_plan_take_pass_done() is true (L111).")
+                         "(every ping). \"pass end\" = sweep_plan_take_pass_done() is true (L115).")
     lab = dict(size=7.0)
     F = (10, 62, 34, 9)
     SEC = (146, 62, 34, 9)
@@ -503,31 +506,31 @@ def lock_loop_diagram(cfg):
     state(ax, *SEC, "LOCK_PLAN_SECTOR")
     initial(ax, 16, 92)
     trans(ax, (16, 90.8), (16, 71), None)
-    ax.text(17.5, 84, "lock_loop_init()\n(L81-96)", fontsize=7.0, color=INK, ha="left", va="center",
+    ax.text(17.5, 84, "lock_loop_init()\n(L85-100)", fontsize=7.0, color=INK, ha="left", va="center",
             family="DejaVu Sans Mono")
 
     # FULL self-transition (still searching)
     self_loop(ax, 10, 66.5, "left", None, None)
-    ax.text(1.5, 58.5, "pass end\n[st != TRACK_LOCKED]\n/ last_full_ms = now\n(L123-125)", fontsize=7.0,
+    ax.text(1.5, 58.5, "pass end\n[st != TRACK_LOCKED]\n/ last_full_ms = now\n(L127-128)", fontsize=7.0,
             color=INK, ha="left", va="top", family="DejaVu Sans Mono")
 
     # FULL <-> SECTOR
     trans(ax, (44, 69), (146, 69), None)
     on_line_label(ax, 95, 69, "pass end [st == TRACK_LOCKED]\n/ last_full_ms = locked_at_ms = now; go_sector()"
-                  " (L124-128)", **lab)
+                  " (L128-131)", **lab)
     trans(ax, (146, 64), (44, 64), None)
-    on_line_label(ax, 95, 61.5, "pass end [st != TRACK_LOCKED] / go_full(ll, LOCK_PLAN_FULL) (L131-132)", **lab)
+    on_line_label(ax, 95, 61.5, "pass end [st != TRACK_LOCKED] / go_full(ll, LOCK_PLAN_FULL) (L135-136)", **lab)
 
     # fast lost: any reading while the tracker is LOCKED (SECTOR or RESWEEP)
     trans(ax, (152, 71), (34, 71), None, rad=0.25)
-    on_line_label(ax, 93, 85.7, "fast lost: every reading [track.state == TRACK_LOCKED &&\n"
-                  " target_track_on_ping() != TRACK_LOCKED] / go_full(ll, LOCK_PLAN_FULL) (L106-109)\n"
-                  "from LOCK_PLAN_SECTOR, and from LOCK_PLAN_RESWEEP (the tracker is LOCKED there too)", **lab)
+    on_line_label(ax, 93, 85.7, "fast lost: every reading [track.state == TRACK_LOCKED && kind != LOCK_PLAN_RESWEEP &&\n"
+                  " target_track_on_ping() != TRACK_LOCKED] / go_full(ll, LOCK_PLAN_FULL) (L110-113)\n"
+                  "from LOCK_PLAN_SECTOR only: no on_ping during a resweep (Joe 27/11, fix (c))", **lab)
 
     # SECTOR self-transition (recentre)
     self_loop(ax, 172, 71, "top", None, None)
     ax.text(172, 76.2, "pass end [st == TRACK_LOCKED &&\n !resweep_due]\n/ sweep_plan_recentre();\n"
-            "  use_limits() (L136-137)", fontsize=7.0, color=INK, ha="center", va="bottom",
+            "  use_limits() (L139-142)", fontsize=7.0, color=INK, ha="center", va="bottom",
             family="DejaVu Sans Mono")
 
     # RESWEEP composite: choice on entry, then resweep_turned false -> true
@@ -537,7 +540,7 @@ def lock_loop_diagram(cfg):
     ax.text(rx + rw / 2, ry + rh - 1.3, "LOCK_PLAN_RESWEEP", fontsize=10.5, weight="bold", color=INK,
             ha="center", va="top", family="DejaVu Sans Mono")
     ax.text(rx + 1.5, ry + rh - 1.6, "entry / go_full():\n sweep_plan_full();\n resweep_turned =\n  at_arc_end()"
-            " (L55-60)", fontsize=6.6, color=MUTED, va="top", family="DejaVu Sans Mono")
+            " (L59-65)", fontsize=6.6, color=MUTED, va="top", family="DejaVu Sans Mono")
     chx, chy = 118, 40
     choice(ax, chx, chy)
     state(ax, 88, 38, 22, 7.5, "resweep_turned\n= false", size=8)
@@ -546,33 +549,33 @@ def lock_loop_diagram(cfg):
     ax.text(119, 43.2, "[!at_arc_end()]", fontsize=6.6, color=INK, ha="center", va="bottom",
             family="DejaVu Sans Mono")
     trans(ax, (chx, chy - 1.6), (112, 22.75), None, rad=-0.3)
-    ax.text(118.5, 31.5, "[at_arc_end()]\n(L59)", fontsize=6.6, color=INK, ha="left", va="center",
+    ax.text(118.5, 31.5, "[at_arc_end()]\n(L63)", fontsize=6.6, color=INK, ha="left", va="center",
             family="DejaVu Sans Mono")
     trans(ax, (96, 38), (99, 26.5), None)
-    ax.text(95.5, 32.3, "pass end\n[!resweep_turned]\n/ resweep_turned = true;\n  no on_pass (L115-117)",
+    ax.text(95.5, 32.3, "pass end\n[!resweep_turned]\n/ resweep_turned = true;\n  no on_pass (L119-122)",
             fontsize=6.6, color=INK, ha="right", va="center", family="DejaVu Sans Mono")
 
     # SECTOR -> RESWEEP (enters at the choice)
     trans(ax, (152, 62), (chx + 0.4, chy + 1.4), None, rad=0.1)
     on_line_label(ax, 140, 54, "pass end [st == TRACK_LOCKED &&\n resweep_due]\n/ go_full(ll, LOCK_PLAN_RESWEEP)\n"
-                  "(L133-134)", **lab)
+                  "(L137-138)", **lab)
 
     # RESWEEP (turned) exits
     trans(ax, (112, 21), (170, 62), None, rad=0.35)
     on_line_label(ax, 160, 33, "pass end [resweep_turned &&\n st == TRACK_LOCKED]\n/ last_full_ms = now;\n"
-                  "  go_sector() (L141-143)", **lab)
+                  "  go_sector() (L123-125, L145-147)", **lab)
     trans(ax, (90, 21), (28, 62), None, rad=-0.35)
     on_line_label(ax, 33, 33, "pass end [resweep_turned &&\n st != TRACK_LOCKED]\n/ last_full_ms = now;\n"
-                  "  go_full(ll, LOCK_PLAN_FULL)\n(L141, L144-145)", **lab)
+                  "  go_full(ll, LOCK_PLAN_FULL)\n(L123-125, L145, L148-149)", **lab)
 
     note(ax, 52, 2, 136, 12.5, "Guards and names (from the code)", [
-        "st = target_track_on_pass(&ll->track, map, now_ms, max_age) at each counted pass end (L119-121); "
-        "go_sector() = sweep_plan_sector() (L63-68)",
-        f"resweep_due = resweep_ms > 0 && now_ms - last_full_ms >= resweep_ms (L133); resweep_ms = "
+        "st = target_track_on_pass(&ll->track, map, now_ms, max_age) at each counted pass end (L123-125); "
+        "go_sector() = sweep_plan_sector() (L67-72)",
+        f"resweep_due = resweep_ms > 0 && now_ms - last_full_ms >= resweep_ms (L137); resweep_ms = "
         f"APP_LOCK_RESWEEP_S ({cfg['APP_LOCK_RESWEEP_S']}) x 1000; sector = centre +/- APP_LOCK_SECTOR_HALF_DEG "
         f"({cfg['APP_LOCK_SECTOR_HALF_DEG']})",
-        "at_arc_end() = plan.angle_deg at min_deg or max_deg (L49-53). Readings that are not a pass end change no "
-        "plan (L111-113). lock_loop_reset(): any -> LOCK_PLAN_FULL (L152-158).",
+        "at_arc_end() = plan.angle_deg at min_deg or max_deg (L53-57). Readings that are not a pass end change no "
+        "plan (L115-117). lock_loop_reset(): any -> LOCK_PLAN_FULL (L156-162).",
     ], size=6.8)
     legend_states(ax, 2, 2, extra=["diamond: choice on entry (UML choice pseudostate)"])
     return fig

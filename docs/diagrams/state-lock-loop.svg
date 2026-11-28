@@ -297,7 +297,7 @@ z
     <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="14.4" y="25.797656" transform="rotate(-0 14.4 25.797656)">lock_loop: LOCK mode sweep plans (D3)</text>
    </g>
    <g id="text_2">
-    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5d6b7b" x="14.4" y="51.858516" transform="rotate(-0 14.4 51.858516)">components/lock_loop/lock_loop.c. lock_plan_t; the event is lock_loop_on_reading() (every ping). "pass end" = sweep_plan_take_pass_done() is true (L111).</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5d6b7b" x="14.4" y="51.858516" transform="rotate(-0 14.4 51.858516)">components/lock_loop/lock_loop.c. lock_plan_t; the event is lock_loop_on_reading() (every ping). "pass end" = sweep_plan_take_pass_done() is true (L115).</text>
    </g>
    <g id="text_3">
     <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #16202b" x="194.4" y="330.327539" transform="rotate(-0 194.4 330.327539)">LOCK_PLAN_FULL</text>
@@ -307,13 +307,13 @@ z
    </g>
    <g id="text_5">
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(126 199.236543)">lock_loop_init()</text>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(126 207.63791)">(L81-96)</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(126 207.63791)">(L85-100)</text>
    </g>
    <g id="text_6">
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(10.8 391.21959)">pass end</text>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(10.8 399.621504)">[st != TRACK_LOCKED]</text>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(10.8 408.060605)">/ last_full_ms = now</text>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(10.8 416.461973)">(L123-125)</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(10.8 416.461973)">(L127-128)</text>
    </g>
    <g id="text_7">
     <g id="patch_24">
@@ -330,7 +330,7 @@ z
 " style="fill: #f4f6f8; stroke: #9aa7b5; stroke-width: 0.6; stroke-linejoin: miter"/>
     </g>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(622.893828 307.059219)">pass end [st == TRACK_LOCKED]</text>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(559.680547 315.827813)">/ last_full_ms = locked_at_ms = now; go_sector() (L124-128)</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(559.680547 315.827813)">/ last_full_ms = locked_at_ms = now; go_sector() (L128-131)</text>
    </g>
    <g id="text_8">
     <g id="patch_25">
@@ -346,31 +346,31 @@ Q 534.402344 370.075 536.502344 370.075
 z
 " style="fill: #f4f6f8; stroke: #9aa7b5; stroke-width: 0.6; stroke-linejoin: miter"/>
     </g>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #16202b" x="684" y="365.452813" transform="rotate(-0 684 365.452813)">pass end [st != TRACK_LOCKED] / go_full(ll, LOCK_PLAN_FULL) (L131-132)</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #16202b" x="684" y="365.452813" transform="rotate(-0 684 365.452813)">pass end [st != TRACK_LOCKED] / go_full(ll, LOCK_PLAN_FULL) (L135-136)</text>
    </g>
    <g id="text_9">
     <g id="patch_26">
-     <path d="M 494.709922 204.585 
-L 844.490078 204.585 
-Q 846.590078 204.585 846.590078 202.485 
-L 846.590078 176.235 
-Q 846.590078 174.135 844.490078 174.135 
-L 494.709922 174.135 
-Q 492.609922 174.135 492.609922 176.235 
-L 492.609922 202.485 
-Q 492.609922 204.585 494.709922 204.585 
+     <path d="M 490.495703 204.585 
+L 848.704297 204.585 
+Q 850.804297 204.585 850.804297 202.485 
+L 850.804297 176.235 
+Q 850.804297 174.135 848.704297 174.135 
+L 490.495703 174.135 
+Q 488.395703 174.135 488.395703 176.235 
+L 488.395703 202.485 
+Q 488.395703 204.585 490.495703 204.585 
 z
 " style="fill: #f4f6f8; stroke: #9aa7b5; stroke-width: 0.6; stroke-linejoin: miter"/>
     </g>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(551.601875 182.462813)">fast lost: every reading [track.state == TRACK_LOCKED &amp;&amp;</text>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(498.924141 191.212813)"> target_track_on_ping() != TRACK_LOCKED] / go_full(ll, LOCK_PLAN_FULL) (L106-109)</text>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(494.709922 199.944219)">from LOCK_PLAN_SECTOR, and from LOCK_PLAN_RESWEEP (the tracker is LOCKED there too)</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(490.495703 182.462813)">fast lost: every reading [track.state == TRACK_LOCKED &amp;&amp; kind != LOCK_PLAN_RESWEEP &amp;&amp;</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(498.924141 191.212813)"> target_track_on_ping() != TRACK_LOCKED] / go_full(ll, LOCK_PLAN_FULL) (L110-113)</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(509.459687 199.962813)">from LOCK_PLAN_SECTOR only: no on_ping during a resweep (Joe 27/11, fix (c))</text>
    </g>
    <g id="text_10">
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1173.079609 230.097559)">pass end [st == TRACK_LOCKED &amp;&amp;</text>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1208.900469 238.499473)"> !resweep_due]</text>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1187.829375 246.938574)">/ sweep_plan_recentre();</text>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1185.722266 255.377676)">  use_limits() (L136-137)</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1185.722266 255.377676)">  use_limits() (L139-142)</text>
    </g>
    <g id="text_11">
     <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #16202b" x="662.4" y="449.337539" transform="rotate(-0 662.4 449.337539)">LOCK_PLAN_RESWEEP</text>
@@ -379,7 +379,7 @@ z
     <text style="font-size: 6.6px; font-family: 'DejaVu Sans Mono'; fill: #5d6b7b" transform="translate(428.4 449.230676)">entry / go_full():</text>
     <text style="font-size: 6.6px; font-family: 'DejaVu Sans Mono'; fill: #5d6b7b" transform="translate(428.4 457.187543)"> sweep_plan_full();</text>
     <text style="font-size: 6.6px; font-family: 'DejaVu Sans Mono'; fill: #5d6b7b" transform="translate(428.4 465.109348)"> resweep_turned =</text>
-    <text style="font-size: 6.6px; font-family: 'DejaVu Sans Mono'; fill: #5d6b7b" transform="translate(428.4 473.031152)">  at_arc_end() (L55-60)</text>
+    <text style="font-size: 6.6px; font-family: 'DejaVu Sans Mono'; fill: #5d6b7b" transform="translate(428.4 473.031152)">  at_arc_end() (L59-65)</text>
    </g>
    <g id="text_13">
     <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(679.08625 503.077344)">resweep_turned</text>
@@ -394,13 +394,13 @@ z
    </g>
    <g id="text_16">
     <text style="font-size: 6.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(853.2 577.354066)">[at_arc_end()]</text>
-    <text style="font-size: 6.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(853.2 585.275355)">(L59)</text>
+    <text style="font-size: 6.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(853.2 585.275355)">(L63)</text>
    </g>
    <g id="text_17">
     <text style="font-size: 6.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(655.81275 563.672262)">pass end</text>
     <text style="font-size: 6.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(620.052094 571.594066)">[!resweep_turned]</text>
     <text style="font-size: 6.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(592.23825 579.515871)">/ resweep_turned = true;</text>
-    <text style="font-size: 6.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(596.211656 587.43716)">  no on_pass (L115-117)</text>
+    <text style="font-size: 6.6px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(596.211656 587.43716)">  no on_pass (L119-122)</text>
    </g>
    <g id="text_18">
     <g id="patch_27">
@@ -419,26 +419,26 @@ z
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(942.679609 406.309219)">pass end [st == TRACK_LOCKED &amp;&amp;</text>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(980.607578 415.059219)"> resweep_due]</text>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(940.5725 423.827813)">/ go_full(ll, LOCK_PLAN_RESWEEP)</text>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(986.928906 432.919062)">(L133-134)</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(986.928906 432.919062)">(L137-138)</text>
    </g>
    <g id="text_19">
     <g id="patch_28">
-     <path d="M 1095.108047 588.4 
-L 1208.891953 588.4 
-Q 1210.991953 588.4 1210.991953 586.3 
-L 1210.991953 551.3 
-Q 1210.991953 549.2 1208.891953 549.2 
-L 1095.108047 549.2 
-Q 1093.008047 549.2 1093.008047 551.3 
-L 1093.008047 586.3 
-Q 1093.008047 588.4 1095.108047 588.4 
+     <path d="M 1080.358281 588.4 
+L 1223.641719 588.4 
+Q 1225.741719 588.4 1225.741719 586.3 
+L 1225.741719 551.3 
+Q 1225.741719 549.2 1223.641719 549.2 
+L 1080.358281 549.2 
+Q 1078.258281 549.2 1078.258281 551.3 
+L 1078.258281 586.3 
+Q 1078.258281 588.4 1080.358281 588.4 
 z
 " style="fill: #f4f6f8; stroke: #9aa7b5; stroke-width: 0.6; stroke-linejoin: miter"/>
     </g>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1095.108047 557.509219)">pass end [resweep_turned &amp;&amp;</text>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1109.857812 566.259219)"> st == TRACK_LOCKED]</text>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1107.750703 575.027812)">/ last_full_ms = now;</text>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1101.429375 583.755391)">  go_sector() (L141-143)</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1080.358281 583.755391)">  go_sector() (L123-125, L145-147)</text>
    </g>
    <g id="text_20">
     <g id="patch_29">
@@ -458,19 +458,19 @@ z
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(195.457812 561.884219)"> st != TRACK_LOCKED]</text>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(193.350703 570.652812)">/ last_full_ms = now;</text>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(176.493828 579.402812)">  go_full(ll, LOCK_PLAN_FULL)</text>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(203.88625 588.465078)">(L141, L144-145)</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(182.815156 588.465078)">(L123-125, L145, L148-149)</text>
    </g>
    <g id="text_21">
     <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="383.04" y="717.098672" transform="rotate(-0 383.04 717.098672)">Guards and names (from the code)</text>
    </g>
    <g id="text_22">
-    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="738.883063" transform="rotate(-0 383.04 738.883063)">st = target_track_on_pass(&amp;ll-&gt;track, map, now_ms, max_age) at each counted pass end (L119-121); go_sector() = sweep_plan_sector() (L63-68)</text>
+    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="738.883063" transform="rotate(-0 383.04 738.883063)">st = target_track_on_pass(&amp;ll-&gt;track, map, now_ms, max_age) at each counted pass end (L123-125); go_sector() = sweep_plan_sector() (L67-72)</text>
    </g>
    <g id="text_23">
-    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="757.243062" transform="rotate(-0 383.04 757.243062)">resweep_due = resweep_ms &gt; 0 &amp;&amp; now_ms - last_full_ms &gt;= resweep_ms (L133); resweep_ms = APP_LOCK_RESWEEP_S (10) x 1000; sector = centre +/- APP_LOCK_SECTOR_HALF_DEG (15)</text>
+    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="757.243062" transform="rotate(-0 383.04 757.243062)">resweep_due = resweep_ms &gt; 0 &amp;&amp; now_ms - last_full_ms &gt;= resweep_ms (L137); resweep_ms = APP_LOCK_RESWEEP_S (10) x 1000; sector = centre +/- APP_LOCK_SECTOR_HALF_DEG (15)</text>
    </g>
    <g id="text_24">
-    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="775.603062" transform="rotate(-0 383.04 775.603062)">at_arc_end() = plan.angle_deg at min_deg or max_deg (L49-53). Readings that are not a pass end change no plan (L111-113). lock_loop_reset(): any -&gt; LOCK_PLAN_FULL (L152-158).</text>
+    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="775.603062" transform="rotate(-0 383.04 775.603062)">at_arc_end() = plan.angle_deg at min_deg or max_deg (L53-57). Readings that are not a pass end change no plan (L115-117). lock_loop_reset(): any -&gt; LOCK_PLAN_FULL (L156-162).</text>
    </g>
    <g id="text_25">
     <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="25.2" y="682.198594" transform="rotate(-0 25.2 682.198594)">Legend (UML state diagram)</text>
