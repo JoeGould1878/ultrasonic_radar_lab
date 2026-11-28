@@ -148,9 +148,9 @@ The brief wants a simulation that **answers a design question**, records its **a
 
 ## Phase I: implement (kit week onwards)
 
-- [ ] **I1** Pure components finished and tested (from S3) + `hcsr04_echo_to_cm` / `servo_deg_to_us` / `joystick_normalise` helpers with host tests.
+- [x] **I1** Pure components finished and tested (from S3) + `hcsr04_echo_to_cm` / `servo_deg_to_us` / `joystick_normalise` helpers with host tests. *Done 28 Nov: 8db69f5: helpers (hcsr04_echo_to_cm, hcsr04_range_status, servo_deg_to_us, joystick_normalise) host-tested; the driver .c files are still stubs.*
 - [ ] **I2** `servo` driver (LEDC 50 Hz, 14-bit).
-- [ ] **I3** `serial_out` + protocol test against `radar_view.py`.
+- [x] **I3** `serial_out` + protocol test against `radar_view.py`. *Done 28 Nov: b57fae8: R/M/T formatting in `proto_fmt`, one write per line in `serial_out`, protocol round trip (`make roundtrip`).*
 - [ ] **I4** `hcsr04` driver (D-ECHO choice); timeout → NO_ECHO; echo never rises / stuck high → FAILED.
 - [ ] **I5** `scan_task` in SWEEP mode: next angle → move → settle → ping → map → serial. **Milestone M1: real scans on the PC viewer.** Commit and tag `m1-sweep`.
 - [ ] **I6** PC view (`radar_view.py`) finished on real data: rings + labels, beam, fading points, mode name, live distance, STALE/FAULT banners. **M2: PC view working on real data.** The web page is X1.
@@ -212,6 +212,8 @@ T,<t_ms>,<state>,<centre_deg>,<left_deg>,<right_deg>,<dist_cm>,<edge>   state: S
 Heartbeat (Joe, 27 Nov): while paused no `R` lines are sent, so `scan_task` sends an `M` line every 1 s (`APP_PAUSE_HEARTBEAT_MS`). The viewer can then tell PAUSED (heartbeat still arriving) from a dead link (nothing arriving: STALE).
 
 `dist_cm` in `R` lines (D-PROTO-NULL): OK readings send the distance with 1 decimal place (`R,1234,SWEEP,90.0,52.3,OK`); NOECHO and FAIL send `-` (`R,1294,SWEEP,92.0,-,NOECHO`), never a number, so no reader can mistake them for an object at 0 cm.
+
+Formatter: `components/proto_fmt`; it refuses non-finite numbers and angles outside 0-180 (the line is dropped and counted by `serial_out_dropped()`).
 
 Anything else (ESP-IDF log lines) is ignored by the viewer, so normal logging still works.
 
@@ -278,6 +280,7 @@ Only decisions actually made go here, each with its reason/evidence. Everything 
 | D-VIEWLIB | 27/11 | pygame 2.6.1 for the PC view | matplotlib | Measured: pygame p95 119–134 fps, 0 frames over 50 ms; matplotlib full redraw 15–29 fps, below the SC7 20 fps floor; no tkinter here. Evidence: `docs/evidence/s4/s4_summary.txt` |
 | D-DISPLAY | 27/11 | PC radar view over USB serial first (`tools/radar_view.py`), then an ESP32-hosted web page (PC + phone, X1) fed by the same lines; kit screen not used | Kit screen; PC Web Serial page; MAX7219 | The PC view doesn't depend on the kit and the brief allows the core display on a lab PC; the kit screen is probably a character LCD (can't show positions); the web page gives the phone view almost free. Joe, team agreed 27 Nov. Risk: needs Python + pyserial on the lab PC (open question, check session 2); fallback: Web Serial page in Chrome, no install. |
 | D-MODES | 27/11 | SWEEP is essential; MANUAL then LOCK are desirable, in that order | LOCK only; MANUAL only; neither | CONCEIVE section 6 (essential vs desirable order), team agreed 27 Nov. MANUAL first because it is simple and reuses the sweep code; LOCK has the most to test (SC8). Builds on D-ORDER |
+| D-ECHO | 28/11 | GPIO interrupt on both edges + esp_timer timestamps | RMT receiver (fallback if B2 shows jitter); busy-wait (blocks scan_task) | 1 us resolution = 0.017 cm, far below SC2's +/-2 cm; simplest to explain; no RMT channel setup | Joe |
 | | | | | |
 
 ## Options under consideration (not decided)
@@ -287,8 +290,7 @@ Only decisions actually made go here, each with its reason/evidence. Everything 
 | D-MODEBTN | How are modes switched? | joystick press / separate button / from the PC or phone page | Joystick press saves a part, if the kit joystick has a switch | Team + kit |
 | D-STATUS | How are no-echo and failed readings shown? | three statuses with shapes / distance 0 / hide them | Brief asks how the display tells them apart | S4 prototype: dot / dash / cross pass the greyscale check (`docs/evidence/s4/s4_t1_fault_greyscale.png`); O2 decides |
 | D-RANGE | Maximum range / echo timeout | 100 / 150 / 200 / 400 cm | Desk scale and accuracy (S1: range doesn't change pass time at a 60 ms gap) | S1, T-DIST |
-| D-ECHO | How the echo is timed | GPIO interrupt + esp_timer / RMT / busy-wait | Busy-wait blocks everything | I4 |
-| D-JOY | Joystick control | position / rate | | T-JOY |
+| D-JOY | Joystick control | position / rate | Mapping in scan_task via `scan_task_set_stick`; rate and position both implemented; B3 confirms the stick direction | T-JOY |
 | D-FILTER | Steadying readings | raw / median of 3 / reject jumps | Must not hide real changes | T-MOVE |
 | D-MOUNT | How the sensor is moved | bracket on servo horn / pan base | | D5, team |
 

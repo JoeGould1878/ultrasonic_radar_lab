@@ -186,6 +186,17 @@ Contents
                to test (SC8).
      Evidence: CONCEIVE section 6; decision log.
 
+   D-ECHO  How the echo is timed (28 Nov; Joe)
+     Options:  GPIO interrupt on both edges + esp_timer timestamps / RMT
+               receiver / busy-wait.
+     Criteria: resolution against SC2 (+/-2 cm); does not block scan_task;
+               simplest to explain.
+     Chosen:   GPIO interrupt on both edges with esp_timer timestamps. 1 us
+               resolution is 0.017 cm, far below SC2's +/-2 cm; no RMT
+               channel setup. Busy-wait would block scan_task. RMT is the
+               fallback if B2 shows jitter.
+     Evidence: decision log. Hardware check: B2.
+
    Still open (docs/PLAN.md "Options under consideration"):
      D-MODEBTN  how modes are switched (joystick press / separate button /
                 from the page).
@@ -193,7 +204,6 @@ Contents
                 now gives shapes per status (Joe, 27 Nov), but the log row is
                 still open until S4 and O2.
      D-RANGE    maximum range / echo timeout (150 cm and 10 ms used, PROPOSED).
-     D-ECHO     how the echo is timed (GPIO interrupt + esp_timer / RMT).
      D-JOY      position or rate control (T-JOY decides).
      D-FILTER   raw / median of 3 / reject jumps (T-MOVE decides).
      D-MOUNT    bracket on the servo horn / pan base (D5).
@@ -985,6 +995,7 @@ Contents
    D-FADE        26/11  fade and expire over 3 passes             S1
    D-PROTO-NULL  26/11  "-" for NOECHO and FAIL distance          S2 logs
    D-EDGE        26/11  flag objects at the arc ends              S2
+   D-ECHO        28/11  GPIO interrupt + esp_timer timestamps     Joe, B2 checks
    D-OWN         27/11  scan_task owns mode_fsm + serial output   design review
    D-BRIDGE      27/11  bridge 1 non-OK bin in a cluster          S3
    D-LOSTPINGS   27/11  9 missed pings before "lost"              S3
@@ -994,5 +1005,5 @@ Contents
    D-VIEWLIB     27/11  pygame 2.6.1 for the PC view              S4
    D-DISPLAY     27/11  PC view over USB, then an ESP32 web page  team, spec
    D-MODES       27/11  SWEEP essential; MANUAL then LOCK         CONCEIVE 6
-   Open: D-MODEBTN, D-STATUS, D-RANGE, D-ECHO, D-JOY, D-FILTER, D-MOUNT
+   Open: D-MODEBTN, D-STATUS, D-RANGE, D-JOY, D-FILTER, D-MOUNT
    (section 2, "Still open").
