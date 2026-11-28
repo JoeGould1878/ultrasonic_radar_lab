@@ -7,10 +7,12 @@ Writes, next to this file (SVG + PNG each):
   state-mode-fsm      D3 state diagram, components/mode_fsm
   state-target-track  D3 state diagram, components/target_track
   state-lock-loop     D3 state diagram, components/lock_loop
+  flow-scan-task-1/2, flow-input-task, flow-lock-loop, block-firmware
+                      firmware flowcharts (ISO 5807) and block diagram,
+                      drawn by flowcharts.py (imported from main() below)
 
 The firmware diagrams follow the firmware diagram standard in docs/PLAN.md
-(D1/D3). The ISO 5807 flowcharts are added once the display_task/radar_gfx
-layout settles.
+(D1/D3).
 
 Pins and part values are read from main/app_config.h, so the diagram can't
 drift from the code. They are PROPOSED until D6 (kit known).
@@ -590,8 +592,9 @@ DIAGRAMS = [
 
 
 def main():
+    import flowcharts  # firmware flowcharts + block diagram (PLAN D1/D3)
     cfg = read_defines()
-    for name, make in DIAGRAMS:
+    for name, make in DIAGRAMS + flowcharts.DIAGRAMS:
         fig = make(cfg)
         for ext in ("svg", "png"):
             out = os.path.join(HERE, f"{name}.{ext}")

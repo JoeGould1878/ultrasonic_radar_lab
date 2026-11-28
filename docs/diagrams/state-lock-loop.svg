@@ -467,7 +467,7 @@ z
     <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="738.883063" transform="rotate(-0 383.04 738.883063)">st = target_track_on_pass(&amp;ll-&gt;track, map, now_ms, max_age) at each counted pass end (L123-125); go_sector() = sweep_plan_sector() (L67-72)</text>
    </g>
    <g id="text_23">
-    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="757.243062" transform="rotate(-0 383.04 757.243062)">resweep_due = resweep_ms &gt; 0 &amp;&amp; now_ms - last_full_ms &gt;= resweep_ms (L137); resweep_ms = APP_LOCK_RESWEEP_S (10) x 1000; sector = centre +/- APP_LOCK_SECTOR_HALF_DEG (15)</text>
+    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="757.243062" transform="rotate(-0 383.04 757.243062)">resweep_due = resweep_ms &gt; 0 &amp;&amp; now_ms - last_full_ms &gt;= resweep_ms (L137); resweep_ms = APP_LOCK_RESWEEP_S (0) x 1000; sector = centre +/- APP_LOCK_SECTOR_HALF_DEG (15)</text>
    </g>
    <g id="text_24">
     <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="775.603062" transform="rotate(-0 383.04 775.603062)">at_arc_end() = plan.angle_deg at min_deg or max_deg (L53-57). Readings that are not a pass end change no plan (L115-117). lock_loop_reset(): any -&gt; LOCK_PLAN_FULL (L156-162).</text>
