@@ -369,6 +369,26 @@ static void test_arc_end(void)
     CHECK(w.out_of_arc == 0);
 }
 
+static void test_no_resweep_when_zero(void)
+{
+    printf("resweep_ms 0: a locked target is never resweeped (Joe 27/11, SC8 option 2)\n");
+    lock_loop_cfg_t c = cfg();
+    CHECK(c.resweep_ms == 0);
+    start(&c, 15.0f);
+    w.obj[0] = (obj_t){.bearing = 90.0f, .dist = 50.0f, .present = true};
+    CHECK(run_until_locked(400) > 0);
+    int resweeps = 0, sector = 0;
+    for (int i = 0; i < 4000; i++) {               /* 4000 pings = 4 minutes */
+        ping();
+        if (lock_loop_plan(&w.ll) == LOCK_PLAN_RESWEEP) resweeps++;
+        if (lock_loop_plan(&w.ll) == LOCK_PLAN_SECTOR) sector++;
+    }
+    CHECK(resweeps == 0);
+    CHECK(sector == 4000);
+    CHECK(lock_loop_track(&w.ll)->state == TRACK_LOCKED);
+    CHECK(w.big_steps == 0);
+}
+
 static void test_reset(void)
 {
     printf("reset: SEARCHING, FULL, same angle\n");
@@ -399,6 +419,7 @@ int main(void)
     test_resweep_no_ping_loss();
     test_resweep_from_arc_end();
     test_resweep_short_interval();
+    test_no_resweep_when_zero();
     test_arc_end();
     test_reset();
     return TEST_RESULT();
