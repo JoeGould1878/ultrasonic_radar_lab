@@ -122,6 +122,12 @@
 /* Core 1 (the APP core): core 0 runs the Wi-Fi / lwIP tasks once the web page
  * (X1) exists, so they cannot delay the settle and the ping gap. */
 #define APP_SCAN_TASK_CORE        1   /* PROPOSED */
+/* input_task: joystick_read (ADC oneshot) + button_poll, and ESP_LOGW when an
+ * event is dropped (scan_task_post_event runs in this task) -> vprintf ~2 KB. */
+#define APP_INPUT_TASK_STACK   3072   /* PROPOSED; MEASURE with the high-water mark at I8 */
+/* Core 1 too, kept off the Wi-Fi core (X1). It is below scan_task, which only
+ * busy-waits < 1 ms per 60 ms ping, so the 10 ms poll is barely delayed. */
+#define APP_INPUT_TASK_CORE       1   /* PROPOSED */
 #define APP_INPUT_POLL_MS        10
 /* Events input_task can have queued for scan_task (D-OWN). Presses are >= 100 ms
  * apart after debounce and scan_task drains every ping (~60 ms), so 4 is ample;
