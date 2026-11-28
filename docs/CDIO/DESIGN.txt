@@ -51,7 +51,7 @@ Contents
      scan_map and all serial output. input_task (priority 5) polls the
      joystick and button every APP_INPUT_POLL_MS (10 ms) and talks to
      scan_task only through an event queue (APP_INPUT_EVT_QUEUE_LEN = 4,
-     PROPOSED) and one shared C11 atomic float for the manual target
+     PROPOSED) and one shared C11 atomic float for the stick position
      (D-OWN, section 3). The logic is in five pure-C components that use
      only the C standard library, so they are built and tested on the laptop:
      scan_map, sweep_plan, target_track, mode_fsm, lock_loop (CLAUDE.md,
@@ -253,8 +253,9 @@ Contents
    serial. We found this in a design review before any task code existed
    (e97c591). Now scan_task is the only caller of mode_fsm and serial_out;
    input_task posts MODE_EVT_NEXT and MODE_EVT_PAUSE_TOGGLE through
-   scan_task_post_event() and the manual target through
-   scan_task_set_manual(). No mutex is needed and serial lines cannot
+   scan_task_post_event() and the stick position through
+   scan_task_set_manual() (renamed scan_task_set_stick() in bfcb680, 28
+   Nov; see section 5.4). No mutex is needed and serial lines cannot
    interleave. Cost: a full queue drops a press (counted and logged).
 
    D-EDGE: objects at the arc ends are flagged, not corrected (26 Nov). At 15
@@ -563,9 +564,12 @@ Contents
      flow-input-task (57422ca, updated f4e3232):
        input_task, every APP_INPUT_POLL_MS. Read the joystick, poll the
        button (short press -> MODE_EVT_NEXT, long press ->
-       MODE_EVT_PAUSE_TOGGLE), compute the manual target by position or by
-       rate (APP_JOY_MODE_RATE, compile time; D-JOY open) and call
-       scan_task_set_manual(). Design, not yet implemented.
+       MODE_EVT_PAUSE_TOGGLE), pass the stick to scan_task with
+       scan_task_set_stick(); scan_task does the position-or-rate mapping
+       (APP_JOY_MODE_RATE, compile time; D-JOY open) because only it knows
+       the servo angle (bfcb680; before that, input_task computed the
+       target and called scan_task_set_manual()). Design, not yet
+       implemented.
      flow-lock-loop (57422ca; the D-SC8 note was added on 28 Nov):
        lock_loop_on_reading(), drawn from the code at 749592d, not designed:
        the fast-lost check with target_track_on_ping(), the pass-end
@@ -595,20 +599,24 @@ Contents
        - T lines: sent at every pass end and on every tracker state change,
          not on every ping (serial_out.h, PLAN protocol).
        - Header comments added so the headers say what the flowcharts need:
-         scan_task.h (the manual target is a C11 _Atomic float, MANUAL
+         scan_task.h (the stick is a C11 _Atomic float, MANUAL
          starts from the current servo angle, one sweep_plan_t for
          SWEEP/MANUAL and lock_loop's own, a mode change starts the new plan
          from the current angle, a dropped event is counted and logged),
          servo.h, hcsr04.h (a distance outside the range is
          READING_NO_ECHO), target_track.h.
-     Still open on the flowcharts (two TBD boxes remain as of f4e3232,
-     28 Nov; check the diagrams for later changes):
+     The last two TBD boxes were closed the same day (bfcb680, Joe 28/11):
        - lock_loop pass-end flag: lock_loop_on_reading() consumes
-         sweep_plan_take_pass_done(), so scan_task cannot see a pass end and
-         cannot decide when to send a T line at pass end.
-       - How input_task learns the servo angle, so rate control in MANUAL
-         can start from where the sensor is.
-     Both need a header change; they are not made yet (CONTEXT Handover).
+         sweep_plan_take_pass_done(), so scan_task could not see a pass end
+         and could not decide when to send a T line. Added
+         lock_loop_pass_done() (host-tested, 2 mutants caught).
+       - How input_task learns the servo angle for rate control in MANUAL:
+         it cannot, and D-OWN gives scan_task all motion. So input_task now
+         sends the raw stick with scan_task_set_stick(x) (replaces
+         scan_task_set_manual()) and scan_task does the D-JOY mapping from
+         its own angle.
+     The flowcharts were updated to match and the TBD boxes are gone from
+     the drawings' notes; the legend still shows what a TBD box looks like.
 
    5.5 Serial protocol (docs/PLAN.md; main/serial_out.h)
      One ASCII line per event, 921600 baud:
