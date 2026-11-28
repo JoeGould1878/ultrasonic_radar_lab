@@ -115,7 +115,7 @@ An **"honest" desk-scale sonar for a teaching lab**. It scans a 150° arc out to
 - [ ] **D6** [JOE] Final pin map once the kit is known (update `main/app_config.h`, remove PROPOSED marks).
 - [x] **D7** Evaluation plan: map every success criterion in C1 to a test in `docs/LAB_TESTS.md`, with method and pass level. *Done 28 Nov: `docs/LAB_TESTS.md`, 8eabac6 (every SC1-SC10 mapped to a test; open points listed).*
 - [x] **D8** Risks and failure modes table (start from C1's risks; add mitigations and the test that checks each one). *Done 28 Nov: `docs/CDIO/DESIGN.txt` section 8 (R1-R21), f3ed11b; R20/R21 added with D-SC8 (c23eff6).*
-- [ ] **D9** Write `docs/CDIO/DESIGN.txt` from D1–D8 + S1–S6, then the Canvas Design reflection.
+- [ ] **D9** Write `docs/CDIO/DESIGN.txt` from D1–D8 + S1–S6, then the Canvas Design reflection. *28 Nov: DESIGN.txt written in full (316abb8); D4 and D5 sections are placeholders until the kit; the Canvas Design reflection is still to do (questions not in the repo).*
 
 ## Phase S: simulation and modelling (this week; the brief requires one)
 
@@ -137,7 +137,7 @@ The brief wants a simulation that **answers a design question**, records its **a
 - [ ] **S4** (PC view done 27/11: `tools/radar_view.py` + `radar_model.py` + `radar_draw.py`, 18 tests, `docs/evidence/s4/s4_summary.txt`; web page X1 still to do) Display prototype on simulated data: `tools/radar_view.py` first, then `tools/web/radar.html` fed by the same lines (D-DISPLAY).
   - `tools/radar_view.py`: PC viewer (pygame or matplotlib). Reads `R,…` lines from a serial port **or** a file/S2 pipe. Draws rings, beam, points faded by age, a shape per status, the mode name and a STALE banner. This prototypes the display before the hardware exists (one of the brief's example simulations). It is the core display (D-DISPLAY) and the logging/evidence tool.
 - [ ] **S5** (optional) Wokwi project (`sim/wokwi/`): ESP32-S3 + HC-SR04 + servo + joystick, to check the wiring and the servo/ping sequencing. Note Wokwi's sensor is ideal: no beam width, no noise.
-- [ ] **S6** Write up the simulation section of `DESIGN.txt`: question → method → result → assumptions → what the hardware must confirm.
+- [x] **S6** Write up the simulation section of `DESIGN.txt`: question → method → result → assumptions → what the hardware must confirm. *Done 28 Nov: `docs/CDIO/DESIGN.txt` section 4, 316abb8 (S1-S4).*
 
 ## Phase B: bring-ups (kit week). Separate IDF projects in `bringup/`
 
