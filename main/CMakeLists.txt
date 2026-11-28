@@ -7,6 +7,6 @@ idf_component_register(
     INCLUDE_DIRS "."
     PRIV_REQUIRES
         hcsr04 servo joystick button
-        scan_map sweep_plan target_track mode_fsm lock_loop
+        scan_map sweep_plan target_track mode_fsm lock_loop proto_fmt
         esp_timer
 )

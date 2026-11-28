@@ -10,23 +10,23 @@ CFLAGS  ?= -std=c11 -Wall -Wextra -Werror -g -O0
 LDLIBS  := -lm
 COMP    := ../components
 BUILD   := build
-INCS    := $(foreach c,scan_map sweep_plan target_track mode_fsm lock_loop,-I$(COMP)/$(c)/include)
+INCS    := $(foreach c,scan_map sweep_plan target_track mode_fsm lock_loop proto_fmt,-I$(COMP)/$(c)/include)
 
-TESTS   := scan_map sweep_plan target_track mode_fsm lock_loop scenes
+TESTS   := scan_map sweep_plan target_track mode_fsm lock_loop scenes proto_fmt
 # I1: the pure maths of the hardware drivers (components/<d>/<d>_calc.c, no IDF code).
 # The driver headers include esp_err.h, which stubs/ replaces on the laptop.
 CALC    := hcsr04 servo joystick
 CALC_INCS := -Istubs $(foreach c,$(CALC),-I$(COMP)/$(c)/include)
 
-.PHONY: all run clean check-headers shim
-all: check-headers run
+.PHONY: all run clean check-headers shim roundtrip
+all: check-headers run roundtrip
 
 $(BUILD):
 	mkdir -p $(BUILD)
 
 # Every pure component must compile without ESP-IDF
 check-headers:
-	@for c in scan_map sweep_plan target_track mode_fsm lock_loop; do \
+	@for c in scan_map sweep_plan target_track mode_fsm lock_loop proto_fmt; do \
 	  $(CC) $(CFLAGS) -Wno-pedantic $(INCS) -fsyntax-only $(COMP)/$$c/$$c.c || exit 1; done
 	@for c in $(CALC); do \
 	  $(CC) $(CFLAGS) -Wno-pedantic $(INCS) $(CALC_INCS) -fsyntax-only $(COMP)/$$c/$${c}_calc.c || exit 1; done
@@ -36,6 +36,7 @@ check-headers:
 # extras listed here. test_scenes is not a component: it replays S2 logs.
 LINK_lock_loop := sweep_plan target_track
 LINK_scenes    := target_track
+LINK_proto_fmt := target_track mode_fsm
 srcs = $(foreach c,$(sort scan_map $(filter-out scenes,$(1)) $(LINK_$(1))),$(COMP)/$(c)/$(c).c)
 
 .SECONDEXPANSION:
@@ -55,6 +56,16 @@ $(BUILD)/test_joystick_calc: test_joystick_calc.c $(COMP)/joystick/joystick_calc
 run: $(addprefix $(BUILD)/test_,$(TESTS)) $(CALC_BINS)
 	@for t in $^; do echo "== $$t"; ./$$t || exit 1; done
 	@echo "All host tests passed ($(words $(TESTS) $(CALC_BINS)) suites)."
+
+# I3 round trip: proto_sample (the real proto_fmt) writes every line type and
+# tools/test_proto_roundtrip.py parses them with tools/radar_model.py. Needs the
+# project venv (numpy/matplotlib via radar_model); skipped with a message without it.
+PY ?= ../.venv/bin/python
+$(BUILD)/proto_sample: proto_sample.c $(foreach c,proto_fmt mode_fsm target_track scan_map,$(COMP)/$(c)/$(c).c) | $(BUILD)
+	$(CC) $(CFLAGS) $(INCS) proto_sample.c $(foreach c,proto_fmt mode_fsm target_track scan_map,$(COMP)/$(c)/$(c).c) -o $@ $(LDLIBS)
+roundtrip: $(BUILD)/proto_sample
+	@if [ -x $(PY) ]; then $(PY) ../tools/test_proto_roundtrip.py; \
+	 else echo "roundtrip SKIPPED: no $(PY) (python3 -m venv ../.venv && ../.venv/bin/pip install -r ../requirements.txt)"; fi
 
 # sim/lock_sim.py (S3) loads the real components through this shared library.
 SHIM_SRCS := lock_shim.c $(foreach c,scan_map sweep_plan target_track lock_loop,$(COMP)/$(c)/$(c).c)
