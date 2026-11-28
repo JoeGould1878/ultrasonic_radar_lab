@@ -76,3 +76,122 @@ outset.
   protocol: a missed echo is sent as "-", never as 0 cm (decision
   D-PROTO-NULL). Privacy is the second issue: no logging unless the user
   starts it, and data stays on the device or USB link (section 9).
+
+
+DESIGN REFLECTION (Canvas)
+Draft, Sat 28 Nov 2026. Questions copied from the Canvas quiz (5 questions).
+Q1-Q3 are answered from docs/CDIO/DESIGN.txt (sections in brackets) and the
+decision log in docs/PLAN.md. Q4 and Q5 are left for later on purpose: see the
+marks below. Anything marked [TEAM] needs the team to confirm before it is
+pasted into Canvas. Nothing here is measured on hardware yet; every number
+from a simulation is a prediction.
+
+Q1. What alternative approaches did you consider, and why did you select the
+current design? Explain the most important tradeoff involving factors such as
+performance, complexity, cost, usability, inclusion or sustainability.
+
+  We compared options for each design question and wrote them down with the
+  criteria we judged them on (DESIGN section 2). The biggest ones were:
+  stop-and-ping against pinging while the servo moves (D-SCAN); a 1, 2, 3 or
+  5 degree step (D-STEP); a 30, 40 or 60 ms gap between pings (D-GAP); and
+  where the radar is shown: the kit screen, a Python viewer on a PC, a Web
+  Serial page, a web page served by the ESP32, or the 32x8 LED matrix
+  (D-DISPLAY). We chose stop-and-ping with a 2 degree step and a 60 ms gap
+  because our timing model (S1) gave a 4.5 s pass, inside our 5 s target
+  (SC4), while a 1 degree step takes 9.0 s. Pinging while moving saved no
+  time and made an object jump up to 3.2 degrees between passes. We chose a
+  PC view over USB first and an ESP32 web page second because the kit screen
+  is probably a character display that cannot draw positions, and the PC
+  view does not depend on the kit arriving (DESIGN sections 3 and 4).
+  The most important tradeoff is in LOCK mode, between performance and
+  coverage (D-SC8). LOCK used to re-sweep the whole arc every 10 s to check
+  nothing else had appeared. Our simulation with the real C code showed that
+  each re-sweep took the beam away for 5 to 7.5 s, so the lock was lost on
+  anything moving faster than 2 cm/s (60.9 % locked at 5 cm/s). Without
+  re-sweeps the lock held in every run up to 10 cm/s, which meets SC8
+  without lowering it. The price is that while locked, nothing else in the
+  arc is watched, and one press returns to SWEEP to see the whole arc. We
+  accepted that because SWEEP stays the essential mode and LOCK is an
+  extension. It also keeps the design simple to explain. The risk is the
+  small margin: the simulation fails at 12 cm/s, and a real hand may be
+  jerkier (DESIGN section 8, R20). T-LOCK will test 5 and 10 cm/s.
+  [TEAM: confirm the choice of D-SC8 as "the" tradeoff; D-DISPLAY
+  (cost/usability/inclusion) is the alternative to write up.]
+
+Q2. How will users operate the product and understand its status? Could
+important information be communicated in more than one way, and how will the
+design respond to errors, uncertainty or unexpected user actions?
+
+  Users plug in the USB cable and open the PC viewer. They switch mode with
+  the joystick: a short press goes to the next mode (SWEEP, LOCK, MANUAL) and
+  a long press pauses (state diagram, DESIGN section 5). How modes are
+  switched is still an open decision (D-MODEBTN) and depends on the kit
+  joystick having a switch. In MANUAL, the stick points the sensor. Status
+  is shown more than one way, never by colour alone (DESIGN section 1, display
+  spec in docs/PLAN.md): each reading status has its own shape (a dot for an
+  echo, a faint dash for no echo, a cross for a failed reading) and text in
+  the status strip, and a user can check this in greyscale
+  (docs/evidence/s4/s4_t1_fault_greyscale.png). Age is shown by fading over
+  3 passes, and the mode name and live distance are written in large text.
+  Errors and uncertainty: a failed reading is sent as "-", never 0 cm, so
+  it cannot be drawn as an object at 0 cm (D-PROTO-NULL); "no echo" is never
+  called "clear". Three failed readings in a row raise a SENSOR FAULT banner,
+  and the scan carries on so the sensor can recover when it is plugged back
+  in (APP_FAULT_FAILED_RUN, mode_fsm). If no line arrives for 1.5 s, the
+  viewer shows STALE and dims everything, also when the USB port drops. While
+  paused the scanner sends a heartbeat every second, so the viewer can tell
+  PAUSED from a dead link. An object at the very end of the arc has a
+  bearing that is less certain, so it is drawn with a dashed bracket and
+  hollow circle (D-EDGE). For unexpected actions: a button press while the
+  queue is full is dropped, counted and logged, not queued up; pausing
+  releases the servo; lines the viewer cannot read are ignored. Limit: we
+  have not yet tested whether an outsider understands the display. That is
+  the SC10 user test (O2), planned for after the kit.
+  [TEAM: confirm the joystick press scheme once the kit joystick is known.]
+
+Q3. Identify one design decision intended to reduce a risk associated with
+safety, misuse, security, privacy, environmental impact or exclusion. What
+evidence or reasoning supports that decision.
+
+  The decision is to show the sensor's limits instead of hiding them, which
+  reduces the misuse risk of over-trusting a radar-style screen (DESIGN
+  section 8, R18; CONCEIVE section 7). A radar picture looks authoritative,
+  but ultrasound misses soft, thin and angled objects, and a point can be old.
+  Someone who reads "no point drawn" as "clear" draws a wrong conclusion. We
+  made four choices from this: a missed echo and a failed sensor are sent as
+  "-" instead of 0 cm (D-PROTO-NULL), and the formatter refuses numbers that
+  are not finite and angles outside 0 to 180 (components/proto_fmt, b57fae8);
+  every status has its own shape as well as colour, so users with colour
+  blindness are not excluded; points fade by age; and a STALE banner appears
+  within 1.5 s if readings stop (SC6). The same choice covers exclusion: the
+  display never relies on colour or sound alone. Evidence and reasoning: our
+  S2 simulation predicts that a board tilted about 40 degrees at 50 cm
+  gives no echo at all (docs/evidence/sim/s2_summary.txt), so a real object
+  can be invisible, and the display has to say "no echo" instead of "clear".
+  The S4 prototype shows that dot, dash and cross can be told apart in
+  greyscale (docs/evidence/s4/s4_summary.txt). T-FAULT and T-STALE will test
+  this on hardware and O2 will check whether an outsider can tell which
+  points are old. These are not run yet.
+
+Q4. Show the complete simulation of your circuits. Highlight one particular
+issue you encountered.
+
+  [TO DO, later: not answerable yet. We have not done a circuit simulation.
+  The electrical design (D4: echo divider, servo supply and bulk capacitor,
+  joystick on 3.3 V) waits for the kit, because the sensor version and servo
+  decide the values (DESIGN section 6). When the schematic exists (KiCad
+  project + ERC), simulate the circuit (e.g. the echo divider and servo
+  supply), show the whole simulation, and pick one issue we hit. The S1-S4
+  simulations are firmware and display models, not circuit simulations, so
+  do not use them here.]
+
+Q5. Show the complete CAD design of the casing that you use for your design.
+Highlight at least one issue that might affect the way in which you build the
+internal working of your design.
+
+  [TO DO, later: the team has done the case CAD, but it is not in this repo.
+  Add the CAD files or images (e.g. docs/diagrams/ or hardware/) and write
+  this answer from them. Link it to the case consequences list in DESIGN
+  section 7 (sensor on the servo and flexing wires, capacitor and divider
+  near the servo, no window over the transducers, stable base) and name one
+  that changes how the inside is built.]
