@@ -66,8 +66,8 @@ Contents
              distance. Desirable, built before LOCK.
      LOCK    sweeps until a target is confirmed, then sweeps only a narrow
              sector (target +/- APP_LOCK_SECTOR_HALF_DEG, 15 degrees) and
-             follows it. One press returns to SWEEP (D-SC8: no re-sweep
-             while locked). Desirable; the brief lists "automatic rescanning
+             follows it. Pressing on (LOCK -> MANUAL -> SWEEP) returns to
+             the full sweep (D-SC8: no re-sweep while locked). Desirable; the brief lists "automatic rescanning
              of a region where an object has been detected" (docs/PLAN.md).
      How the user switches mode is not decided (D-MODEBTN): the working
      assumption is a short joystick press = next mode, long press = pause
@@ -130,7 +130,10 @@ Contents
                sensor must accept the trigger; other teams' sensors.
      Chosen:   60 ms. It already meets SC4 (4.5 s); echoes from up to 10.3 m
                can't land in the next ping (6.9 m at 40 ms, 5.2 m at 30 ms);
-               30 ms is shorter than the assumed 38 ms no-echo hold.
+               30 ms is shorter than the assumed 38 ms no-echo hold (A6;
+               correction 28/11: the driver stops waiting for an echo after
+               about 12 ms, not 38 ms; pass time unchanged because the 60 ms
+               gap sets it).
                40 ms only if I7, B2 and T-XTALK all justify it.
      Evidence: docs/evidence/sim/s1_summary.txt.
 
@@ -242,7 +245,9 @@ Contents
    D-GAP: 60 ms between pings (26 Nov). 60 ms already meets SC4, and an
    echo from up to 10.3 m cannot land in the next ping (6.9 m at 40 ms,
    5.2 m at 30 ms). 30 ms is shorter than the 38 ms no-echo hold we
-   assumed, so the sensor might ignore the trigger. The HC-SR04 datasheet
+   assumed, so the sensor might ignore the trigger (A6; correction
+   28/11: the driver stops waiting for an echo after about 12 ms, not 38 ms;
+   pass time unchanged because the 60 ms gap sets it). The HC-SR04 datasheet
    asks for about 60 ms between measurements (PLAN Sources; C3 note in
    CONTEXT, 27 Nov). A move to 40 ms needs all three of: I7 shows a pass
    over 5 s, B2 and T-XTALK show no ghosts or cross-talk, and the
@@ -304,8 +309,8 @@ Contents
    (s3_summary.txt, SC8 SPEED 3a). With APP_LOCK_RESWEEP_S set to 0, every
    run stayed 100 % locked from 2 to 10 cm/s, and failed at 12 cm/s (worst
    run 9.7 %). So SC8 stays at 10 cm/s without changing the criterion. The
-   cost is that while locked, nothing else in the arc is watched; one press
-   returns to SWEEP. The risk is the small margin to 12 cm/s (section 8
+   cost is that while locked, nothing else in the arc is watched; pressing on
+   (LOCK -> MANUAL -> SWEEP) returns to the full sweep. The risk is the small margin to 12 cm/s (section 8
    R20, R21). Evidence: s3_summary.txt (SC8 OPTION 2); 990a35a, 3cc6e19,
    c23eff6.
 
@@ -351,7 +356,9 @@ Contents
                  degree) and a 20 ms settle (both MEASURE); the commanded angle
                  is the real angle once settled (A2); 0.5 ms overhead (A5); the
                  sensor holds 38 ms after a no-echo and ignores triggers
-                 sooner (A6); beam 15 degrees, or 8 as a what-if (A7); no
+                 sooner (A6; correction 28/11: the driver stops waiting for an
+                 echo after about 12 ms, not 38 ms; pass time unchanged because
+                 the 60 ms gap sets it); beam 15 degrees, or 8 as a what-if (A7); no
                  echo retries. If A6 is wrong, 30 ms saves 8-26 % and 40 ms
                  saves 0-1 % (s1_summary.txt, Sensitivity).
      Hardware must confirm: B1 measures the real step + settle time; B2 the
@@ -389,9 +396,9 @@ Contents
                    seen and the midpoint is pulled about 4.5 degrees inward
                    (worst 5.0, the SC3 limit).
                  - Two dowels at 50 cm: two objects less than about 20
-                   degrees apart merge (resolved 100 % at 20 degrees, 18 %
-                   at 17.5 degrees, bridge 0; about 11 degrees for the 8
-                   degree beam).
+                   degrees apart merge (resolved 100 % at 20 degrees, 0 %
+                   at 17.5 degrees, S3 bridge 1 = the firmware's value;
+                   about 11 degrees for the 8 degree beam, S2).
                  - A 21 cm board gives no echo at all at about 40 degrees of
                    tilt at 50 cm and 35 degrees at 100 cm with a 25 degree
                    cutoff (30-45 and 25-40 across the three cutoffs).
@@ -731,8 +738,8 @@ Contents
        Effect:     the user sees one object where there are two.
        L / S:      Med / Low (a known limit, shown on purpose at the demo).
        Mitigation: stated as a limit (CONCEIVE section 7); S2 predicts that objects less than
-                   about 20 degrees apart merge (100 % resolved at 20, 18 %
-                   at 17.5).
+                   about 20 degrees apart merge (100 % resolved at 20, 0 % at
+                   17.5, bridge 1).
        Test:       T-TWO.
 
    R3  Angled flat surface gives no echo (specular reflection)
@@ -949,8 +956,8 @@ Contents
 
    Tests with no success criterion (they record a number, no pass level):
      T-TWO     two dowels moved together: the angle at which they merge.
-               Sim: less than about 20 degrees (100 % resolved at 20, 18 % at
-               17.5; 15 degree beam).
+               Sim: less than about 20 degrees (100 % resolved at 20, 0 % at
+               17.5; bridge 1, 15 degree beam).
      T-XTALK   a neighbour's scanner aimed at ours from 1 m: phantom points
                per minute over 2 min with and 2 min without it (D-GAP).
      T-POWER   USB power meter: mA per mode, idle / SWEEP / LOCK / MANUAL /

@@ -25,8 +25,8 @@ Three modes. How the user switches between them (for example by pressing the
 joystick) is still open: it is a design decision in D2.
   SWEEP  - automatic back-and-forth scan (the core product)
   LOCK   - scans until it confirms an object, then sweeps a narrow sector
-           around it and follows it; one press returns to SWEEP to see the
-           whole arc
+           around it and follows it; pressing on (LOCK -> MANUAL ->
+           SWEEP) returns to the full sweep
   MANUAL - the joystick points the sensor like a torch, with a live distance
 
 Alternative framing we considered: obstacle awareness for a small robot
@@ -267,7 +267,9 @@ Limitations we expect, which we will demonstrate and measure:
     marks these bearings as low confidence (S2).
     Evidence: docs/evidence/sim/s2_summary.txt.
   - Two thin objects less than about 20 degrees apart merge (sim, bridge
-    0: resolved 100 % at 20 degrees, 18 % at 17.5 degrees; T-TWO checks). Evidence: docs/evidence/sim/s2_summary.txt.
+    1, the firmware's value: resolved 100 % at 20 degrees, 0 % at 17.5
+    degrees; T-TWO checks). Evidence: docs/evidence/sim/s3_summary.txt
+    (BRIDGING).
   - A flat board tilted more than about 35 to 40 degrees from the sensor gives
     no echo, so "no echo" does not mean "clear" (S2; T-MAT checks).
     Evidence: docs/evidence/sim/s2_summary.txt.

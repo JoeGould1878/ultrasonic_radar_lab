@@ -110,7 +110,7 @@ performance, complexity, cost, usability, inclusion or sustainability.
   anything moving faster than 2 cm/s (60.9 % locked at 5 cm/s). Without
   re-sweeps the lock held in every run up to 10 cm/s, which meets SC8
   without lowering it. The price is that while locked, nothing else in the
-  arc is watched, and one press returns to SWEEP to see the whole arc. We
+  arc is watched, and pressing on (LOCK -> MANUAL -> SWEEP) returns to the full sweep. We
   accepted that because SWEEP stays the essential mode and LOCK is an
   extension. It also keeps the design simple to explain. The risk is the
   small margin: the simulation fails at 12 cm/s, and a real hand may be
