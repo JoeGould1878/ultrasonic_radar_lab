@@ -559,7 +559,7 @@ def lock_loop_diagram(cfg):
 
     # SECTOR -> RESWEEP (enters at the choice)
     trans(ax, (152, 62), (chx + 0.4, chy + 1.4), None, rad=0.1)
-    on_line_label(ax, 140, 54, "pass end [st == TRACK_LOCKED &&\n resweep_due]\n/ go_full(ll, LOCK_PLAN_RESWEEP)\n"
+    on_line_label(ax, 140, 54, "pass end [st == TRACK_LOCKED &&\n resweep_ms > 0 && resweep_due]\n/ go_full(ll, LOCK_PLAN_RESWEEP)\n"
                   "(L137-138)", **lab)
 
     # RESWEEP (turned) exits
@@ -570,7 +570,7 @@ def lock_loop_diagram(cfg):
     on_line_label(ax, 33, 33, "pass end [resweep_turned &&\n st != TRACK_LOCKED]\n/ last_full_ms = now;\n"
                   "  go_full(ll, LOCK_PLAN_FULL)\n(L123-125, L145, L148-149)", **lab)
 
-    note(ax, 52, 2, 136, 12.5, "Guards and names (from the code)", [
+    note(ax, 52, 2, 136, 13.8, "Guards and names (from the code)", [
         "st = target_track_on_pass(&ll->track, map, now_ms, max_age) at each counted pass end (L123-125); "
         "go_sector() = sweep_plan_sector() (L67-72)",
         f"resweep_due = resweep_ms > 0 && now_ms - last_full_ms >= resweep_ms (L137); resweep_ms = "
@@ -578,6 +578,8 @@ def lock_loop_diagram(cfg):
         f"({cfg['APP_LOCK_SECTOR_HALF_DEG']})",
         "at_arc_end() = plan.angle_deg at min_deg or max_deg (L53-57). Readings that are not a pass end change no "
         "plan (L115-117). lock_loop_reset(): any -> LOCK_PLAN_FULL (L156-162).",
+        f"APP_LOCK_RESWEEP_S = {cfg['APP_LOCK_RESWEEP_S']} (D-SC8): not used. The SECTOR -> RESWEEP arrow and LOCK_PLAN_RESWEEP "
+        "never run; the rule stays for resweep_ms > 0.",
     ], size=6.8)
     legend_states(ax, 2, 2, extra=["diamond: choice on entry (UML choice pseudostate)"])
     return fig

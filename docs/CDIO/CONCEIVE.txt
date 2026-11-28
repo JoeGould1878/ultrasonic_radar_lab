@@ -25,7 +25,8 @@ Three modes. How the user switches between them (for example by pressing the
 joystick) is still open: it is a design decision in D2.
   SWEEP  - automatic back-and-forth scan (the core product)
   LOCK   - scans until it confirms an object, then sweeps a narrow sector
-           around it and follows it, with a full re-scan every few seconds
+           around it and follows it; one press returns to SWEEP to see the
+           whole arc
   MANUAL - the joystick points the sensor like a torch, with a live distance
 
 Alternative framing we considered: obstacle awareness for a small robot
@@ -191,6 +192,9 @@ SC10 | Usability: someone outside the team, with no explanation,      | O2 user
      | places 2 objects within +/-10 cm and +/-10 degrees and can say | test
      | which points are old                                           |
 
+SC8 checked 28 Nov by S3 simulation: passes at 10 cm/s once LOCK stops
+re-scanning while locked (D-SC8).
+
 Why these numbers: the HC-SR04 datasheet gives a 2 to 400 cm range and about
 a 15 degree beam. We chose 150 cm because the system is desk-scale, and
 because accuracy falls off with range: the echo gets weaker, so thin or soft
@@ -264,6 +268,12 @@ Limitations we expect, which we will demonstrate and measure:
   - A flat board tilted more than about 35 to 40 degrees from the sensor gives
     no echo, so "no echo" does not mean "clear" (S2; T-MAT checks).
     Evidence: docs/evidence/sim/s2_summary.txt.
+  - LOCK follows a target moved at up to about 10 cm/s at 50 cm in simulation
+    and fails at 12 cm/s, so SC8 has little margin. It does not re-scan the
+    arc while locked (D-SC8), so a second object entering the arc is not
+    noticed until the lock is lost or the target removed. Not simulated: a
+    hand that pauses, or several objects. T-LOCK checks this on hardware.
+    Evidence: docs/evidence/sim/s3_summary.txt.
   - The datasheet's accuracy (up to 3 mm) assumes a target of at least
     0.5 m^2 that is flat and smooth. Our SC1 target (a 5 cm tube) is far
     smaller than that, so the datasheet figures don't cover it. Our own

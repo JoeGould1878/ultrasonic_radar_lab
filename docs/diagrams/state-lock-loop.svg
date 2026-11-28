@@ -225,10 +225,10 @@ z
     <path d="M 381.6 792 
 L 1346.4 792 
 Q 1353.6 792 1353.6 784.8 
-L 1353.6 709.2 
-Q 1353.6 702 1346.4 702 
-L 381.6 702 
-Q 374.4 702 374.4 709.2 
+L 1353.6 699.84 
+Q 1353.6 692.64 1346.4 692.64 
+L 381.6 692.64 
+Q 374.4 692.64 374.4 699.84 
 L 374.4 784.8 
 Q 374.4 792 381.6 792 
 z
@@ -417,7 +417,7 @@ z
 " style="fill: #f4f6f8; stroke: #9aa7b5; stroke-width: 0.6; stroke-linejoin: miter"/>
     </g>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(942.679609 406.309219)">pass end [st == TRACK_LOCKED &amp;&amp;</text>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(980.607578 415.059219)"> resweep_due]</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(942.679609 415.059219)"> resweep_ms &gt; 0 &amp;&amp; resweep_due]</text>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(940.5725 423.827813)">/ go_full(ll, LOCK_PLAN_RESWEEP)</text>
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(986.928906 432.919062)">(L137-138)</text>
    </g>
@@ -461,30 +461,33 @@ z
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(182.815156 588.465078)">(L123-125, L145, L148-149)</text>
    </g>
    <g id="text_21">
-    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="383.04" y="717.098672" transform="rotate(-0 383.04 717.098672)">Guards and names (from the code)</text>
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="383.04" y="707.738672" transform="rotate(-0 383.04 707.738672)">Guards and names (from the code)</text>
    </g>
    <g id="text_22">
-    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="738.883063" transform="rotate(-0 383.04 738.883063)">st = target_track_on_pass(&amp;ll-&gt;track, map, now_ms, max_age) at each counted pass end (L123-125); go_sector() = sweep_plan_sector() (L67-72)</text>
+    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="729.523062" transform="rotate(-0 383.04 729.523062)">st = target_track_on_pass(&amp;ll-&gt;track, map, now_ms, max_age) at each counted pass end (L123-125); go_sector() = sweep_plan_sector() (L67-72)</text>
    </g>
    <g id="text_23">
-    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="757.243062" transform="rotate(-0 383.04 757.243062)">resweep_due = resweep_ms &gt; 0 &amp;&amp; now_ms - last_full_ms &gt;= resweep_ms (L137); resweep_ms = APP_LOCK_RESWEEP_S (0) x 1000; sector = centre +/- APP_LOCK_SECTOR_HALF_DEG (15)</text>
+    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="747.883062" transform="rotate(-0 383.04 747.883062)">resweep_due = resweep_ms &gt; 0 &amp;&amp; now_ms - last_full_ms &gt;= resweep_ms (L137); resweep_ms = APP_LOCK_RESWEEP_S (0) x 1000; sector = centre +/- APP_LOCK_SECTOR_HALF_DEG (15)</text>
    </g>
    <g id="text_24">
-    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="775.603062" transform="rotate(-0 383.04 775.603062)">at_arc_end() = plan.angle_deg at min_deg or max_deg (L53-57). Readings that are not a pass end change no plan (L115-117). lock_loop_reset(): any -&gt; LOCK_PLAN_FULL (L156-162).</text>
+    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="766.243062" transform="rotate(-0 383.04 766.243062)">at_arc_end() = plan.angle_deg at min_deg or max_deg (L53-57). Readings that are not a pass end change no plan (L115-117). lock_loop_reset(): any -&gt; LOCK_PLAN_FULL (L156-162).</text>
    </g>
    <g id="text_25">
-    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="25.2" y="682.198594" transform="rotate(-0 25.2 682.198594)">Legend (UML state diagram)</text>
+    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="383.04" y="784.603062" transform="rotate(-0 383.04 784.603062)">APP_LOCK_RESWEEP_S = 0 (D-SC8): not used. The SECTOR -&gt; RESWEEP arrow and LOCK_PLAN_RESWEEP never run; the rule stays for resweep_ms &gt; 0.</text>
    </g>
    <g id="text_26">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="72" y="707.678437" transform="rotate(-0 72 707.678437)">initial state</text>
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="25.2" y="682.198594" transform="rotate(-0 25.2 682.198594)">Legend (UML state diagram)</text>
    </g>
    <g id="text_27">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="72" y="729.278437" transform="rotate(-0 72 729.278437)">state (name as in the code)</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="72" y="707.678437" transform="rotate(-0 72 707.678437)">initial state</text>
    </g>
    <g id="text_28">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="72" y="750.878438" transform="rotate(-0 72 750.878438)">transition: event [guard] / action  (Lnn = line in the .c)</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="72" y="729.278437" transform="rotate(-0 72 729.278437)">state (name as in the code)</text>
    </g>
    <g id="text_29">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="72" y="750.878438" transform="rotate(-0 72 750.878438)">transition: event [guard] / action  (Lnn = line in the .c)</text>
+   </g>
+   <g id="text_30">
     <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="25.2" y="769.598437" transform="rotate(-0 25.2 769.598437)">diamond: choice on entry (UML choice pseudostate)</text>
    </g>
   </g>

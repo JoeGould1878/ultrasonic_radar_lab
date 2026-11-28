@@ -318,5 +318,22 @@ DESIGN (outline; filled in by PLAN tasks D1-D9 and S1-S6)
        Mitigation: don't leave it running near pets (CONCEIVE section 9).
        Test:       none (operating rule).
 
+   R20 LOCK loses a real hand that is faster or jerkier than the simulation
+       Cause:      the S3 simulation moves the target smoothly; the sim
+                   ceiling is 12 cm/s and SC8 asks for 10 cm/s.
+       Effect:     the lock drops during the move; SC8 missed.
+       L / S:      Med / Med.
+       Mitigation: T-LOCK records 5 and 10 cm/s, so a fail at 10 is reported
+                   together with the speed that does pass.
+       Test:       T-LOCK.
+
+   R21 Little margin on the removal time
+       Cause:      sim worst case 1.74 s against the 2 s in SC8 (margin
+                   0.26 s).
+       Effect:     SC8 missed if the real loss detection is slower.
+       L / S:      Med / Low.
+       Mitigation: T-LOCK times the removal.
+       Test:       T-LOCK.
+
 9. DECISIONS
    Summary of the decision log in docs/PLAN.md.

@@ -516,6 +516,15 @@ def lock_loop_flow(cfg):
     arrow(ax, [(sp, bus), tf["t"]])
 
     legend_flow(ax, 232, 112)
+    ax.add_patch(FancyBboxPatch((232, 90), 66, 18, boxstyle="round,pad=0,rounding_size=1", fc=NOTE_BG,
+                                ec=NOTE_LINE, lw=1.0))
+    ax.text(233.4, 106.6, "Not used by default (D-SC8)", fontsize=8, weight="bold", color=INK, va="top",
+            family="DejaVu Sans")
+    for k, t in enumerate([f"APP_LOCK_RESWEEP_S = {cfg['APP_LOCK_RESWEEP_S']}: resweep_ms = 0,",
+                           "so the L137 test is false and the",
+                           "RESWEEP column never runs. Kept for",
+                           "resweep_ms > 0."]):
+        ax.text(233.4, 102.4 - 3.1 * k, t, fontsize=6.9, color=INK, va="top", family=MONO)
     return fig
 
 
