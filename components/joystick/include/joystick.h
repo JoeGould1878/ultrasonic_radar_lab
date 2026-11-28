@@ -33,7 +33,11 @@ esp_err_t joystick_init(const joystick_cfg_t *cfg);
 
 esp_err_t joystick_read(joystick_state_t *out);
 
-/** Pure helper, testable on the laptop: raw -> -1..+1 with dead-zone. */
+/** Pure helper (joystick_calc.c), testable on the laptop: raw ADC counts -> -1..+1.
+ *  centre = the resting count measured at start-up, full_scale = the largest count
+ *  (4095 at 12 bits). Each side of the centre is scaled on its own, |x| <= deadzone
+ *  gives 0 and the rest is rescaled to 0..1; raw outside 0..full_scale is clamped.
+ *  Rules in joystick_calc.c. */
 float joystick_normalise(int raw, int centre, int full_scale, float deadzone);
 
 #ifdef __cplusplus

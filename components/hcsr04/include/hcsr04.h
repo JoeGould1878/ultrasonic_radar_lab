@@ -48,8 +48,17 @@ esp_err_t hcsr04_init(const hcsr04_cfg_t *cfg);
  *  reported as NO_ECHO. */
 esp_err_t hcsr04_ping(hcsr04_result_t *out);
 
-/** Pure helper, testable on the laptop: echo time -> cm at temp_c. */
+/** Pure helper (hcsr04_calc.c), testable on the laptop: echo time -> cm at
+ *  temp_c, c = 331.3 + 0.606 * temp_c m/s. At 20 C this is echo_us / 58.2, the
+ *  datasheet's "us / 58". A NaN or infinite temp_c is read as 20 C. */
 float hcsr04_echo_to_cm(uint32_t echo_us, float temp_c);
+
+/** Pure helper (hcsr04_calc.c), added 28/11 (I1) so the range rule above is code
+ *  that can be tested, not only a comment: READING_OK if dist_cm is inside
+ *  [min_cm, max_cm] (both inclusive), else READING_NO_ECHO. NaN is NO_ECHO.
+ *  hcsr04_ping() calls it with APP_US_MIN_RANGE_CM / APP_US_MAX_RANGE_CM. It does
+ *  not return READING_FAILED: that comes from the echo edges, not the distance. */
+reading_status_t hcsr04_range_status(float dist_cm, float min_cm, float max_cm);
 
 #ifdef __cplusplus
 }

@@ -13,6 +13,10 @@ BUILD   := build
 INCS    := $(foreach c,scan_map sweep_plan target_track mode_fsm lock_loop,-I$(COMP)/$(c)/include)
 
 TESTS   := scan_map sweep_plan target_track mode_fsm lock_loop scenes
+# I1: the pure maths of the hardware drivers (components/<d>/<d>_calc.c, no IDF code).
+# The driver headers include esp_err.h, which stubs/ replaces on the laptop.
+CALC    := hcsr04 servo joystick
+CALC_INCS := -Istubs $(foreach c,$(CALC),-I$(COMP)/$(c)/include)
 
 .PHONY: all run clean check-headers shim
 all: check-headers run
@@ -24,6 +28,8 @@ $(BUILD):
 check-headers:
 	@for c in scan_map sweep_plan target_track mode_fsm lock_loop; do \
 	  $(CC) $(CFLAGS) -Wno-pedantic $(INCS) -fsyntax-only $(COMP)/$$c/$$c.c || exit 1; done
+	@for c in $(CALC); do \
+	  $(CC) $(CFLAGS) -Wno-pedantic $(INCS) $(CALC_INCS) -fsyntax-only $(COMP)/$$c/$${c}_calc.c || exit 1; done
 	@echo "Pure components compile on the laptop."
 
 # Components each test links: its own (if there is one), scan_map, and the
@@ -36,9 +42,19 @@ srcs = $(foreach c,$(sort scan_map $(filter-out scenes,$(1)) $(LINK_$(1))),$(COM
 $(BUILD)/test_%: test_%.c $$(call srcs,$$*) test_util.h | $(BUILD)
 	$(CC) $(CFLAGS) $(INCS) $< $(call srcs,$*) -o $@ $(LDLIBS)
 
-run: $(addprefix $(BUILD)/test_,$(TESTS))
+# test_<d>_calc links components/<d>/<d>_calc.c only. One explicit rule per driver:
+# a pattern rule can't, because the % would have to appear twice in the path.
+CALC_BINS := $(foreach c,$(CALC),$(BUILD)/test_$(c)_calc)
+$(BUILD)/test_hcsr04_calc: test_hcsr04_calc.c $(COMP)/hcsr04/hcsr04_calc.c test_util.h stubs/esp_err.h | $(BUILD)
+	$(CC) $(CFLAGS) $(INCS) $(CALC_INCS) test_hcsr04_calc.c $(COMP)/hcsr04/hcsr04_calc.c -o $@ $(LDLIBS)
+$(BUILD)/test_servo_calc: test_servo_calc.c $(COMP)/servo/servo_calc.c test_util.h stubs/esp_err.h | $(BUILD)
+	$(CC) $(CFLAGS) $(INCS) $(CALC_INCS) test_servo_calc.c $(COMP)/servo/servo_calc.c -o $@ $(LDLIBS)
+$(BUILD)/test_joystick_calc: test_joystick_calc.c $(COMP)/joystick/joystick_calc.c test_util.h stubs/esp_err.h | $(BUILD)
+	$(CC) $(CFLAGS) $(INCS) $(CALC_INCS) test_joystick_calc.c $(COMP)/joystick/joystick_calc.c -o $@ $(LDLIBS)
+
+run: $(addprefix $(BUILD)/test_,$(TESTS)) $(CALC_BINS)
 	@for t in $^; do echo "== $$t"; ./$$t || exit 1; done
-	@echo "All host tests passed ($(words $(TESTS)) suites)."
+	@echo "All host tests passed ($(words $(TESTS) $(CALC_BINS)) suites)."
 
 # sim/lock_sim.py (S3) loads the real components through this shared library.
 SHIM_SRCS := lock_shim.c $(foreach c,scan_map sweep_plan target_track lock_loop,$(COMP)/$(c)/$(c).c)

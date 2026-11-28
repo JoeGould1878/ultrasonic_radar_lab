@@ -32,7 +32,9 @@ esp_err_t servo_set_deg(float deg);
  *  separate call. */
 esp_err_t servo_release(void);
 
-/** Pure helper, testable on the laptop: angle -> pulse width in µs. */
+/** Pure helper (servo_calc.c), testable on the laptop: angle -> pulse width in µs,
+ *  linear from min_us (0°) to max_us (180°), rounded to the nearest µs. The angle
+ *  is clamped to 0..180; NaN is read as 90°. */
 int servo_deg_to_us(const servo_cfg_t *cfg, float deg);
 
 #ifdef __cplusplus
