@@ -1,9 +1,80 @@
 MINI-CHALLENGE 3: SCANNING ULTRASONIC SONAR
-DESIGN (outline; filled in by PLAN tasks D1-D9 and S1-S6)
+DESIGN
+Draft, Sat 28 Nov 2026. Written by Joe Gould with Claude (Anthropic) as a
+drafting aid. Plain text so it can be pasted into Canvas. "We" is the team;
+Joe is the only one who has worked on it this week (CLAUDE.md).
 
-1. OVERVIEW
-   One paragraph + hardware and firmware block diagrams (D1, docs/diagrams/).
-   How sensing, movement, processing, communication and visualisation fit together.
+How to read this: every claim names the file, decision ID or commit it comes
+from. Anything the repo does not yet hold is written [TBD: ...]. Nothing here
+is measured on hardware yet: the kit arrives next week (docs/PLAN.md Status),
+so every number from the simulations is a prediction, and section 4 says
+what the hardware must confirm for each one.
+
+Contents
+   1. System overview
+   2. Alternatives considered (D2)
+   3. Key decisions and the evidence that decided them
+   4. Simulation and modelling (S1-S4)
+   5. Firmware design: state diagrams, flowcharts, design gaps
+   6. Electrical design (D4): placeholder, waits for the kit
+   7. Case and mount design (D5): placeholder, waits for the kit
+   8. Risks and failure modes (D8)
+   9. Evaluation plan (D7)
+  10. Decisions: summary of the log
+
+
+1. SYSTEM OVERVIEW
+   An ultrasonic sensor (HC-SR04) sits on a servo (SG90) that turns it
+   through a 150 degree arc, from 15 to 165 degrees in 2 degree steps
+   (APP_SWEEP_*, main/app_config.h; D-STEP). An ESP32-S3 (Freenove
+   ESP32-S3-WROOM) moves the servo, pings, tags each distance with the angle
+   the sensor was pointing, and sends one text line per reading over USB at
+   921600 baud (docs/PLAN.md, serial protocol). A Python viewer on the PC
+   draws the lines as a radar picture (tools/radar_view.py; D-DISPLAY). A
+   web page served by the ESP32 for a PC or phone is the second display and
+   is not built yet (X1). A joystick on the board changes the mode. The
+   kit parts (sensor version, servo model, joystick) are expected but not
+   confirmed until B4 (docs/PLAN.md Open questions).
+
+   Hardware block diagram: docs/diagrams/hardware.svg / .png (77f001f).
+     Parts: ESP32-S3; SG90 servo on GPIO14 (PWM 50 Hz, LEDC) with a bulk
+     capacitor of 470-1000 uF (value to be set in D4); HC-SR04 with TRIG on
+     GPIO21 and ECHO on GPIO9 through a 1 k / 2 k divider (only if the
+     sensor is the 5 V version, not the 3.3 V HC-SR04P); joystick on 3.3 V
+     with VRx on GPIO4, VRy on GPIO5 and the switch on GPIO6; USB to the lab
+     PC (power and serial); Wi-Fi to a browser (later). All pins are
+     PROPOSED until D6. ECHO is on GPIO9 and not GPIO47 because GPIO47/48
+     may be in the 1.8 V flash/PSRAM domain (876054b, section 8 R14).
+
+   Firmware block diagram: docs/diagrams/block-firmware.svg / .png (6afdfac).
+     Two tasks. scan_task (priority 6) owns the servo, the sensor, mode_fsm,
+     scan_map and all serial output. input_task (priority 5) polls the
+     joystick and button every APP_INPUT_POLL_MS (10 ms) and talks to
+     scan_task only through an event queue (APP_INPUT_EVT_QUEUE_LEN = 4,
+     PROPOSED) and one shared C11 atomic float for the manual target
+     (D-OWN, section 3). The logic is in five pure-C components that use
+     only the C standard library, so they are built and tested on the laptop:
+     scan_map, sweep_plan, target_track, mode_fsm, lock_loop (CLAUDE.md,
+     Layout rules; host_tests/, 6 suites).
+
+   The three modes (D-MODES; CONCEIVE sections 1 and 6):
+     SWEEP   automatic back-and-forth scan of the whole arc. Essential;
+             built first (D-ORDER).
+     MANUAL  the joystick points the sensor like a torch, with a live
+             distance. Desirable, built before LOCK.
+     LOCK    sweeps until a target is confirmed, then sweeps only a narrow
+             sector (target +/- APP_LOCK_SECTOR_HALF_DEG, 15 degrees) and
+             follows it. One press returns to SWEEP (D-SC8: no re-sweep
+             while locked). Desirable; the brief lists "automatic rescanning
+             of a region where an object has been detected" (docs/PLAN.md).
+     How the user switches mode is not decided (D-MODEBTN): the working
+     assumption is a short joystick press = next mode, long press = pause
+     (docs/diagrams/state-mode-fsm.svg; main/input_task flowchart).
+
+   What the design is for: an "honest" display. It shows how old each point
+   is, when there was no echo, and when the sensor has failed, and it never
+   says "clear" (CONCEIVE section 1, SC6; D-PROTO-NULL).
+
 
 2. ALTERNATIVES CONSIDERED (D2)
    Draft, 27 Nov 2026. One block per decision in the decision log
@@ -123,25 +194,495 @@ DESIGN (outline; filled in by PLAN tasks D1-D9 and S1-S6)
      D-FILTER   raw / median of 3 / reject jumps (T-MOVE decides).
      D-MOUNT    bracket on the servo horn / pan base (D5).
 
-3. BEHAVIOUR
-   Mode state machine (D3), lock-on sub-states, what the display shows in each
-   state, how echo / no echo / failed / stale are drawn (display spec in PLAN).
 
-4. ELECTRICAL DESIGN (D4)
-   Schematic. Echo divider calculation. Joystick on 3.3 V. Servo supply, peak
-   current, capacitor, brown-out risk. Wi-Fi current (web page). Power budget.
+3. KEY DECISIONS AND THE EVIDENCE THAT DECIDED THEM
+   Section 2 lists the options and criteria for every decision. This section
+   explains the nine that shape the product most. All are in the decision
+   log (docs/PLAN.md); the evidence file is named in each paragraph.
 
-5. CASE / MOUNT DESIGN AND ITS IMPACT ON THE CIRCUIT (D5)
-   Sketch. List of consequences for the circuit (cable flex and service loop,
-   where the capacitor and divider sit, sensor height and floor echoes, no
-   window over the transducers, stable base, repairability).
+   D-SCAN: stop-and-ping (26 Nov). We move the servo, wait for it to settle
+   (APP_SERVO_SETTLE_MS, 20 ms), then ping, rather than pinging while the
+   servo is moving. The S1 timing model showed that ping-while-moving saves
+   0 % of the pass time at a 40-60 ms ping gap, because the 4 ms move and the
+   20 ms settle fit inside the gap anyway. It also costs accuracy: the angle
+   error flips sign each pass, so an object jumps 3.2 degrees between passes
+   at a 2 degree step, about a third of the SC3 +/-5 degree band. Evidence:
+   docs/evidence/sim/s1_summary.txt. T-MATCH checks it on hardware.
 
-6. SIMULATION AND MODELLING (S1-S6)
-   For each: design question -> method -> result -> assumptions -> what the
-   hardware must confirm. Charts from docs/evidence/sim/.
+   D-ANGLE-TAG: the settled angle (26 Nov). Each reading is tagged with the
+   angle the servo has settled at when the ping is sent. This follows from
+   D-SCAN: once the servo has stopped, the commanded angle is the real one
+   (S1 assumption A2). The Lab-in-a-Box prototype we looked at could be about
+   2.5 degrees off because it moved the servo every 20 ms and pinged every
+   50 ms (docs/CDIO/REFLECTIONS.txt, session 1). B1 measures the real settle
+   time; T-MATCH sweeps both ways past a thin target and compares bearings.
 
-7. EVALUATION PLAN (D7)
-   Success criterion -> test -> pass level (from docs/LAB_TESTS.md).
+   D-STEP: 2 degree step (26 Nov). S1 gives one 150 degree pass in 4.5 s at
+   2 degrees and a 60 ms gap, which meets SC4 (5 s). 1 degree takes 9.0 s at
+   60 ms and misses SC4 at every gap tested. A 2 degree step puts 7 readings
+   on a thin target (4 if the useful beam is only 8 degrees), enough for a
+   median of 3 and for the edge-midpoint bearing; 3 degrees drops to 2 hits
+   in the 8 degree case and 5 degrees to 1. Evidence: s1_summary.txt.
+   I7 compares the real pass time with the model.
+
+   D-GAP: 60 ms between pings (26 Nov). 60 ms already meets SC4, and an
+   echo from up to 10.3 m cannot land in the next ping (6.9 m at 40 ms,
+   5.2 m at 30 ms). 30 ms is shorter than the 38 ms no-echo hold we
+   assumed, so the sensor might ignore the trigger. The HC-SR04 datasheet
+   asks for about 60 ms between measurements (PLAN Sources; C3 note in
+   CONTEXT, 27 Nov). A move to 40 ms needs all three of: I7 shows a pass
+   over 5 s, B2 and T-XTALK show no ghosts or cross-talk, and the
+   CONCEIVE stakeholder row is changed. Evidence: s1_summary.txt.
+
+   D-DISPLAY: PC view first, then an ESP32 web page (27 Nov, team agreed).
+   The core display is a Python viewer on a PC over USB serial
+   (tools/radar_view.py), then a web page served by the ESP32 that works on
+   a PC and a phone (X1). The kit's screen is not used: it is probably a
+   character LCD that cannot draw positions, and the PC view does not
+   depend on the kit arriving. Both displays read the same R / M / T lines
+   and follow one display spec (docs/PLAN.md), so building the web page
+   later loses no work. The viewer library, pygame, was chosen on a
+   measurement (D-VIEWLIB, section 4, S4). The risk is that the lab PC
+   cannot run Python, pyserial and pygame; the fallback is a Web Serial page
+   in Chrome that needs nothing installed (PLAN Open questions; section 8
+   R16).
+
+   D-OWN: one owner for the mode state and serial output (27 Nov, Joe
+   approved). In the first draft both tasks touched mode_fsm (input_task for
+   button events, scan_task for sensor fault events) and both could write to
+   serial. We found this in a design review before any task code existed
+   (e97c591). Now scan_task is the only caller of mode_fsm and serial_out;
+   input_task posts MODE_EVT_NEXT and MODE_EVT_PAUSE_TOGGLE through
+   scan_task_post_event() and the manual target through
+   scan_task_set_manual(). No mutex is needed and serial lines cannot
+   interleave. Cost: a full queue drops a press (counted and logged).
+
+   D-EDGE: objects at the arc ends are flagged, not corrected (26 Nov). At 15
+   and 165 degrees the beam sees only about 4.5 bins of the smear, so the
+   edge-midpoint bearing is pulled about 4.5 degrees inward (worst 5.0), on
+   the limit of SC3 (S2, s2_summary.txt Q1). We chose (a): a cluster that
+   touches an arc end gets an "edge" flag, its bearing is reported as low
+   confidence, and the display draws it differently (dashed bracket and
+   hollow circle; docs/PLAN.md display spec, s4_synthetic_lock_edge.png).
+   It costs no sweep time. The alternatives were overscan of about 8 degrees
+   at each end (the pass would be about 5.0 s, SC4 on the limit) or narrowing
+   SC3 to 30-150 degrees (weakens a criterion). T-ANG tests 15 and 165
+   degrees on hardware.
+
+   D-BRIDGE: bridge one dropout inside a cluster (27 Nov, Joe approved).
+   S2 showed that one dropped reading can split a thin object's smear in two
+   and push the edge midpoint out to 6 degrees. S3 compared bridging 0 and 1
+   bins in SWEEP: mean bearing error fell from 0.40 to 0.06 degrees, worst
+   from 6 to 3, passes over 5 degrees from 5 of 600 to 0, and a spurious "two
+   objects" below 20 degrees apart fell from 5-25 % to 0-5 %. Two dowels 20
+   degrees or more apart were resolved 100 % either way, so bridging costs
+   nothing we measured. APP_LOCK_BRIDGE_BINS 0 -> 1. Evidence:
+   s3_summary.txt (BRIDGING). B2 measures the real dropout rate.
+
+   D-SC8: no re-sweep while locked (28 Nov, Joe and team). LOCK used to
+   re-sweep the whole arc every 10 s to check nothing else had appeared. S3
+   found that this took the beam away for 5-7.5 s each time, and any target
+   faster than 2 cm/s lost the lock part of the time (at 5 cm/s it was
+   locked 60.9 % of the time).
+   The loss was caused by the re-sweeps, not by the sector following
+   (s3_summary.txt, SC8 SPEED 3a). With APP_LOCK_RESWEEP_S set to 0, every
+   run stayed 100 % locked from 2 to 10 cm/s, and failed at 12 cm/s (worst
+   run 9.7 %). So SC8 stays at 10 cm/s without changing the criterion. The
+   cost is that while locked, nothing else in the arc is watched; one press
+   returns to SWEEP. The risk is the small margin to 12 cm/s (section 8
+   R20, R21). Evidence: s3_summary.txt (SC8 OPTION 2); 990a35a, 3cc6e19,
+   c23eff6.
+
+
+4. SIMULATION AND MODELLING (S1-S4)
+   The brief asks for a simulation that answers a design question, records
+   its assumptions and says what the hardware must confirm. Each of S1-S4
+   below answers one design question. All four ran on the laptop before the
+   kit; none of them is a measurement. B1-B4, I7 and the tests in section 9
+   replace the assumptions with measurements and compare them with these
+   predictions (PLAN I7: "model vs reality" is explicitly asked for).
+   Reproducing: sim/README.md; each script reads its numbers from
+   main/app_config.h so the evidence cannot drift from the firmware.
+
+   S1  Sweep timing model (sim/sweep_timing.py; 26 Nov)
+     Question:   What step size, ping gap and scan style give a full pass in
+                 5 s (SC4) while still seeing a thin target well enough to
+                 find its bearing, and how long do points take to fade?
+     Method:     A timing model of one pass, read from app_config.h: step
+                 1/2/3/5 degrees x gap 30/40/60 ms x range 100/150/200 cm x
+                 stop-and-ping / ping-while-moving. Outputs: pass time, age
+                 of a point when redrawn, readings on a thin target for a
+                 15 and an 8 degree beam, angle error of ping-while-moving,
+                 ghost-free range, and the brightness of a point when it is
+                 redrawn under a 2, 3 and 4 pass fade.
+     Result:     (docs/evidence/sim/s1_summary.txt; charts s1_sweep_time,
+                 s1_coverage, s1_scan_style, s1_point_age .png)
+                 - 2 degrees at 60 ms: 4.5 s per pass, meets SC4. 1 degree
+                   misses SC4 at every gap (9.0 s at 60 ms).
+                 - Range (100-200 cm) does not change the pass time at a
+                   60 ms gap.
+                 - Readings on a thin target: 7 at 2 degrees (4 for an 8
+                   degree beam); 3 degrees gives 5 / 2; 5 degrees 3 / 1.
+                 - Ping-while-moving saves 0 % at 40-60 ms, and its angle
+                   error flips sign each pass: an object jumps up to 3.2
+                   degrees between passes at a 2 degree step.
+                 - An echo from up to 10.3 m cannot land in the next ping at
+                   60 ms (6.9 m at 40, 5.2 m at 30).
+                 - The bounce sweep revisits the end bins every 2 passes, so
+                   a 2 pass fade reaches 0 % just as they are re-measured; a
+                   3 pass fade gives 67 % in the middle and 33 % at the ends.
+     Assumptions: servo speed from the SG90 datasheet (rounded to 2 ms per
+                 degree) and a 20 ms settle (both MEASURE); the commanded angle
+                 is the real angle once settled (A2); 0.5 ms overhead (A5); the
+                 sensor holds 38 ms after a no-echo and ignores triggers
+                 sooner (A6); beam 15 degrees, or 8 as a what-if (A7); no
+                 echo retries. If A6 is wrong, 30 ms saves 8-26 % and 40 ms
+                 saves 0-1 % (s1_summary.txt, Sensitivity).
+     Hardware must confirm: B1 measures the real step + settle time; B2 the
+                 real hold after a no-echo and the dropout rate; T-SWEEP
+                 and I7 the real pass time (must be 5 s or less); T-MATCH
+                 the angle jump between passes; T-XTALK any ghosts at 60 ms;
+                 O2 whether a user can read the fade.
+     Changed the design: D-STEP (2 degrees), D-SCAN (stop-and-ping),
+                 D-ANGLE-TAG, D-GAP (60 ms) and D-FADE (3 passes,
+                 APP_FADE_SWEEPS 2 -> 3) were all decided from this
+                 output, approved by Joe on 26 Nov.
+
+   S2  Scene simulator (sim/scene.py; 26 Nov)
+     Question:   What does the real beam do to the picture: how far does a
+                 thin object smear, how accurate is the bearing at each
+                 processing step, when do two objects merge, which objects
+                 give no echo, and what does movement do?
+     Method:     A 2D bench with the LAB_TESTS targets (T1 tube, T2 board,
+                 T3 dowels, ...), a 15 degree hard-cone beam (8 as a
+                 what-if), first echo wins, a 25 degree specular cutoff
+                 (15 / 25 / 35 swept), noise sigma = max(0.3 cm, 1 %), 2 %
+                 dropouts (the noisy scenes: 10 % dropouts, 2 % ghosts).
+                 Timing from S1. It writes the same R lines as the firmware, so
+                 later code cannot tell sim from real: 35 scenes with truth
+                 files in docs/evidence/sim/s2_scenes/, 40 passes each.
+     Result:     (docs/evidence/sim/s2_summary.txt; charts s2_smear_view,
+                 s2_bearing_error, s2_two_poles, s2_board_tilt, s2_moving)
+                 - Smear: a 5 cm tube covers 7-8 bins (about 15 degrees) at
+                   every range.
+                 - Bearing: nearest bin is off by about 4 degrees on average
+                   (worst 7-8). The edge midpoint is under 1 degree on
+                   average, but worst 6 degrees when one dropout splits the
+                   smear.
+                 - Arc ends (15 and 165 degrees): only about 4.5 bins are
+                   seen and the midpoint is pulled about 4.5 degrees inward
+                   (worst 5.0, the SC3 limit).
+                 - Two dowels at 50 cm merge below about 18 degrees apart
+                   (15 degree beam) or about 11 degrees (8 degree beam).
+                 - A 21 cm board gives no echo at all at about 40 degrees of
+                   tilt at 50 cm and 35 degrees at 100 cm with a 25 degree
+                   cutoff (30-45 and 25-40 across the three cutoffs).
+                 - A moving tube smears 20-24 degrees with the sweep and
+                   12-15 against it; per-pass bearing is within about 1
+                   degree, but the tube has moved 16-38 cm by the end of a
+                   pass (5-20 cm/s).
+     Assumptions: beam shape, cutoff angle, noise, dropout and ghost rates
+                 are ASSUMED, not measured. A hard cone has no side lobes.
+                 Surfaces are idealised.
+     Hardware must confirm: T-DIST and B2 for noise and dropouts; T-MAT for
+                 which materials and tilts give no echo (replaces the
+                 cutoff); T-ANG for bearing error, including 15 and 165
+                 degrees; T-TWO for the merge angle; T-MOVE for the lag.
+     Changed the design: D-EDGE (flag objects at the arc ends; the smear is
+                 clipped there). D-BRIDGE came from the dropout-splits-the-
+                 smear result (worst 6 degrees) and was decided on S3's
+                 evidence (below). D-PROTO-NULL ("-" not 0.0 for no echo
+                 and failed readings) was settled while fixing the S2 log
+                 format (CONTEXT, 26 Nov). CONCEIVE section 7 gained three
+                 limits from S2: the arc ends, two objects under about 17
+                 degrees, a tilted board with no echo.
+
+   S3  Lock-on simulation (sim/lock_sim.py, host_tests/; 27-28 Nov)
+     Question:   Which APP_LOCK_* values make LOCK find and keep one tube
+                 without false locks, and can it meet SC8 (lock within 2
+                 passes, keep the lock at about 10 cm/s at 50 cm, back to
+                 full sweep within 2 s of removal, no false lock in 2 min)?
+     Method:     The real C components (scan_map, sweep_plan, target_track,
+                 lock_loop) run closed-loop through a flat shim
+                 (host_tests/lock_shim.c) against S2 physics, so what is
+                 simulated is the code that will be flashed. First check:
+                 the C target_track matches the Python rule on all 35 S2
+                 scenes, 190 of 190 passes at bridge 0 and bridge 1 (29 057
+                 checks). Then: static targets (10 runs x 30 s), bridging,
+                 sector size, removal and lost-ping count, false locks (2
+                 min x 10 runs, normal and noisy), and following a moving
+                 tube (8 runs, tangential and radial) with re-sweeps on
+                 and off.
+     Result:     (docs/evidence/sim/s3_summary.txt; charts s3_bridge,
+                 s3_timeline, s3_following, s3_resweep, s3_speed)
+                 - Bridge 1: mean bearing error 0.40 -> 0.06 degrees, worst
+                   6 -> 3, spurious "two objects" 5-25 % -> 0-5 %.
+                 - APP_LOCK_LOST_PINGS 6 -> 9: a 10 cm/s radial target stays
+                   locked 26 % -> 100 % of the time; removal worst case
+                   about 1.5 s; noisy false losses 0.2 per run -> 0
+                   (D-LOSTPINGS; REMOVAL table in s3_summary.txt).
+                 - Re-sweeps: with fix (b)+(c) (D-RESWEEP) a closer object
+                   elsewhere never takes the lock (kept 24/24 on a still
+                   target with a closer second object), but a target moving
+                   faster than 2 cm/s was lost during or after the 5-7.5 s
+                   re-sweep. At 5 cm/s it was locked 60.9 % of the time. A
+                   deferral experiment did not help.
+                 - Re-sweeps off (D-SC8): lock within 2 passes 88/88
+                   (every bearing 15-165); keeps the lock 100 % in every
+                   run from 2 to 10 cm/s, fails at 12 cm/s (worst run
+                   9.7 %) and 15 cm/s; removal worst 1.74 s; 0 false locks
+                   in 2 min, normal and noisy.
+     Assumptions: S2's idealised sensor and noise. The target moves
+                 smoothly and never pauses (S3-A6); tangential means along
+                 the 50 cm arc between 45 and 135 degrees and radial means
+                 directly away. One tube only. In the C-versus-Python check
+                 the maximum bin age is one pass; the firmware uses one
+                 pass plus one ping, which keeps the real 4.5 s old end
+                 reading (Joe's ruling 1, 27 Nov; CONTEXT Handover).
+                 Not simulated: a hand that pauses or jerks, targets other
+                 than one tube, a second object entering the sector.
+     Hardware must confirm: T-LOCK: passes to lock, whether the lock holds
+                 at 5 and at 10 cm/s with a real hand, removal time (sim
+                 worst 1.74 s against 2 s), and 2 min empty with no false
+                 lock. I7 replays real recordings through the same code.
+     Changed the design: D-BRIDGE (bridge 1), D-LOSTPINGS (9), D-RESWEEP
+                 (nearest-bearing rule inside the gate, no loss check during
+                 a re-sweep) and then D-SC8. The sim found that re-sweeps
+                 were the cause of the lost locks, so we removed them
+                 (APP_LOCK_RESWEEP_S 10 -> 0) instead of lowering SC8 to
+                 2 or 5 cm/s. The rule stays in the code for resweep_ms >
+                 0. Other APP_LOCK_* values in app_config.h (distance
+                 tolerance 8 cm, minimum 2 bins, confirm 2 passes, sector
+                 half 15 degrees) are marked SIM; the S3 tables show them
+                 working but they have no decision-log row.
+
+   S4  PC radar view prototype (tools/radar_view.py; 27 Nov)
+     Question:   Which drawing library redraws the display spec's picture at
+                 least 20 times a second (the SC7 budget leaves the display
+                 50 ms of 200 ms), and does the picture follow the spec on
+                 S2 data: fading, arc ends, failed readings, greyscale?
+     Method:     The real viewer, fed live from sim/scene.py at 4x speed,
+                 timed over 3 runs each at 1000x700 and at 1920x1080 with
+                 large text on the busiest scene (pygame); the same picture
+                 in matplotlib, full redraw and update-only, off-screen
+                 (best case). Screenshots from S2 logs at chosen moments,
+                 including a greyscale check.
+     Result:     (docs/evidence/s4/s4_summary.txt, s4_fps_raw.txt,
+                 s4_*.png)
+                 - pygame: mean 197-208 fps and p95 119-134 fps at 1000x700,
+                   no frame over 50 ms in 11 000 frames. matplotlib full
+                   redraw 15-29 fps (below the 20 fps floor), update-only
+                   47-59 fps with frames over 50 ms.
+                 - The picture matches the spec: the tube smears over 83-97
+                   degrees as S2 predicts; the end cluster is drawn at about
+                   38-40 % brightness (33 % in the S1 model); dot, dash and
+                   cross for OK, no echo and failed are told apart in
+                   greyscale (s4_t1_fault_greyscale.png).
+                 - View latency about 28 ms.
+     Assumptions: frame cost is dominated by drawing; measured on Joe's
+                 laptop on battery; --sim feeds about 67 lines/s, 4x the real
+                 ping rate; the latency excludes USB and OS buffering; age
+                 uses device time and a 4.5 s pass (A1-A5 in the summary).
+     Hardware must confirm: T-LAT (reading on screen within 200 ms of the
+                 ping, real USB link); B1 (which side 0 degrees is on; drawn
+                 on the right, PROPOSED); the lab-PC check of Python +
+                 pygame + pyserial and a --bench re-run (session 2, open);
+                 O2 (can a user read the fade, the dash and the cross);
+                 T-FAULT (the firmware must send the fault M line);
+                 T-STALE (unplug USB: STALE within APP_STALE_MS, "port
+                 down").
+     Changed the design: D-VIEWLIB (pygame 2.6.1, not matplotlib); the
+                 greyscale result supports the dot / dash / cross marks in
+                 D-STATUS, which stays open until O2. Round 2 of S4 also
+                 changed the protocol: the T line has an edge field and
+                 shows "-" while searching, and a paused scanner sends an M
+                 heartbeat every 1 s so the viewer can tell PAUSED from a
+                 dead link (3d066b0).
+
+   Honest summary of the models' limits: all four use an idealised sensor
+   (no side lobes, a hard-edged beam, fixed noise), a target that moves
+   smoothly, and one tube. They tell us which design to build and what to
+   measure; they do not tell us how the real sensor behaves. I7 is where we
+   say which assumptions were wrong.
+
+
+5. FIRMWARE DESIGN: STATE DIAGRAMS, FLOWCHARTS, DESIGN GAPS (D1, D3)
+   Standard (PLAN D1): the firmware diagrams are real ISO 5807 flowcharts and
+   UML state diagrams, each with a legend, and every name in them matches the
+   code (functions, states, APP_* values) so each can be checked against the
+   source. They are generated by docs/diagrams/gen_diagrams.py and
+   flowcharts.py (SVG + PNG), so they are reproducible. The headers in
+   components/*/include/ and main/*.h are the contract the code is written
+   against (CLAUDE.md).
+
+   5.1 Ownership (D-OWN; docs/diagrams/block-firmware.svg)
+     Only scan_task touches servo, hcsr04, mode_fsm and serial_out. Only
+     input_task touches joystick and button. input_task never calls mode_fsm
+     or serial_out. components/ never include from main/. The pure-C
+     components include only the C standard library. See section 3, D-OWN.
+
+   5.2 State diagrams (drawn from the code; (Lnn) tags give the source line)
+     mode_fsm (docs/diagrams/state-mode-fsm.svg, 8d2215a)
+       One mode_fsm_t holds three independent regions: mode (MODE_SWEEP,
+       MODE_LOCK, MODE_MANUAL), paused and fault. MODE_EVT_NEXT cycles the
+       mode and works while paused; MODE_EVT_PAUSE_TOGGLE flips paused;
+       MODE_EVT_SENSOR_FAULT and MODE_EVT_SENSOR_OK set and clear fault.
+       A fault never changes the mode, so scanning carries on and the sensor
+       can recover. Repeated events that change nothing return false.
+     target_track (docs/diagrams/state-target-track.svg, redrawn 862f10e)
+       TRACK_SEARCHING -> TRACK_CANDIDATE -> TRACK_LOCKED. A target must be
+       seen in APP_LOCK_CONFIRM_SWEEPS (2) passes running before it is
+       locked. Once locked, target_track_on_pass() keeps the cluster nearest
+       to the last bearing inside the gate (APP_LOCK_SECTOR_HALF_DEG), and
+       target_track_on_ping() counts consecutive misses near the target; at
+       APP_LOCK_LOST_PINGS (9) the lock is lost and the state returns to
+       SEARCHING ("lost" is not a state; lose() does it). A closer object
+       elsewhere in the arc never wins (D-RESWEEP).
+     lock_loop (docs/diagrams/state-lock-loop.svg, redrawn 862f10e)
+       Plans LOCK_PLAN_FULL (whole arc, until a lock), LOCK_PLAN_SECTOR
+       (target +/- 15 degrees, centred again at each pass end) and
+       LOCK_PLAN_RESWEEP. The SECTOR -> RESWEEP arrow is guarded by
+       resweep_ms > 0 and so never runs in the default configuration
+       (APP_LOCK_RESWEEP_S = 0, D-SC8); the diagram says so.
+
+   5.3 Flowcharts (ISO 5807; docs/diagrams/)
+     flow-scan-task-1 and flow-scan-task-2 (57422ca, updated f4e3232):
+       scan_task, one loop. Take an event from the queue and pass it to
+       mode_fsm_handle(); on a change send an M line and start the new plan
+       from the current angle (SWEEP: sweep_plan_full, LOCK:
+       lock_loop_reset, MANUAL: sweep_plan_manual). If paused, release the
+       servo once and send an M heartbeat every APP_PAUSE_HEARTBEAT_MS
+       (1000 ms) while polling every APP_PAUSE_POLL_MS (50 ms). Otherwise get
+       the next angle, servo_set_deg(), wait APP_SERVO_SETTLE_MS, then
+       hcsr04_ping(); the angle is tagged after settling (D-ANGLE-TAG). Map
+       the reading (scan_map_update, scan_map_expire), send the R line, and
+       in LOCK run lock_loop_on_reading() and send a T line. Count FAILED
+       readings for the fault event, then wait out the rest of the 60 ms gap
+       (D-GAP). Marked "design: implement against this" because scan_task.c
+       is still a stub.
+     flow-input-task (57422ca, updated f4e3232):
+       input_task, every APP_INPUT_POLL_MS. Read the joystick, poll the
+       button (short press -> MODE_EVT_NEXT, long press ->
+       MODE_EVT_PAUSE_TOGGLE), compute the manual target by position or by
+       rate (APP_JOY_MODE_RATE, compile time; D-JOY open) and call
+       scan_task_set_manual(). Design, not yet implemented.
+     flow-lock-loop (57422ca; the D-SC8 note was added on 28 Nov):
+       lock_loop_on_reading(), drawn from the code at 749592d, not designed:
+       the fast-lost check with target_track_on_ping(), the pass-end
+       decision, target_track_on_pass(), and the plan change.
+     The flowcharts that are design (scan_task, input_task) are the plan for
+     the I-phase tasks I5, I8, I9, I10.
+
+   5.4 Design gaps the flowcharts exposed, and how each was closed (f4e3232)
+     Drawing the flowcharts forced every step to have a name or a value. The
+     first version had dashed "TBD" boxes where the headers and app_config.h
+     had nothing. Joe closed most of them on 28 Nov (f4e3232):
+       - Pause: what the task does while paused was not defined. Now: release
+         the servo once on entering pause (servo_release() behind a "just
+         entered pause?" test; servo_set_deg() re-enables the pulses), send
+         an M heartbeat every 1000 ms (APP_PAUSE_HEARTBEAT_MS) and poll the
+         queue every 50 ms (APP_PAUSE_POLL_MS). The heartbeat lets the viewer
+         tell PAUSED from a dead link (3d066b0).
+       - Fault: nothing said when a failed reading becomes a fault. Now:
+         APP_FAULT_FAILED_RUN (3) FAILED readings in a row ->
+         MODE_EVT_SENSOR_FAULT; the same number of non-FAILED in a row ->
+         MODE_EVT_SENSOR_OK. T-FAULT sets the value.
+       - Expiry: how long a point stays in scan_map. Now APP_EXPIRE_MS (3 x
+         4500 ms = 13.5 s), the same as the viewer's expiry.
+       - MANUAL step: the largest angle the servo may move per ping in rate
+         control. Now APP_MANUAL_MAX_STEP_DEG, a macro derived from the rate
+         and the ping gap (5.4 degrees).
+       - T lines: sent at every pass end and on every tracker state change,
+         not on every ping (serial_out.h, PLAN protocol).
+       - Header comments added so the headers say what the flowcharts need:
+         scan_task.h (the manual target is a C11 _Atomic float, MANUAL
+         starts from the current servo angle, one sweep_plan_t for
+         SWEEP/MANUAL and lock_loop's own, a mode change starts the new plan
+         from the current angle, a dropped event is counted and logged),
+         servo.h, hcsr04.h (a distance outside the range is
+         READING_NO_ECHO), target_track.h.
+     Still open on the flowcharts (two TBD boxes remain as of f4e3232,
+     28 Nov; check the diagrams for later changes):
+       - lock_loop pass-end flag: lock_loop_on_reading() consumes
+         sweep_plan_take_pass_done(), so scan_task cannot see a pass end and
+         cannot decide when to send a T line at pass end.
+       - How input_task learns the servo angle, so rate control in MANUAL
+         can start from where the sensor is.
+     Both need a header change; they are not made yet (CONTEXT Handover).
+
+   5.5 Serial protocol (docs/PLAN.md; main/serial_out.h)
+     One ASCII line per event, 921600 baud:
+       R,<t_ms>,<mode>,<angle_deg>,<dist_cm>,<status>   OK | NOECHO | FAIL
+       M,<t_ms>,<mode>,<paused>,<fault>
+       T,<t_ms>,<state>,<centre>,<left>,<right>,<dist>,<edge>
+     NOECHO and FAIL send "-" as the distance, never a number
+     (D-PROTO-NULL), so no reader can draw a fake object at 0 cm. The same
+     lines drive the PC view, the S2 scene logs and the future web page, so
+     a recorded log draws exactly like the live device.
+
+
+6. ELECTRICAL DESIGN (D4)  [placeholder: waits for the kit]
+   Not started. PLAN D4: "Don't draw until the kit arrives: the sensor
+   version decides the echo divider." What will go here, with the calculation
+   for every component value:
+     - Echo divider: 1 k / 2 k gives 3.33 V from a 5 V ECHO; check the
+       current and the edge speed. Only for the 5 V HC-SR04, not the 3.3 V
+       HC-SR04P (R13).
+     - Joystick on 3.3 V, and why not 5 V (the ADC limit; hardware.svg).
+     - Servo supply: SG90 peak and stall current from its datasheet, whether
+       the board's 5 V pin (the PC's USB port) can supply it, the bulk
+       capacitor, and the brown-out risk when the servo starts (R12).
+     - Wi-Fi peak current for the web page (X1).
+     - Power budget per mode (T-POWER measures it).
+     - Two schematic outputs (PLAN D4): a KiCad-style drawing
+       (docs/diagrams/gen_schematic_kicad.py) and a real KiCad project
+       (hardware/kicad/) that passes kicad-cli ERC and a net-by-net netlist
+       check. Needs KiCad installed.
+   Open questions (they decide this section):
+     [TBD: SG90 peak and stall current from the datasheet. Is the kit servo
+      an SG90 or an MG90S (B4)? The figure sets the capacitor and whether
+      USB alone can supply it.]
+     [TBD: sensor version, HC-SR04 or 3.3 V HC-SR04P / RCWL-1601 (B4). It
+      decides whether the echo divider is fitted.]
+     [TBD: bulk capacitor value, 470-1000 uF proposed (hardware.svg); to be
+      set from the servo current and the brown-out test in B1.]
+     [TBD: final pin map (D6); until then all pins in app_config.h are
+      PROPOSED. ECHO is on GPIO9 (R14).]
+     [TBD: servo supply from the board's 5 V or a separate supply, if B1
+      shows resets (R12 mitigation).]
+   What exists now: the hardware block diagram (docs/diagrams/hardware.svg)
+   with the proposed pins and a "depends on the kit (B4)" box, and the risks
+   R12-R15 in section 8.
+
+
+7. CASE AND MOUNT DESIGN, AND ITS IMPACT ON THE CIRCUIT (D5)  [placeholder]
+   Not started. No sketch exists yet. The slides give case design and its
+   effect on the circuit extra weight (PLAN, "What the brief is really
+   marking"), so it must not be left until kit week (PLAN, "Work order until
+   the kit arrives"). The sketch will show the consequences listed in PLAN D5:
+     - The sensor rides on the servo, so its 4 wires flex on every sweep:
+       service loop, strain relief, wire length, connector or solder (R15).
+     - The capacitor and divider sit near the servo and sensor, not on the
+       far breadboard.
+     - Sensor height and tilt: too low and it sees the table (floor echo).
+     - The front must not cover the transducers; any window blocks
+       ultrasound.
+     - The base must not "walk" when the servo reverses: weight or clamps.
+     - Joystick placement for the user; the USB cable route (D-DISPLAY).
+     - Repairable: screws, not glue; the sensor clips out.
+     - Sustainability: reuse kit parts; release the servo when paused (the
+       firmware already does, section 5.4).
+   Open questions:
+     [TBD: D-MOUNT: sensor on a bracket on the servo horn, or a pan base
+      (docs/PLAN.md, Options under consideration).]
+     [TBD: is a 3D printer or laser cutter available for the mount (PLAN
+      Open questions)? It decides the material and the fixing.]
+     [TBD: sensor height and tilt; measured with the real sensor on the
+      bench (T-MAT, T-DIST).]
+     [TBD: the consequences list above, checked against the actual kit
+      parts. I11 re-runs T-DIST at 3 points after the mount is built to
+      check nothing changed.]
+
 
 8. RISKS AND FAILURE MODES (D8)
    Draft, 27 Nov 2026. Starts from CONCEIVE section 7, plus the electrical
@@ -335,5 +876,103 @@ DESIGN (outline; filled in by PLAN tasks D1-D9 and S1-S6)
        Mitigation: T-LOCK times the removal.
        Test:       T-LOCK.
 
-9. DECISIONS
-   Summary of the decision log in docs/PLAN.md.
+
+9. EVALUATION PLAN (D7)
+   Source: docs/LAB_TESTS.md (8eabac6). Every success criterion
+   (CONCEIVE section 5, agreed by the team on 27 Nov) maps to at least one
+   test. Pass levels are copied from the criterion text, not invented. Trial
+   counts are PROPOSED and are to be changed in LAB_TESTS.md before a test,
+   not after. Logs go to docs/evidence/logs/<date>_<test>.txt and photos or
+   videos to docs/evidence/photos/. The tests also check the simulations:
+   each prediction is listed in LAB_TESTS.md next to its test (I7).
+
+   Standard targets: T1 5 cm cardboard tube; T2 flat A4 board on a stand;
+   T3 2 cm dowel or pen; T4 soft (folded jumper or foam); T5 box. Tape marks
+   on the bench at the sensor position and 0 / 15 / 90 / 165 / 180 degrees,
+   and a tape measure along 90 degrees.
+
+   SC   Criterion (short)                    Test(s)         Trials (PROPOSED)
+   SC1  Detects a 5 cm tube anywhere in the  T-DIST (T1),    20 readings per
+        150 degree arc, 5 to 150 cm          T-MAT           distance; 3 passes
+                                                             per position
+   SC2  Distance within +/-2 cm or 3 %,      T-DIST          20 readings at each
+        10 to 150 cm, flat target                            of 7 distances
+   SC3  Bearing of a thin tube within        T-ANG,          5 passes per
+        +/-5 degrees (after edge-midpoint)   T-MATCH         bearing; 10 passes
+   SC4  One 150 degree pass in 5 s or less   T-SWEEP         10 passes
+   SC5  New object within 1 pass; removed    T-REMOVE,       5 add + 5 remove at
+        object gone within 2 passes          T-MOVE          each of 2 bearings;
+                                                             3 runs per speed
+   SC6  Echo / no echo / failed told apart   T-FAULT,        3 unplug cycles;
+        without colour; old points faded;    T-STALE         5 stops; 3 fade
+        STALE within 1.5 s                                   checks
+   SC7  Reading on screen within 200 ms of   T-LAT           20 readings
+        the ping
+   SC8  LOCK: lock within 2 passes; keeps    T-LOCK          5 locks, 5 moves,
+        the lock at about 10 cm/s at 50 cm;                  5 removals, 1 x 2
+        full sweep within 2 s of removal;                    min empty
+        no false lock in 2 min empty
+   SC9  MANUAL: follows the stick within     T-JOY           10 steps; 3 x 30 s
+        0.3 s; no creep on release                           release
+   SC10 An outsider places 2 objects within  O2 user test    1 user minimum
+        +/-10 cm and +/-10 degrees, says     (PROPOSED: 2)
+        which points are old
+
+   Tests with no success criterion (they record a number, no pass level):
+     T-TWO     two dowels moved together: the angle at which they merge.
+               Sim: about 17-18 degrees (15 degree beam).
+     T-XTALK   a neighbour's scanner aimed at ours from 1 m: phantom points
+               per minute over 2 min with and 2 min without it (D-GAP).
+     T-POWER   USB power meter: mA per mode, idle / SWEEP / LOCK / MANUAL /
+               paused (sustainability).
+   Bring-ups that set app_config.h values (kit week): B1 servo calibration
+   and settle time (APP_SERVO_*), B2 sensor against a tape measure at 7
+   distances x 10 pings and ECHO voltage (APP_US_*), B3 joystick range and
+   centre (APP_JOY_DEADZONE), B4 kit parts check.
+
+   What the tests check from the simulations (predictions in LAB_TESTS.md):
+     T-SWEEP 4.5 s (S1); T-ANG midpoint mean under 1 degree, worst 6 with a
+     dropout, nearest bin about 4 (S2); T-MAT a board vanishes at about 40
+     degrees tilt at 50 cm and 35 at 100 cm (S2); T-MOVE 16-38 cm moved by
+     the end of a pass (S2); T-LOCK removal worst 1.74 s (S3).
+
+   Open points to settle before the tests (LAB_TESTS.md, Open points):
+     1. SC1 "detects": proposed meaning is an OK point at the tube's position
+        in every pass of the trial.
+     2. SC2: each reading or the mean? Proposed: report both; the pass uses
+        the mean.
+     3. SC5 for a moving object: T-MOVE records the lag; there is no pass
+        level unless the team adds one.
+     4. SC6 "visibly faded": judged by eye in T-STALE and confirmed by O2.
+   Other limits already in the plan: T-ANG's pass range is 30-150 degrees,
+   with 15 and 165 degrees recorded as low confidence (D-EDGE).
+
+   Evidence so far: none from hardware. The simulation evidence is in
+   docs/evidence/sim/ and docs/evidence/s4/. Operate results: [TBD: after
+   O1-O5].
+
+
+10. DECISIONS
+   Summary of the decision log in docs/PLAN.md. "S1" etc. = the simulation
+   that decided it (section 4).
+   ID            Date   Chosen                                     Evidence
+   D-FW          26/11  ESP-IDF v6.1 on the ESP32-S3              P0.2 build
+   D-ORDER       26/11  SWEEP first, then the other modes         the brief
+   D-STEP        26/11  2 degree step                             S1
+   D-SCAN        26/11  stop-and-ping                             S1
+   D-ANGLE-TAG   26/11  settled angle at ping time                S1
+   D-GAP         26/11  60 ms between pings                       S1
+   D-FADE        26/11  fade and expire over 3 passes             S1
+   D-PROTO-NULL  26/11  "-" for NOECHO and FAIL distance          S2 logs
+   D-EDGE        26/11  flag objects at the arc ends              S2
+   D-OWN         27/11  scan_task owns mode_fsm + serial output   design review
+   D-BRIDGE      27/11  bridge 1 non-OK bin in a cluster          S3
+   D-LOSTPINGS   27/11  9 missed pings before "lost"              S3
+   D-RESWEEP     27/11  resweep rule (b)+(c); superseded by       S3
+                        D-SC8 for the default config
+   D-SC8         28/11  no resweep while locked; SC8 at 10 cm/s   S3
+   D-VIEWLIB     27/11  pygame 2.6.1 for the PC view              S4
+   D-DISPLAY     27/11  PC view over USB, then an ESP32 web page  team, spec
+   D-MODES       27/11  SWEEP essential; MANUAL then LOCK         CONCEIVE 6
+   Open: D-MODEBTN, D-STATUS, D-RANGE, D-ECHO, D-JOY, D-FILTER, D-MOUNT
+   (section 2, "Still open").
