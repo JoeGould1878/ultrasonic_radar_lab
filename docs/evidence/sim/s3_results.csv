@@ -165,10 +165,10 @@ offset,jump 5deg,half 10,settle_max,1
 offset,jump 5deg,half 10,centred_err_mean,0.052
 offset,jump 5deg,half 10,centred_err_max,1.000
 offset,jump 5deg,half 10,centred_edge_pct,0.000
-offset,jump 10deg,half 10,kept,10
-offset,jump 10deg,half 10,first_err_mean,1.400
-offset,jump 10deg,half 10,first_edge_pct,70.000
-offset,jump 10deg,half 10,settle_max,2
+offset,jump 10deg,half 10,kept,8
+offset,jump 10deg,half 10,first_err_mean,0.300
+offset,jump 10deg,half 10,first_edge_pct,50.000
+offset,jump 10deg,half 10,settle_max,1
 offset,jump 10deg,half 10,centred_err_mean,0.035
 offset,jump 10deg,half 10,centred_err_max,1.000
 offset,jump 10deg,half 10,centred_edge_pct,0.000
@@ -194,7 +194,7 @@ offset,jump 5deg,half 12,centred_err_mean,0.050
 offset,jump 5deg,half 12,centred_err_max,4.000
 offset,jump 5deg,half 12,centred_edge_pct,0.709
 offset,jump 10deg,half 12,kept,10
-offset,jump 10deg,half 12,first_err_mean,1.200
+offset,jump 10deg,half 12,first_err_mean,1.000
 offset,jump 10deg,half 12,first_edge_pct,40.000
 offset,jump 10deg,half 12,settle_max,2
 offset,jump 10deg,half 12,centred_err_mean,0.105
@@ -222,15 +222,15 @@ offset,jump 5deg,half 15,centred_err_mean,0.019
 offset,jump 5deg,half 15,centred_err_max,1.000
 offset,jump 5deg,half 15,centred_edge_pct,0.000
 offset,jump 10deg,half 15,kept,10
-offset,jump 10deg,half 15,first_err_mean,0.200
+offset,jump 10deg,half 15,first_err_mean,0.100
 offset,jump 10deg,half 15,first_edge_pct,10.000
 offset,jump 10deg,half 15,settle_max,1
 offset,jump 10deg,half 15,centred_err_mean,0.057
 offset,jump 10deg,half 15,centred_err_max,1.000
 offset,jump 10deg,half 15,centred_edge_pct,0.000
-offset,jump 14deg,half 15,kept,9
-offset,jump 14deg,half 15,first_err_mean,1.444
-offset,jump 14deg,half 15,first_edge_pct,55.556
+offset,jump 14deg,half 15,kept,8
+offset,jump 14deg,half 15,first_err_mean,0.778
+offset,jump 14deg,half 15,first_edge_pct,44.444
 offset,jump 14deg,half 15,settle_max,2
 offset,jump 14deg,half 15,centred_err_mean,0.010
 offset,jump 14deg,half 15,centred_err_max,1.000
@@ -250,16 +250,16 @@ offset,jump 5deg,half 20,centred_err_mean,0.123
 offset,jump 5deg,half 20,centred_err_max,4.000
 offset,jump 5deg,half 20,centred_edge_pct,0.000
 offset,jump 10deg,half 20,kept,10
-offset,jump 10deg,half 20,first_err_mean,0.200
+offset,jump 10deg,half 20,first_err_mean,0.000
 offset,jump 10deg,half 20,first_edge_pct,20.000
 offset,jump 10deg,half 20,settle_max,1
 offset,jump 10deg,half 20,centred_err_mean,0.098
 offset,jump 10deg,half 20,centred_err_max,4.000
 offset,jump 10deg,half 20,centred_edge_pct,0.000
 offset,jump 14deg,half 20,kept,10
-offset,jump 14deg,half 20,first_err_mean,0.800
+offset,jump 14deg,half 20,first_err_mean,0.600
 offset,jump 14deg,half 20,first_edge_pct,40.000
-offset,jump 14deg,half 20,settle_max,2
+offset,jump 14deg,half 20,settle_max,1
 offset,jump 14deg,half 20,centred_err_mean,0.107
 offset,jump 14deg,half 20,centred_err_max,1.000
 offset,jump 14deg,half 20,centred_edge_pct,0.000
@@ -363,7 +363,7 @@ follow,radial away 10 cm/s,lost_pings 12,err_max,1.000
 follow,radial away 10 cm/s,lost_pings 12,causes,
 follow,tangential 5 cm/s,bridge 0,locked_pct,100.000
 follow,tangential 5 cm/s,bridge 0,losses_per_min,0.000
-follow,tangential 5 cm/s,bridge 0,err_mean,1.491
+follow,tangential 5 cm/s,bridge 0,err_mean,1.490
 follow,tangential 5 cm/s,bridge 0,err_max,9.925
 follow,tangential 5 cm/s,bridge 0,causes,
 follow,tangential 10 cm/s,bridge 0,locked_pct,86.050
@@ -443,19 +443,19 @@ follow,radial away 10 cm/s,sector_half 12,err_max,1.000
 follow,radial away 10 cm/s,sector_half 12,causes,
 follow,tangential 5 cm/s,EXP F1 edge recentre,locked_pct,100.000
 follow,tangential 5 cm/s,EXP F1 edge recentre,losses_per_min,0.000
-follow,tangential 5 cm/s,EXP F1 edge recentre,err_mean,1.621
-follow,tangential 5 cm/s,EXP F1 edge recentre,err_max,4.595
+follow,tangential 5 cm/s,EXP F1 edge recentre,err_mean,1.459
+follow,tangential 5 cm/s,EXP F1 edge recentre,err_max,3.157
 follow,tangential 5 cm/s,EXP F1 edge recentre,causes,
-follow,tangential 10 cm/s,EXP F1 edge recentre,locked_pct,26.200
+follow,tangential 10 cm/s,EXP F1 edge recentre,locked_pct,24.312
 follow,tangential 10 cm/s,EXP F1 edge recentre,losses_per_min,2.000
-follow,tangential 10 cm/s,EXP F1 edge recentre,err_mean,2.886
+follow,tangential 10 cm/s,EXP F1 edge recentre,err_mean,2.922
 follow,tangential 10 cm/s,EXP F1 edge recentre,err_max,6.856
 follow,tangential 10 cm/s,EXP F1 edge recentre,causes,on_pass no cluster (sector): 16
-follow,tangential 15 cm/s,EXP F1 edge recentre,locked_pct,21.975
+follow,tangential 15 cm/s,EXP F1 edge recentre,locked_pct,21.450
 follow,tangential 15 cm/s,EXP F1 edge recentre,losses_per_min,3.000
-follow,tangential 15 cm/s,EXP F1 edge recentre,err_mean,3.706
+follow,tangential 15 cm/s,EXP F1 edge recentre,err_mean,3.784
 follow,tangential 15 cm/s,EXP F1 edge recentre,err_max,6.839
-follow,tangential 15 cm/s,EXP F1 edge recentre,causes,on_pass no cluster (sector): 16; on_ping misses (sector): 8
+follow,tangential 15 cm/s,EXP F1 edge recentre,causes,on_pass no cluster (sector): 9; on_ping misses (sector): 15
 follow,radial away 10 cm/s,EXP F1 edge recentre,locked_pct,100.000
 follow,radial away 10 cm/s,EXP F1 edge recentre,losses_per_min,0.000
 follow,radial away 10 cm/s,EXP F1 edge recentre,err_mean,0.014
@@ -466,11 +466,11 @@ follow,tangential 5 cm/s,EXP F2 lead,losses_per_min,0.000
 follow,tangential 5 cm/s,EXP F2 lead,err_mean,0.964
 follow,tangential 5 cm/s,EXP F2 lead,err_max,3.203
 follow,tangential 5 cm/s,EXP F2 lead,causes,
-follow,tangential 10 cm/s,EXP F2 lead,locked_pct,61.675
-follow,tangential 10 cm/s,EXP F2 lead,losses_per_min,1.125
-follow,tangential 10 cm/s,EXP F2 lead,err_mean,2.112
-follow,tangential 10 cm/s,EXP F2 lead,err_max,7.446
-follow,tangential 10 cm/s,EXP F2 lead,causes,on_pass gate fail (sector): 6; on_pass no cluster (sector): 2; on_ping misses (sector): 1
+follow,tangential 10 cm/s,EXP F2 lead,locked_pct,25.738
+follow,tangential 10 cm/s,EXP F2 lead,losses_per_min,1.875
+follow,tangential 10 cm/s,EXP F2 lead,err_mean,2.718
+follow,tangential 10 cm/s,EXP F2 lead,err_max,7.297
+follow,tangential 10 cm/s,EXP F2 lead,causes,on_ping misses (sector): 6; on_pass no cluster (sector): 7; on_pass gate fail (sector): 2
 follow,tangential 15 cm/s,EXP F2 lead,locked_pct,10.200
 follow,tangential 15 cm/s,EXP F2 lead,losses_per_min,2.000
 follow,tangential 15 cm/s,EXP F2 lead,err_mean,4.549
