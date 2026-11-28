@@ -1,9 +1,10 @@
 /**
  * @file scan_task.h
  * @brief Owns the servo, the ultrasonic sensor, mode_fsm and ALL serial output
- *        (D-OWN). One loop: drain the event queue (mode_fsm_handle, M line on any
- *        change) -> ask sweep_plan for the next angle -> move -> settle -> ping ->
- *        store in scan_map -> R line (and T line in LOCK) -> wait out the ping gap.
+ *        (D-OWN). One M line at start-up, then one loop: drain the event queue
+ *        (mode_fsm_handle, M line on any change) -> ask the plan for the next
+ *        angle -> move -> settle -> wait out the ping gap -> ping -> store in
+ *        scan_map -> R line (and T line in LOCK) -> fault counting.
  *        While paused it sends an M line every APP_PAUSE_HEARTBEAT_MS (heartbeat).
  *
  * Design: Joe Gould, drafted with Claude (Anthropic)
@@ -21,7 +22,16 @@
  * Decisions from the flowchart review (Joe, 28/11):
  *  - Plans: scan_task owns one sweep_plan_t for SWEEP and MANUAL; lock_loop owns
  *    its own (inside lock_loop_t). A mode change starts the new plan from the
- *    current angle (sweep_plan keeps it; lock_loop_reset keeps it).
+ *    current servo angle (Joe 28/11, I-phase): each plan only remembers its OWN
+ *    last angle, and every press crosses plans, so the plan is re-initialised at
+ *    the servo's angle (sweep_plan_init / lock_loop_init), not just switched.
+ *    Only a MODE change does this; pause/resume and fault changes keep the plan
+ *    (and a lock).
+ *  - Ping gap (Joe 28/11, I-phase): waited out after the settle, just before the
+ *    ping, so the move and settle fall inside APP_US_PING_GAP_MS as S1 models it
+ *    (at the loop end they would add ~25 ms per ping and break SC4).
+ *  - Start-up M line: sent by scan_task before its loop (D-OWN: main.c never
+ *    calls serial_out).
  *  - MANUAL starts from the current servo angle.
  *  - Stick -> angle (D-JOY, Joe 28/11): input_task cannot read the servo angle and
  *    D-OWN gives scan_task all motion, so input_task hands over only the stick
