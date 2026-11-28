@@ -82,6 +82,7 @@
 #define APP_JOY_MODE_RATE         1   /* D-JOY: 1 = rate control, 0 = position control */
 #define APP_JOY_RATE_DEG_PER_S   90   /* MEASURE: full-stick slew speed (rate control) */
 #define APP_JOY_LONG_PRESS_MS   800
+#define APP_BUTTON_DEBOUNCE_MS   30   /* PROPOSED: the raw level must hold this long (B3 checks for bounce) */
 /* Largest step MANUAL asks sweep_plan_next() for per ping: the full-stick slew
  * speed times the ping gap (5.4 deg). Derived, not a tunable: change the two it uses. */
 #define APP_MANUAL_MAX_STEP_DEG  (APP_JOY_RATE_DEG_PER_S * APP_US_PING_GAP_MS / 1000.0f)

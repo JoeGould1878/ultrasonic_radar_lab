@@ -15,7 +15,7 @@ INCS    := $(foreach c,scan_map sweep_plan target_track mode_fsm lock_loop proto
 TESTS   := scan_map sweep_plan target_track mode_fsm lock_loop scenes proto_fmt
 # I1: the pure maths of the hardware drivers (components/<d>/<d>_calc.c, no IDF code).
 # The driver headers include esp_err.h, which stubs/ replaces on the laptop.
-CALC    := hcsr04 servo joystick
+CALC    := hcsr04 servo joystick button
 CALC_INCS := -Istubs $(foreach c,$(CALC),-I$(COMP)/$(c)/include)
 
 .PHONY: all run clean check-headers shim roundtrip
@@ -50,6 +50,8 @@ $(BUILD)/test_hcsr04_calc: test_hcsr04_calc.c $(COMP)/hcsr04/hcsr04_calc.c test_
 	$(CC) $(CFLAGS) $(INCS) $(CALC_INCS) test_hcsr04_calc.c $(COMP)/hcsr04/hcsr04_calc.c -o $@ $(LDLIBS)
 $(BUILD)/test_servo_calc: test_servo_calc.c $(COMP)/servo/servo_calc.c test_util.h stubs/esp_err.h | $(BUILD)
 	$(CC) $(CFLAGS) $(INCS) $(CALC_INCS) test_servo_calc.c $(COMP)/servo/servo_calc.c -o $@ $(LDLIBS)
+$(BUILD)/test_button_calc: test_button_calc.c $(COMP)/button/button_calc.c test_util.h stubs/esp_err.h | $(BUILD)
+	$(CC) $(CFLAGS) $(INCS) $(CALC_INCS) test_button_calc.c $(COMP)/button/button_calc.c -o $@ $(LDLIBS)
 $(BUILD)/test_joystick_calc: test_joystick_calc.c $(COMP)/joystick/joystick_calc.c test_util.h stubs/esp_err.h | $(BUILD)
 	$(CC) $(CFLAGS) $(INCS) $(CALC_INCS) test_joystick_calc.c $(COMP)/joystick/joystick_calc.c -o $@ $(LDLIBS)
 
