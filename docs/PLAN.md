@@ -115,7 +115,7 @@ An **"honest" desk-scale sonar for a teaching lab**. It scans a 150° arc out to
 - [ ] **D6** [JOE] Final pin map once the kit is known (update `main/app_config.h`, remove PROPOSED marks).
 - [x] **D7** Evaluation plan: map every success criterion in C1 to a test in `docs/LAB_TESTS.md`, with method and pass level. *Done 28 Nov: `docs/LAB_TESTS.md`, 8eabac6 (every SC1-SC10 mapped to a test; open points listed).*
 - [x] **D8** Risks and failure modes table (start from C1's risks; add mitigations and the test that checks each one). *Done 28 Nov: `docs/CDIO/DESIGN.txt` section 8 (R1-R21), f3ed11b; R20/R21 added with D-SC8 (c23eff6).*
-- [ ] **D9** Write `docs/CDIO/DESIGN.txt` from D1–D8 + S1–S6, then the Canvas Design reflection. *28 Nov: DESIGN.txt written in full (316abb8); D4 and D5 sections are placeholders until the kit; the Canvas Design reflection is still to do (questions not in the repo).*
+- [ ] **D9** Write `docs/CDIO/DESIGN.txt` from D1–D8 + S1–S6, then the Canvas Design reflection. *28 Nov: DESIGN.txt written in full (316abb8); D4 and D5 sections are placeholders until the kit; the Canvas Design reflection Q1-Q3 drafted in REFLECTIONS.txt (44075c7); Q4 (circuit simulation) and Q5 (case CAD, not in this repo) are marked TO DO.*
 
 ## Phase S: simulation and modelling (this week; the brief requires one)
 
