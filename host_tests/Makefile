@@ -30,6 +30,7 @@ check-headers:
 	  $(CC) $(CFLAGS) -Wno-pedantic $(INCS) -fsyntax-only $(COMP)/$$c/$$c.c || exit 1; done
 	@for c in $(CALC); do \
 	  $(CC) $(CFLAGS) -Wno-pedantic $(INCS) $(CALC_INCS) -fsyntax-only $(COMP)/$$c/$${c}_calc.c || exit 1; done
+	@$(CC) $(CFLAGS) -Wno-pedantic $(INCS) -I../main -fsyntax-only ../main/scan_calc.c || exit 1
 	@echo "Pure components compile on the laptop."
 
 # Components each test links: its own (if there is one), scan_map, and the
@@ -55,9 +56,14 @@ $(BUILD)/test_button_calc: test_button_calc.c $(COMP)/button/button_calc.c test_
 $(BUILD)/test_joystick_calc: test_joystick_calc.c $(COMP)/joystick/joystick_calc.c test_util.h stubs/esp_err.h | $(BUILD)
 	$(CC) $(CFLAGS) $(INCS) $(CALC_INCS) test_joystick_calc.c $(COMP)/joystick/joystick_calc.c -o $@ $(LDLIBS)
 
-run: $(addprefix $(BUILD)/test_,$(TESTS)) $(CALC_BINS)
+# I-phase: scan_task's pure arithmetic (main/scan_calc.c; types from mode_fsm / scan_map).
+MAIN    := ../main
+$(BUILD)/test_scan_calc: test_scan_calc.c $(MAIN)/scan_calc.c $(MAIN)/scan_calc.h test_util.h | $(BUILD)
+	$(CC) $(CFLAGS) $(INCS) -I$(MAIN) test_scan_calc.c $(MAIN)/scan_calc.c -o $@ $(LDLIBS)
+
+run: $(addprefix $(BUILD)/test_,$(TESTS)) $(CALC_BINS) $(BUILD)/test_scan_calc
 	@for t in $^; do echo "== $$t"; ./$$t || exit 1; done
-	@echo "All host tests passed ($(words $(TESTS) $(CALC_BINS)) suites)."
+	@echo "All host tests passed ($(words $(TESTS) $(CALC_BINS) scan_calc) suites)."
 
 # I3 round trip: proto_sample (the real proto_fmt) writes every line type and
 # tools/test_proto_roundtrip.py parses them with tools/radar_model.py. Needs the

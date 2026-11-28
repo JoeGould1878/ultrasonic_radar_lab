@@ -4,6 +4,7 @@ idf_component_register(
         "scan_task.c"
         "input_task.c"
         "serial_out.c"
+        "scan_calc.c"
     INCLUDE_DIRS "."
     PRIV_REQUIRES
         hcsr04 servo joystick button
