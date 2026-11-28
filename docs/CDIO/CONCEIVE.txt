@@ -195,6 +195,9 @@ SC10 | Usability: someone outside the team, with no explanation,      | O2 user
 SC8 checked 28 Nov by S3 simulation: passes at 10 cm/s once LOCK stops
 re-scanning while locked (D-SC8).
 
+SC3 at the arc ends: bearings flagged by D-EDGE (15 and 165 deg) are reported
+as low confidence (S2 worst 5.0 deg); T-ANG measures and reports them.
+
 Why these numbers: the HC-SR04 datasheet gives a 2 to 400 cm range and about
 a 15 degree beam. We chose 150 cm because the system is desk-scale, and
 because accuracy falls off with range: the echo gets weaker, so thin or soft
@@ -263,8 +266,8 @@ Limitations we expect, which we will demonstrate and measure:
     is seen, so its bearing is pulled about 4.5 degrees inward. The display
     marks these bearings as low confidence (S2).
     Evidence: docs/evidence/sim/s2_summary.txt.
-  - Two thin objects closer than about 17 degrees apart show as one (S2;
-    T-TWO checks). Evidence: docs/evidence/sim/s2_summary.txt.
+  - Two thin objects less than about 20 degrees apart merge (sim, bridge
+    0: resolved 100 % at 20 degrees, 18 % at 17.5 degrees; T-TWO checks). Evidence: docs/evidence/sim/s2_summary.txt.
   - A flat board tilted more than about 35 to 40 degrees from the sensor gives
     no echo, so "no echo" does not mean "clear" (S2; T-MAT checks).
     Evidence: docs/evidence/sim/s2_summary.txt.

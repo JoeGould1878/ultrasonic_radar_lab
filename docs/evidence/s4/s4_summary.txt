@@ -70,7 +70,7 @@ RESULT: SCREENSHOTS (1000x700)
       strip says "failed", the tube dots at 90 deg are from pass 0.
   s4_t1_fault_greyscale.png   the same frame in greyscale (Display spec
       accessibility check): dot / dash / cross are still told apart by shape.
-  The parser tests (tools/test_radar_view.py, 18 tests) also check S1's
+  The parser tests (tools/test_radar_view.py, 20 tests) also check S1's
   numbers through the viewer on the t1_b90_r50 log: bins near the middle
   are redrawn at 0.66-0.68 brightness, end bins at 0.33.
 

@@ -1,7 +1,7 @@
 # Ultrasonic sonar — running context
 
 Kept by Claude so any new chat or Claude Code session can pick up where we left off. Update after each task.
-**Last updated:** Thu 26 Nov 2026
+**Last updated:** Sat 28 Nov 2026
 
 ## How we work
 
@@ -29,7 +29,7 @@ Kept by Claude so any new chat or Claude Code session can pick up where we left 
 - Pure-C components (standard C library only, built and tested on the laptop): `scan_map`, `sweep_plan`, `target_track`, `mode_fsm`, `lock_loop` (added in S3: the LOCK controller shared by the simulator and `scan_task`).
 - Three modes, SWEEP first; LOCK and MANUAL are extensions; joystick press cycles modes (proposed).
 - This week = Conceive, Design, simulation (no kit).
-- **Not decided:** where the radar is displayed (D-DISPLAY: kit screen / PC over USB / web page on PC + phone). Keep all docs neutral until it's decided with evidence.
+- D-DISPLAY decided 27 Nov: PC view over USB first, then an ESP32 web page (X1); the kit screen is not used.
 
 ## Progress
 
@@ -40,7 +40,8 @@ Kept by Claude so any new chat or Claude Code session can pick up where we left 
 - [x] 26 Nov: S2 scene simulator done (35 scenes + truth files; Q1–Q4 answered).
 - [x] 26 Nov: S3 headers approved and committed (lock_loop contract, target_track/scan_map changes).
 - [x] 27 Nov: S3 built: pure components + 6 host-test suites, C = Python on all S2 scenes, `sim/lock_sim.py` + `docs/evidence/sim/s3_*`.
-- [ ] **Next:** Joe decides the S3 recommendations and the SC8 movement question (see Handover).
+- [x] 27-28 Nov: S3 decisions made (D-BRIDGE, D-LOSTPINGS, D-RESWEEP, D-SC8); S4 PC view, D1-D3, D7-D9 (D4/D5 placeholders), S6 done.
+- [ ] **Next:** B1-B4 on the kit (see Handover); then the I-phase.
 
 ## Open questions
 
@@ -48,7 +49,7 @@ See `docs/PLAN.md` → Open questions.
 
 ## Log
 
-> **Handover (next session)** (rewritten 27 Nov, after S3)
+> **Handover (next session)** (written 27 Nov after S3; updated 28 Nov)
 >
 > **Where we are:** S3 implemented and run. Components: scan_map, sweep_plan (+ `sweep_plan_pass_ends`), target_track, mode_fsm, lock_loop (+ `resweep_turned`). Host tests 6 suites (incl. test_scenes: C = Python 190/190 passes at bridge 0 and 1). `sim/lock_sim.py` drives the real C lock_loop through `host_tests/lock_shim.c`; results in `docs/evidence/sim/s3_summary.txt`. `APP_LOCK_BRIDGE_BINS` 1 and `APP_LOCK_LOST_PINGS` 9 applied 27 Nov (D-BRIDGE, D-LOSTPINGS). SC8 (resweeps off, D-SC8, `APP_LOCK_RESWEEP_S` 0): lock within 2 passes PASS (88/88), removal worst 1.74 s PASS, 0 false locks PASS, keeps the lock at 10 cm/s PASS (100 % locked from 2 to 10 cm/s; fails at 12 cm/s, worst run 9.7 %).
 >

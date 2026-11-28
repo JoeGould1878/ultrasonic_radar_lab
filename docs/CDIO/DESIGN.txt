@@ -44,7 +44,7 @@ Contents
      with VRx on GPIO4, VRy on GPIO5 and the switch on GPIO6; USB to the lab
      PC (power and serial); Wi-Fi to a browser (later). All pins are
      PROPOSED until D6. ECHO is on GPIO9 and not GPIO47 because GPIO47/48
-     may be in the 1.8 V flash/PSRAM domain (876054b, section 8 R14).
+     may be in the 1.8 V flash/PSRAM domain (unverified; 876054b, section 8 R14).
 
    Firmware block diagram: docs/diagrams/block-firmware.svg / .png (6afdfac).
      Two tasks. scan_task (priority 6) owns the servo, the sensor, mode_fsm,
@@ -57,7 +57,9 @@ Contents
      scan_map, sweep_plan, target_track, mode_fsm, lock_loop (CLAUDE.md,
      Layout rules; host_tests/, 6 suites).
 
-   The three modes (D-MODES; CONCEIVE sections 1 and 6):
+   The three modes (D-MODES; CONCEIVE sections 1 and 6). Two orders: mode_fsm
+   cycles SWEEP -> LOCK -> MANUAL on MODE_EVT_NEXT; the build order is SWEEP
+   first, then MANUAL, then LOCK (D-MODES).
      SWEEP   automatic back-and-forth scan of the whole arc. Essential;
              built first (D-ORDER).
      MANUAL  the joystick points the sensor like a torch, with a live
@@ -152,13 +154,15 @@ Contents
    D-EDGE  Objects at the arc ends (26 Nov)
      Options:  (a) flag them as low-confidence bearing / (b) overscan about
                8 degrees past each end / (c) narrow SC3 to 30-150 degrees.
-     Criteria: SC3 and SC1 unchanged; SC4 (pass time); honest display.
+     Criteria: SC1 unchanged; SC3 text unchanged but flagged bearings are
+               reported as low confidence (CONCEIVE, line under the SC table);
+               SC4 (pass time); honest display.
      Chosen:   (a). At 15 and 165 degrees only about 4.5 bins see the object
                and the bearing is pulled about 4.5 degrees inward (worst 5.0).
                (a) costs no sweep time; (b) puts SC4 on the limit (about
                5.0 s); (c) weakens a success criterion.
      Evidence: docs/evidence/sim/s2_summary.txt. Hardware check: T-ANG at
-               15 and 165 degrees.
+               15 and 165 degrees (measured and reported, no pass level).
 
    D-DISPLAY  Where the radar is shown (27 Nov; team agreed)
      Options:  kit screen / PC over USB (Python viewer) / PC over USB (Web
@@ -267,8 +271,9 @@ Contents
    hollow circle; docs/PLAN.md display spec, s4_synthetic_lock_edge.png).
    It costs no sweep time. The alternatives were overscan of about 8 degrees
    at each end (the pass would be about 5.0 s, SC4 on the limit) or narrowing
-   SC3 to 30-150 degrees (weakens a criterion). T-ANG tests 15 and 165
-   degrees on hardware.
+   SC3 to 30-150 degrees (weakens a criterion). SC3's text is unchanged:
+   bearings flagged by D-EDGE are reported as low confidence, not held to
+   +/-5 degrees. T-ANG measures and reports them at 15 and 165 degrees.
 
    D-BRIDGE: bridge one dropout inside a cluster (27 Nov, Joe approved).
    S2 showed that one dropped reading can split a thin object's smear in two
@@ -373,8 +378,10 @@ Contents
                  - Arc ends (15 and 165 degrees): only about 4.5 bins are
                    seen and the midpoint is pulled about 4.5 degrees inward
                    (worst 5.0, the SC3 limit).
-                 - Two dowels at 50 cm merge below about 18 degrees apart
-                   (15 degree beam) or about 11 degrees (8 degree beam).
+                 - Two dowels at 50 cm: two objects less than about 20
+                   degrees apart merge (resolved 100 % at 20 degrees, 18 %
+                   at 17.5 degrees, bridge 0; about 11 degrees for the 8
+                   degree beam).
                  - A 21 cm board gives no echo at all at about 40 degrees of
                    tilt at 50 cm and 35 degrees at 100 cm with a 25 degree
                    cutoff (30-45 and 25-40 across the three cutoffs).
@@ -395,7 +402,7 @@ Contents
                  evidence (below). D-PROTO-NULL ("-" not 0.0 for no echo
                  and failed readings) was settled while fixing the S2 log
                  format (CONTEXT, 26 Nov). CONCEIVE section 7 gained three
-                 limits from S2: the arc ends, two objects under about 17
+                 limits from S2: the arc ends, two objects under about 20
                  degrees, a tilted board with no echo.
 
    S3  Lock-on simulation (sim/lock_sim.py, host_tests/; 27-28 Nov)
@@ -420,8 +427,9 @@ Contents
                    6 -> 3, spurious "two objects" 5-25 % -> 0-5 %.
                  - APP_LOCK_LOST_PINGS 6 -> 9: a 10 cm/s radial target stays
                    locked 26 % -> 100 % of the time; removal worst case
-                   about 1.5 s; noisy false losses 0.2 per run -> 0
-                   (D-LOSTPINGS; REMOVAL table in s3_summary.txt).
+                   1.74 s in the final config incl. D-SC8 (s3_summary.txt,
+                   section SC8 OPTION 2); noisy false losses 0.2 per run -> 0
+                   (D-LOSTPINGS).
                  - Re-sweeps: with fix (b)+(c) (D-RESWEEP) a closer object
                    elsewhere never takes the lock (kept 24/24 on a still
                    target with a closer second object), but a target moving
@@ -712,8 +720,9 @@ Contents
        Cause:      beam width.
        Effect:     the user sees one object where there are two.
        L / S:      Med / Low (a known limit, shown on purpose at the demo).
-       Mitigation: stated as a limit (CONCEIVE section 7); S2 predicts merging
-                   below about 17-18 degrees.
+       Mitigation: stated as a limit (CONCEIVE section 7); S2 predicts that objects less than
+                   about 20 degrees apart merge (100 % resolved at 20, 18 %
+                   at 17.5).
        Test:       T-TWO.
 
    R3  Angled flat surface gives no echo (specular reflection)
@@ -810,6 +819,8 @@ Contents
        Test:       B2 (measure ECHO at the GPIO, <= 3.3 V).
 
    R14 ECHO on a pin that may not be 3.3 V (was GPIO47)
+       Status:     unverified (from memory); no longer relevant since ECHO
+                   moved to GPIO 9 (876054b).
        Cause:      on the ESP32-S3, GPIO47 and GPIO48 are in the flash/PSRAM
                    supply domain (VDD_SPI), which is 1.8 V on modules with
                    1.8 V memory (from memory of the ESP32-S3 datasheet; not
@@ -928,7 +939,8 @@ Contents
 
    Tests with no success criterion (they record a number, no pass level):
      T-TWO     two dowels moved together: the angle at which they merge.
-               Sim: about 17-18 degrees (15 degree beam).
+               Sim: less than about 20 degrees (100 % resolved at 20, 18 % at
+               17.5; 15 degree beam).
      T-XTALK   a neighbour's scanner aimed at ours from 1 m: phantom points
                per minute over 2 min with and 2 min without it (D-GAP).
      T-POWER   USB power meter: mA per mode, idle / SWEEP / LOCK / MANUAL /
