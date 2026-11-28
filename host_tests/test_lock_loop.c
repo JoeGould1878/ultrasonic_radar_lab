@@ -389,6 +389,82 @@ static void test_no_resweep_when_zero(void)
     CHECK(w.big_steps == 0);
 }
 
+static void test_pass_done(void)
+{
+    printf("pass_done: true exactly at pass ends (T line trigger, Joe 28/11)\n");
+    lock_loop_cfg_t c = cfg();
+    c.resweep_ms = 10000;
+    start(&c, 15.0f);
+    CHECK(!lock_loop_pass_done(&w.ll));                   /* after init */
+    w.obj[0] = (obj_t){.bearing = 90.0f, .dist = 50.0f, .present = true};
+
+    /* Full passes end at pings 75 and 150 (165, 15), and only there. */
+    int ends = 0;
+    for (int k = 1; k <= 150; k++) {
+        ping();
+        const bool want = (k == 75 || k == 150);
+        CHECK(lock_loop_pass_done(&w.ll) == want);
+        if (lock_loop_pass_done(&w.ll)) ends++;
+    }
+    CHECK(ends == 2);
+    CHECK(lock_loop_plan(&w.ll) == LOCK_PLAN_SECTOR);     /* the pass that locked is a pass end */
+
+    /* Sector: walk-in 17..105 = 45 pings, then 15 pings per sector pass. */
+    for (int k = 1; k <= 45 + 15 * 4; k++) {
+        ping();
+        const bool want = (k == 45) || (k > 45 && (k - 45) % 15 == 0);
+        CHECK(lock_loop_pass_done(&w.ll) == want);
+    }
+
+    /* Resweep (10 s): the turnaround leg is not a pass end, the complete pass is. */
+    int n = 0;
+    while (lock_loop_plan(&w.ll) != LOCK_PLAN_RESWEEP && n < 1000) { ping(); n++; }
+    CHECK(lock_loop_plan(&w.ll) == LOCK_PLAN_RESWEEP);
+    CHECK(lock_loop_pass_done(&w.ll));                    /* the sector pass end that started it */
+    n = 0;
+    int ends_in_resweep = 0;
+    int turn_ends = 0;
+    while (lock_loop_plan(&w.ll) == LOCK_PLAN_RESWEEP && n < 400) {
+        const bool turned_before = w.ll.resweep_turned;
+        ping();
+        if (!turned_before && w.ll.resweep_turned) {      /* the turnaround reading */
+            turn_ends++;
+            CHECK(!lock_loop_pass_done(&w.ll));
+        }
+        if (lock_loop_pass_done(&w.ll)) ends_in_resweep++;
+        n++;
+    }
+    CHECK(turn_ends == 1);
+    CHECK(ends_in_resweep == 1);                          /* the complete pass, once */
+    CHECK(lock_loop_plan(&w.ll) == LOCK_PLAN_SECTOR);
+
+    lock_loop_reset(&w.ll);
+    CHECK(!lock_loop_pass_done(&w.ll));                   /* after reset */
+}
+
+static void test_pass_done_fast_loss(void)
+{
+    printf("pass_done: false on the reading that ends the lock by on_ping\n");
+    lock_loop_cfg_t c = cfg();
+    start(&c, 15.0f);
+    w.obj[0] = (obj_t){.bearing = 90.0f, .dist = 50.0f, .present = true};
+    CHECK(run_until_locked(400) > 0);
+    for (int i = 0; i < 100; i++) ping();
+    w.obj[0].present = false;
+    int n = 0;
+    bool lost_by_ping = false;
+    while (lock_loop_track(&w.ll)->state == TRACK_LOCKED && n < 100) {
+        ping();
+        n++;
+        if (lock_loop_track(&w.ll)->state != TRACK_LOCKED && lock_loop_plan(&w.ll) == LOCK_PLAN_FULL) {
+            lost_by_ping = !lock_loop_pass_done(&w.ll);
+        }
+    }
+    /* The loss comes from on_ping unless the pass ended on the very same reading;
+     * with the object removed at ping 100 of a 15-ping sector pass it does not. */
+    CHECK(lost_by_ping);
+}
+
 static void test_reset(void)
 {
     printf("reset: SEARCHING, FULL, same angle\n");
@@ -421,6 +497,8 @@ int main(void)
     test_resweep_short_interval();
     test_no_resweep_when_zero();
     test_arc_end();
+    test_pass_done();
+    test_pass_done_fast_loss();
     test_reset();
     return TEST_RESULT();
 }

@@ -73,6 +73,8 @@ typedef struct {
                                          reached (or the resweep started at an
                                          arc end), so the next pass end closes a
                                          complete end-to-end pass */
+    bool            pass_done;    /**< the last lock_loop_on_reading() ended a pass
+                                       (lock_loop_pass_done) */
 } lock_loop_t;
 /* Why resweep_turned (S3, 27/11, Joe approved): without it a resweep that
  * starts mid-arc would be judged at the first arc end after sweeping only
@@ -92,6 +94,15 @@ float lock_loop_next_angle(lock_loop_t *ll);
  *  ends or on a lock / loss, the sweep plan. Returns the tracker state. */
 track_state_t lock_loop_on_reading(lock_loop_t *ll, const scan_map_t *map, uint32_t now_ms,
                                    float angle_deg, float dist_cm, reading_status_t status);
+
+/** True if the last lock_loop_on_reading() ended a pass (FULL or SECTOR, or the
+ *  complete end-to-end pass of a RESWEEP), i.e. the tracker's on_pass() ran.
+ *  False for every other reading, including a RESWEEP's turnaround leg and a
+ *  fast loss. Why (Joe 28/11): scan_task sends a T line at every pass end, but
+ *  lock_loop_on_reading() consumes sweep_plan_take_pass_done(), so without this
+ *  scan_task could not see the pass end. Valid until the next call to
+ *  lock_loop_on_reading(), lock_loop_init() or lock_loop_reset(). */
+bool lock_loop_pass_done(const lock_loop_t *ll);
 
 /** Back to SEARCHING with a full sweep, keeping the current angle (used when
  *  the mode is switched away from LOCK and back). */

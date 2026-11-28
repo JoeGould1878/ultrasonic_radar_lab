@@ -431,10 +431,10 @@ L 1512 432
     <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #1f6f8b" x="676.8" y="300.718359" transform="rotate(-0 676.8 300.718359)">scan_task_post_event()</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 7.4px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #1f6f8b" x="669.6" y="675.022266" transform="rotate(-0 669.6 675.022266)">scan_task_set_manual(target_deg)</text>
+    <text style="font-size: 7.4px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #1f6f8b" x="669.6" y="675.022266" transform="rotate(-0 669.6 675.022266)">scan_task_set_stick(x)</text>
    </g>
    <g id="text_18">
-    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #b98a12" x="669.6" y="714.403063" transform="rotate(-0 669.6 714.403063)">shared C11 _Atomic float</text>
+    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #b98a12" x="669.6" y="714.403063" transform="rotate(-0 669.6 714.403063)">stick x, -1..+1; shared C11 _Atomic float</text>
    </g>
    <g id="text_19">
     <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="871.2" y="80.129688" transform="rotate(-0 871.2 80.129688)">scan_task   prio 6</text>

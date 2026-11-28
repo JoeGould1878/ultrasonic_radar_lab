@@ -396,10 +396,10 @@ z
 " clip-path="url(#p66590db5eb)" style="fill: #16202b; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
    </g>
    <g id="patch_40">
-    <path d="M 950.4 540 
-L 1353.6 540 
-L 1353.6 453.6 
-L 950.4 453.6 
+    <path d="M 950.4 554.4 
+L 1353.6 554.4 
+L 1353.6 439.2 
+L 950.4 439.2 
 z
 " clip-path="url(#p66590db5eb)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
@@ -724,10 +724,10 @@ z
     <path d="M 1454.4 1454.4 
 L 1915.2 1454.4 
 Q 1922.4 1454.4 1922.4 1447.2 
-L 1922.4 1238.4 
-Q 1922.4 1231.2 1915.2 1231.2 
-L 1454.4 1231.2 
-Q 1447.2 1231.2 1447.2 1238.4 
+L 1922.4 973.44 
+Q 1922.4 966.24 1915.2 966.24 
+L 1454.4 966.24 
+Q 1447.2 966.24 1447.2 973.44 
 L 1447.2 1447.2 
 Q 1447.2 1454.4 1454.4 1454.4 
 z
@@ -1130,10 +1130,12 @@ z
     <text style="font-weight: 700; font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f6f8b" x="702" y="452.642266" transform="rotate(-0 702 452.642266)">no</text>
    </g>
    <g id="text_34">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1094.205 483.5575)">sweep_plan_manual(&amp;plan,</text>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1106.245625 493.7975)">manual_target_deg);</text>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1079.75625 504.0375)">angle = sweep_plan_next(&amp;plan,</text>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1094.205 514.251875)">APP_MANUAL_MAX_STEP_DEG)</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1082.164375 473.29625)">target_deg = D-JOY map of the</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1101.429375 483.94)">stick x (note below);</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1094.205 493.7975)">sweep_plan_manual(&amp;plan,</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1103.8375 504.0375)">target_deg); angle =</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1099.02125 514.2775)">sweep_plan_next(&amp;plan,</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(1094.205 524.491875)">APP_MANUAL_MAX_STEP_DEG)</text>
    </g>
    <g id="text_35">
     <g id="patch_88">
@@ -1323,28 +1325,58 @@ z
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #16202b" transform="translate(129.6 1383.297125)">or value exists yet</text>
    </g>
    <g id="text_64">
-    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="1457.28" y="1254.55875" transform="rotate(-0 1457.28 1254.55875)">Notes (design)</text>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="1457.28" y="996.79875" transform="rotate(-0 1457.28 996.79875)">Notes (design)</text>
    </g>
    <g id="text_65">
-    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1283.279578" transform="rotate(-0 1457.28 1283.279578)">was_paused: local flag, set when</text>
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1025.519578" transform="rotate(-0 1457.28 1025.519578)">was_paused: local flag, set when</text>
    </g>
    <g id="text_66">
-    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1307.039578" transform="rotate(-0 1457.28 1307.039578)">servo_release() runs, cleared on every</text>
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1049.279578" transform="rotate(-0 1457.28 1049.279578)">servo_release() runs, cleared on every</text>
    </g>
    <g id="text_67">
-    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1330.799578" transform="rotate(-0 1457.28 1330.799578)">loop with !fsm.paused. servo_set_deg()</text>
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1073.039578" transform="rotate(-0 1457.28 1073.039578)">loop with !fsm.paused. servo_set_deg()</text>
    </g>
    <g id="text_68">
-    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1354.559578" transform="rotate(-0 1457.28 1354.559578)">re-enables the pulses on resume.</text>
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1096.799578" transform="rotate(-0 1457.28 1096.799578)">re-enables the pulses on resume.</text>
    </g>
    <g id="text_69">
-    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1378.282383" transform="rotate(-0 1457.28 1378.282383)">APP_MANUAL_MAX_STEP_DEG =</text>
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1120.522383" transform="rotate(-0 1457.28 1120.522383)">APP_MANUAL_MAX_STEP_DEG =</text>
    </g>
    <g id="text_70">
-    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1402.042383" transform="rotate(-0 1457.28 1402.042383)">APP_JOY_RATE_DEG_PER_S * APP_US_PING_GAP_MS</text>
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1144.282383" transform="rotate(-0 1457.28 1144.282383)">APP_JOY_RATE_DEG_PER_S * APP_US_PING_GAP_MS</text>
    </g>
    <g id="text_71">
-    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1425.802922" transform="rotate(-0 1457.28 1425.802922)">/ 1000 (derived, 5.4 deg).</text>
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1168.042922" transform="rotate(-0 1457.28 1168.042922)">/ 1000 (derived, 5.4 deg).</text>
+   </g>
+   <g id="text_72">
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1215.562922" transform="rotate(-0 1457.28 1215.562922)">D-JOY map (Joe 28/11). x = the stick from</text>
+   </g>
+   <g id="text_73">
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1239.322922" transform="rotate(-0 1457.28 1239.322922)">scan_task_set_stick(), -1..+1, dead zone</text>
+   </g>
+   <g id="text_74">
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1263.119578" transform="rotate(-0 1457.28 1263.119578)">applied; dt = time since the last ping:</text>
+   </g>
+   <g id="text_75">
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1286.842922" transform="rotate(-0 1457.28 1286.842922)">rate (APP_JOY_MODE_RATE 1): target_deg =</text>
+   </g>
+   <g id="text_76">
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1310.639578" transform="rotate(-0 1457.28 1310.639578)">  servo angle + x * APP_JOY_RATE_DEG_PER_S</text>
+   </g>
+   <g id="text_77">
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1334.399578" transform="rotate(-0 1457.28 1334.399578)">  * dt. A released stick holds the angle.</text>
+   </g>
+   <g id="text_78">
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1358.122922" transform="rotate(-0 1457.28 1358.122922)">position (APP_JOY_MODE_RATE 0): x mapped</text>
+   </g>
+   <g id="text_79">
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1381.882383" transform="rotate(-0 1457.28 1381.882383)">  onto APP_SWEEP_MIN_DEG..MAX_DEG.</text>
+   </g>
+   <g id="text_80">
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1405.679578" transform="rotate(-0 1457.28 1405.679578)">Either way: clamped to the arc, and the</text>
+   </g>
+   <g id="text_81">
+    <text style="font-size: 6.9px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1457.28" y="1429.439578" transform="rotate(-0 1457.28 1429.439578)">step per ping is limited by sweep_plan_next.</text>
    </g>
   </g>
  </g>

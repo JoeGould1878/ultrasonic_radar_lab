@@ -15,7 +15,8 @@ drawn from the code (components/lock_loop/lock_loop.c, (Lnn) tags).
 
 Names match the headers exactly. A step that needs a value or function that
 does not exist yet is drawn dashed orange and starts "TBD:"; the same list is
-printed on each chart. Nothing is invented to fill the gap.
+printed on each chart. Nothing is invented to fill the gap. No chart has a TBD
+box now (28/11); the legend keeps the convention for the next gap.
 
 Design: Joe Gould, drafted with Claude (Anthropic).
 """
@@ -240,7 +241,8 @@ def scan_task_1(cfg):
     arrow(ax, [d5["r"], r1["l"]], "yes", (c2 + 34, 152.8), ha="center", va="bottom")
     d6 = decision(ax, c2, 135, 54, 14, "fsm.mode ==\nMODE_MANUAL?")
     arrow(ax, [d5["b"], d6["t"]], "no", (c2 + 1.5, 141.4))
-    r2 = process(ax, c3, 135, 56, 12, "sweep_plan_manual(&plan,\nmanual_target_deg);\nangle = sweep_plan_next(&plan,\n"
+    r2 = process(ax, c3, 135, 56, 16, "target_deg = D-JOY map of the\nstick x (note below);\n"
+                 "sweep_plan_manual(&plan,\ntarget_deg); angle =\nsweep_plan_next(&plan,\n"
                  "APP_MANUAL_MAX_STEP_DEG)")
     arrow(ax, [d6["r"], r2["l"]], "yes", (c2 + 34, 136.8), ha="center", va="bottom")
     p6 = process(ax, c2, 120, 62, 9, "angle = sweep_plan_next(&plan,\nAPP_SWEEP_STEP_DEG)")
@@ -281,16 +283,29 @@ def scan_task_1(cfg):
     arrow(ax, [rd["b"], (c2, 7.4)])
 
     legend_flow(ax, 2, 2)
-    ax.add_patch(FancyBboxPatch((201, 2), 66, 31, boxstyle="round,pad=0,rounding_size=1", fc=PANEL, ec=LINE, lw=1.0))
-    ax.text(202.4, 30.6, "Notes (design)", fontsize=8, weight="bold", color=INK, va="top", family="DejaVu Sans")
-    for k, t in enumerate(["was_paused: local flag, set when",
-                           "servo_release() runs, cleared on every",
-                           "loop with !fsm.paused. servo_set_deg()",
-                           "re-enables the pulses on resume.",
-                           "APP_MANUAL_MAX_STEP_DEG =",
-                           "APP_JOY_RATE_DEG_PER_S * APP_US_PING_GAP_MS",
-                           "/ 1000 (derived, 5.4 deg)."]):
-        ax.text(202.4, 26.5 - 3.3 * k, t, fontsize=6.9, color=INK, va="top", family=MONO)
+    notes = ["was_paused: local flag, set when",
+             "servo_release() runs, cleared on every",
+             "loop with !fsm.paused. servo_set_deg()",
+             "re-enables the pulses on resume.",
+             "APP_MANUAL_MAX_STEP_DEG =",
+             "APP_JOY_RATE_DEG_PER_S * APP_US_PING_GAP_MS",
+             "/ 1000 (derived, 5.4 deg).",
+             "",
+             "D-JOY map (Joe 28/11). x = the stick from",
+             "scan_task_set_stick(), -1..+1, dead zone",
+             "applied; dt = time since the last ping:",
+             "rate (APP_JOY_MODE_RATE 1): target_deg =",
+             "  servo angle + x * APP_JOY_RATE_DEG_PER_S",
+             "  * dt. A released stick holds the angle.",
+             "position (APP_JOY_MODE_RATE 0): x mapped",
+             "  onto APP_SWEEP_MIN_DEG..MAX_DEG.",
+             "Either way: clamped to the arc, and the",
+             "step per ping is limited by sweep_plan_next."]
+    nh = 8.4 + 3.3 * len(notes)
+    ax.add_patch(FancyBboxPatch((201, 2), 66, nh, boxstyle="round,pad=0,rounding_size=1", fc=PANEL, ec=LINE, lw=1.0))
+    ax.text(202.4, nh - 1.4, "Notes (design)", fontsize=8, weight="bold", color=INK, va="top", family="DejaVu Sans")
+    for k, t in enumerate(notes):
+        ax.text(202.4, nh - 5.5 - 3.3 * k, t, fontsize=6.9, color=INK, va="top", family=MONO)
     return fig
 
 
@@ -313,7 +328,7 @@ def scan_task_2(cfg):
     arrow(ax, [rl["b"], d9["t"]])
     lk = predefined(ax, s, 168, 72, 14, "st = lock_loop_on_reading(&ll,\n&map, now_ms, r.angle_deg,\nr.dist_cm, r.status)")
     arrow(ax, [d9["r"], lk["l"]], "yes", (m + 36, 169.8), ha="center", va="bottom")
-    dt = decision(ax, s, 150, 76, 16, "st != prev_st, or a pass\nended?  TBD: pass-end flag", tbd=True)
+    dt = decision(ax, s, 150, 76, 16, "st != prev_st, or\nlock_loop_pass_done(&ll)?\n(a pass has ended)")
     arrow(ax, [lk["b"], dt["t"]])
     tl = data(ax, s, 133, 72, 10, "serial_out_track(t_ms,\nlock_loop_track(&ll));  prev_st = st\n[T line]")
     arrow(ax, [dt["b"], tl["t"]], "yes", (s + 1.5, 140.4))
@@ -353,15 +368,12 @@ def scan_task_2(cfg):
     arrow(ax, [wg["b"], (m, 8.6)])
 
     legend_flow(ax, 214, 2)
-    tbd_panel(ax, 200, 86, 90, [
-        "lock_loop pass-end flag   (lock_loop_on_reading consumes",
-        "                           sweep_plan_take_pass_done, so",
-        "                           scan_task cannot see a pass end)",
-    ])
-    ax.add_patch(FancyBboxPatch((200, 112), 90, 34, boxstyle="round,pad=0,rounding_size=1", fc=PANEL, ec=LINE, lw=1.0))
+    ax.add_patch(FancyBboxPatch((200, 102), 90, 44, boxstyle="round,pad=0,rounding_size=1", fc=PANEL, ec=LINE, lw=1.0))
     ax.text(201.4, 144.6, "Notes (design)", fontsize=8, weight="bold", color=INK, va="top", family="DejaVu Sans")
     for k, t in enumerate(["T line: at every pass end and on every tracker",
                            "state change, not every ping (PLAN, Joe 28/11).",
+                           "Pass end = lock_loop_pass_done(&ll), true if",
+                           "the last lock_loop_on_reading() ended a pass.",
                            "Fault: APP_FAULT_FAILED_RUN FAILED in a row ->",
                            "MODE_EVT_SENSOR_FAULT; as many non-FAILED in a",
                            "row -> MODE_EVT_SENSOR_OK (3 each, T-FAULT).",
@@ -375,7 +387,7 @@ def scan_task_2(cfg):
 def input_task(cfg):
     fig, ax = sheet(304, 176, f"input_task loop.  {DESIGN_NOTE}",
                     "main/input_task.h, components/joystick, components/button, docs/PLAN.md (D-OWN, D-JOY). "
-                    "input_task posts events and the manual target; it never calls mode_fsm or serial_out.")
+                    "input_task posts events and the stick position; it never calls mode_fsm or serial_out.")
     m, s = 52, 134
     terminator(ax, m, 164, 62, 7, f"input_task loop\nevery APP_INPUT_POLL_MS ({cfg['APP_INPUT_POLL_MS']} ms)")
     arrow(ax, [(m, 160.5), (m, 157.5)], head=False)
@@ -397,41 +409,29 @@ def input_task(cfg):
     join(ax, 190, 90)
     arrow(ax, [d2["b"], (m, 77)], "no", (m + 1.5, 80), head=False)
     join(ax, m, 74)
-    d3 = decision(ax, m, 62, 66, 15, "APP_JOY_MODE_RATE == 1?\n(D-JOY, compile time)")
-    arrow(ax, [(m, 77), (m, 69.5)], head=False)
-    arrow(ax, [(m, 74), d3["t"]])
-    rt = process(ax, s + 10, 62, 92, 16, f"rate: target_deg += js.x * APP_JOY_RATE_DEG_PER_S\n"
-                 f"  * APP_INPUT_POLL_MS / 1000, clamped to\nAPP_SWEEP_MIN_DEG .. APP_SWEEP_MAX_DEG\n"
-                 f"start: current servo angle\n(TBD: how input_task learns it)", tbd=True)
-    arrow(ax, [d3["r"], rt["l"]], "yes", (m + 37, 63.8), ha="center", va="bottom")
-    ps = process(ax, m, 42, 92, 11, "position: target_deg = js.x (-1..+1) mapped\nonto APP_SWEEP_MIN_DEG .. APP_SWEEP_MAX_DEG")
-    arrow(ax, [d3["b"], ps["t"]], "no", (m + 1.5, 51))
-    sm = predefined(ax, m, 27, 80, 9, "scan_task_set_manual(target_deg)\n(scan_task ignores it outside MODE_MANUAL)")
-    arrow(ax, [ps["b"], sm["t"]])
-    arrow(ax, [rt["b"], (s + 10, 33.5), (m, 33.5)], head=False)
-    join(ax, m, 33.5)
-    dl = process(ax, m, 15, 66, 8, f"vTaskDelay(APP_INPUT_POLL_MS)")
+    sm = predefined(ax, m, 60, 80, 11, "scan_task_set_stick(js.x)\n(every poll, whatever the mode;\nscan_task ignores it outside MANUAL)")
+    arrow(ax, [(m, 77), (m, 74)], head=False)
+    arrow(ax, [(m, 74), sm["t"]])
+    dl = process(ax, m, 42, 66, 8, f"vTaskDelay(APP_INPUT_POLL_MS)")
     arrow(ax, [sm["b"], dl["t"]])
-    arrow(ax, [dl["b"], (m, 8.5)])
-    connector(ax, m, 6.0, "A")
+    arrow(ax, [dl["b"], (m, 35.5)])
+    connector(ax, m, 33.0, "A")
 
     legend_flow(ax, 232, 2)
-    h = tbd_panel(ax, 206, 84, 94, [
-        "rate-control start angle  (MANUAL starts from the",
-        "                          current servo angle, but",
-        "                          input_task cannot read it)",
-    ])
     # design note
-    ax.add_patch(FancyBboxPatch((206, 84 + h + 4), 94, 28, boxstyle="round,pad=0,rounding_size=1", fc=PANEL,
+    ax.add_patch(FancyBboxPatch((206, 84), 94, 40, boxstyle="round,pad=0,rounding_size=1", fc=PANEL,
                                 ec=LINE, lw=1.0))
-    ax.text(207.4, 84 + h + 4 + 26.6, "Notes (design)", fontsize=8, weight="bold", color=INK, va="top",
+    ax.text(207.4, 84 + 38.6, "Notes (design)", fontsize=8, weight="bold", color=INK, va="top",
             family="DejaVu Sans")
-    for i, t in enumerate(["D-OWN: input_task does not know the mode, so it calls",
-                           "scan_task_set_manual() every poll; scan_task ignores",
-                           "it outside MODE_MANUAL. The target is a C11",
-                           "_Atomic float. A full event queue drops the press:",
-                           "counter + ESP_LOGW in scan_task_post_event."]):
-        ax.text(207.4, 84 + h + 4 + 21.6 - 3.2 * i, t, fontsize=7.2, color=INK, va="top", family=MONO)
+    for i, t in enumerate(["D-OWN: input_task knows neither the mode nor the",
+                           "servo angle (only scan_task touches the servo),",
+                           "so it hands over the stick x, -1..+1 after the",
+                           "dead zone, every poll. scan_task does the D-JOY",
+                           "mapping (rate or position, see scan_task 1/2).",
+                           "x is a C11 _Atomic float. A full event queue",
+                           "drops the press: counter + ESP_LOGW in",
+                           "scan_task_post_event."]):
+        ax.text(207.4, 84 + 33.6 - 3.2 * i, t, fontsize=7.2, color=INK, va="top", family=MONO)
     return fig
 
 
@@ -573,11 +573,11 @@ def firmware_blocks(cfg):
     ax.text(115, 86, "drain", fontsize=7.4, color=ACC, ha="center", va="bottom", weight="bold", family="DejaVu Sans")
     ax.text(94, 98, "scan_task_post_event()", fontsize=7, color=ACC, ha="center", va="bottom", family=MONO)
 
-    # manual target
+    # stick x
     arrow(ax, [(68, 44), (118, 44)])
-    ax.text(93, 46, "scan_task_set_manual(target_deg)", fontsize=7.4, color=ACC, ha="center", va="bottom",
+    ax.text(93, 46, "scan_task_set_stick(x)", fontsize=7.4, color=ACC, ha="center", va="bottom",
             family=MONO)
-    ax.text(93, 41.5, "shared C11 _Atomic float", fontsize=6.8, color=NOTE_LINE, ha="center", va="top",
+    ax.text(93, 41.5, "stick x, -1..+1; shared C11 _Atomic float", fontsize=6.8, color=NOTE_LINE, ha="center", va="top",
             family=MONO)
 
     # scan_task

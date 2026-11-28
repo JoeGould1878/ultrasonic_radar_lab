@@ -173,119 +173,65 @@ z
 " clip-path="url(#p85f68be2cf)" style="fill: #16202b; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
    </g>
    <g id="patch_17">
-    <path d="M 374.4 766.8 
-L 612 820.8 
-L 374.4 874.8 
-L 136.8 820.8 
+    <path d="M 86.4 874.8 
+L 662.4 874.8 
+L 662.4 795.6 
+L 86.4 795.6 
 z
 " clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_18">
     <path d="M 374.4 734.4 
-Q 374.4 750.6 374.4 765.346556 
+Q 374.4 765 374.4 794.146556 
 " clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
-    <path d="M 376.6 760.946556 
-L 374.4 765.346556 
-L 372.2 760.946556 
+    <path d="M 376.6 789.746556 
+L 374.4 794.146556 
+L 372.2 789.746556 
 z
 " clip-path="url(#p85f68be2cf)" style="fill: #16202b; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
    </g>
    <g id="patch_19">
-    <path d="M 705.6 878.4 
-L 1368 878.4 
-L 1368 763.2 
-L 705.6 763.2 
+    <path d="M 136.8 993.6 
+L 612 993.6 
+L 612 936 
+L 136.8 936 
 z
-" clip-path="url(#p85f68be2cf)" style="fill: #fff7e0; stroke-dasharray: 5.2,2.86; stroke-dashoffset: 0; stroke: #b98a12; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_20">
-    <path d="M 612 820.8 
-Q 658.8 820.8 704.146556 820.8 
+    <path d="M 374.4 874.8 
+Q 374.4 905.4 374.4 934.546556 
 " clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
-    <path d="M 699.746556 818.6 
-L 704.146556 820.8 
-L 699.746556 823 
+    <path d="M 376.6 930.146556 
+L 374.4 934.546556 
+L 372.2 930.146556 
 z
 " clip-path="url(#p85f68be2cf)" style="fill: #16202b; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
    </g>
    <g id="patch_21">
-    <path d="M 43.2 1004.4 
-L 705.6 1004.4 
-L 705.6 925.2 
-L 43.2 925.2 
+    <path d="M 374.4 993.6 
+Q 374.4 1002.6 374.4 1010.146556 
+" clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 376.6 1005.746556 
+L 374.4 1010.146556 
+L 372.2 1005.746556 
 z
-" clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p85f68be2cf)" style="fill: #16202b; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
    </g>
    <g id="patch_22">
-    <path d="M 374.4 874.8 
-Q 374.4 900 374.4 923.746556 
-" clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
-    <path d="M 376.6 919.346556 
-L 374.4 923.746556 
-L 372.2 919.346556 
+    <path d="M 374.4 1047.6 
+C 379.173656 1047.6 383.752438 1045.703406 387.127922 1042.327922 
+C 390.503406 1038.952438 392.4 1034.373656 392.4 1029.6 
+C 392.4 1024.826344 390.503406 1020.247562 387.127922 1016.872078 
+C 383.752438 1013.496594 379.173656 1011.6 374.4 1011.6 
+C 369.626344 1011.6 365.047562 1013.496594 361.672078 1016.872078 
+C 358.296594 1020.247562 356.4 1024.826344 356.4 1029.6 
+C 356.4 1034.373656 358.296594 1038.952438 361.672078 1042.327922 
+C 365.047562 1045.703406 369.626344 1047.6 374.4 1047.6 
 z
-" clip-path="url(#p85f68be2cf)" style="fill: #16202b; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
+" clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_23">
-    <path d="M 86.4 1105.2 
-L 662.4 1105.2 
-L 662.4 1040.4 
-L 86.4 1040.4 
-z
-" clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.3; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_24">
-    <path d="M 374.4 1004.4 
-Q 374.4 1022.4 374.4 1038.946556 
-" clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
-    <path d="M 376.6 1034.546556 
-L 374.4 1038.946556 
-L 372.2 1034.546556 
-z
-" clip-path="url(#p85f68be2cf)" style="fill: #16202b; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
-   </g>
-   <g id="patch_25">
-    <path d="M 136.8 1188 
-L 612 1188 
-L 612 1130.4 
-L 136.8 1130.4 
-z
-" clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.3; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_26">
-    <path d="M 374.4 1105.2 
-Q 374.4 1117.8 374.4 1128.946556 
-" clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
-    <path d="M 376.6 1124.546556 
-L 374.4 1128.946556 
-L 372.2 1124.546556 
-z
-" clip-path="url(#p85f68be2cf)" style="fill: #16202b; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
-   </g>
-   <g id="patch_27">
-    <path d="M 374.4 1188 
-Q 374.4 1197 374.4 1204.546556 
-" clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
-    <path d="M 376.6 1200.146556 
-L 374.4 1204.546556 
-L 372.2 1200.146556 
-z
-" clip-path="url(#p85f68be2cf)" style="fill: #16202b; stroke: #16202b; stroke-width: 1.3; stroke-linecap: round"/>
-   </g>
-   <g id="patch_28">
-    <path d="M 374.4 1242 
-C 379.173656 1242 383.752438 1240.103406 387.127922 1236.727922 
-C 390.503406 1233.352438 392.4 1228.773656 392.4 1224 
-C 392.4 1219.226344 390.503406 1214.647562 387.127922 1211.272078 
-C 383.752438 1207.896594 379.173656 1206 374.4 1206 
-C 369.626344 1206 365.047562 1207.896594 361.672078 1211.272078 
-C 358.296594 1214.647562 356.4 1219.226344 356.4 1224 
-C 356.4 1228.773656 358.296594 1233.352438 361.672078 1236.727922 
-C 365.047562 1240.103406 369.626344 1242 374.4 1242 
-z
-" clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.3; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_29">
     <path d="M 1677.6 1252.8 
 L 2109.6 1252.8 
 Q 2116.8 1252.8 2116.8 1245.6 
@@ -298,7 +244,7 @@ Q 1670.4 1252.8 1677.6 1252.8
 z
 " clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #9aa7b5; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_30">
+   <g id="patch_24">
     <path d="M 1704.96 786.96 
 L 1751.04 786.96 
 Q 1767.6 786.96 1767.6 770.4 
@@ -311,7 +257,7 @@ Q 1688.4 786.96 1704.96 786.96
 z
 " clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.4; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_31">
+   <g id="patch_25">
     <path d="M 1688.4 836.64 
 L 1767.6 836.64 
 L 1767.6 804.96 
@@ -319,7 +265,7 @@ L 1688.4 804.96
 z
 " clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_32">
+   <g id="patch_26">
     <path d="M 1688.4 887.04 
 L 1767.6 887.04 
 L 1767.6 855.36 
@@ -327,7 +273,7 @@ L 1688.4 855.36
 z
 " clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_33">
+   <g id="patch_27">
     <path d="M 1705.68 923.04 
 L 1767.6 923.04 
 L 1750.32 954.72 
@@ -335,7 +281,7 @@ L 1688.4 954.72
 z
 " clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_34">
+   <g id="patch_28">
     <path d="M 1728 974.88 
 L 1767.6 997.92 
 L 1728 1020.96 
@@ -343,7 +289,7 @@ L 1688.4 997.92
 z
 " clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_35">
+   <g id="patch_29">
     <path d="M 1720.8 1074.96 
 C 1725.573656 1074.96 1730.152438 1073.063406 1733.527922 1069.687922 
 C 1736.903406 1066.312438 1738.8 1061.733656 1738.8 1056.96 
@@ -356,7 +302,7 @@ C 1711.447562 1073.063406 1716.026344 1074.96 1720.8 1074.96
 z
 " clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_36">
+   <g id="patch_30">
     <path d="M 1696.32 1098.72 
 L 1745.28 1098.72 
 L 1745.28 1124.64 
@@ -365,7 +311,7 @@ L 1696.32 1124.64
 z
 " clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #16202b; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_37">
+   <g id="patch_31">
     <path d="M 1688.4 1190.88 
 L 1767.6 1190.88 
 L 1767.6 1159.2 
@@ -373,29 +319,16 @@ L 1688.4 1159.2
 z
 " clip-path="url(#p85f68be2cf)" style="fill: #fff7e0; stroke-dasharray: 5.2,2.86; stroke-dashoffset: 0; stroke: #b98a12; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_38">
+   <g id="patch_32">
     <path d="M 1490.4 662.4 
 L 2152.8 662.4 
 Q 2160 662.4 2160 655.2 
-L 2160 556.56 
-Q 2160 549.36 2152.8 549.36 
-L 1490.4 549.36 
-Q 1483.2 549.36 1483.2 556.56 
+L 2160 381.6 
+Q 2160 374.4 2152.8 374.4 
+L 1490.4 374.4 
+Q 1483.2 374.4 1483.2 381.6 
 L 1483.2 655.2 
 Q 1483.2 662.4 1490.4 662.4 
-z
-" clip-path="url(#p85f68be2cf)" style="fill: #fff7e0; stroke-dasharray: 4,2.2; stroke-dashoffset: 0; stroke: #b98a12; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_39">
-    <path d="M 1490.4 520.56 
-L 2152.8 520.56 
-Q 2160 520.56 2160 513.36 
-L 2160 326.16 
-Q 2160 318.96 2152.8 318.96 
-L 1490.4 318.96 
-Q 1483.2 318.96 1483.2 326.16 
-L 1483.2 513.36 
-Q 1483.2 520.56 1490.4 520.56 
 z
 " clip-path="url(#p85f68be2cf)" style="fill: #ffffff; stroke: #9aa7b5; stroke-linejoin: miter"/>
    </g>
@@ -474,41 +407,26 @@ L 374.4 712.8
     </g>
    </g>
    <g id="line2d_13">
-    <path d="M 374.4 712.8 
-L 374.4 766.8 
-" clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.3; stroke-linecap: square"/>
+    <path d="M 97.92 874.8 
+L 97.92 795.6 
+" clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.1; stroke-linecap: square"/>
    </g>
    <g id="line2d_14">
-    <path d="M 97.92 1105.2 
-L 97.92 1040.4 
+    <path d="M 650.88 874.8 
+L 650.88 795.6 
 " clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.1; stroke-linecap: square"/>
    </g>
    <g id="line2d_15">
-    <path d="M 650.88 1105.2 
-L 650.88 1040.4 
-" clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.1; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_16">
-    <path d="M 1036.8 878.4 
-L 1036.8 1026 
-" clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.3"/>
-   </g>
-   <g id="line2d_17">
-    <path d="M 1036.8 1026 
-L 374.4 1026 
+    <path d="M 374.4 712.8 
+L 374.4 734.4 
 " clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.3; stroke-linecap: square"/>
    </g>
-   <g id="line2d_18">
-    <g clip-path="url(#p85f68be2cf)">
-     <use xlink:href="#mbab8f133f7" x="374.4" y="1026" style="fill: #16202b; stroke: #16202b"/>
-    </g>
-   </g>
-   <g id="line2d_19">
+   <g id="line2d_16">
     <path d="M 1699.92 887.04 
 L 1699.92 855.36 
 " clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.1; stroke-linecap: square"/>
    </g>
-   <g id="line2d_20">
+   <g id="line2d_17">
     <path d="M 1756.08 887.04 
 L 1756.08 855.36 
 " clip-path="url(#p85f68be2cf)" style="fill: none; stroke: #16202b; stroke-width: 1.1; stroke-linecap: square"/>
@@ -517,7 +435,7 @@ L 1756.08 855.36
     <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="14.4" y="25.797656" transform="rotate(-0 14.4 25.797656)">input_task loop.  design: implement against this</text>
    </g>
    <g id="text_2">
-    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5d6b7b" x="14.4" y="51.858516" transform="rotate(-0 14.4 51.858516)">main/input_task.h, components/joystick, components/button, docs/PLAN.md (D-OWN, D-JOY). input_task posts events and the manual target; it never calls mode_fsm or serial_out.</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5d6b7b" x="14.4" y="51.858516" transform="rotate(-0 14.4 51.858516)">main/input_task.h, components/joystick, components/button, docs/PLAN.md (D-OWN, D-JOY). input_task posts events and the stick position; it never calls mode_fsm or serial_out.</text>
    </g>
    <g id="text_3">
     <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(338.278125 83.58875)">input_task loop</text>
@@ -543,7 +461,7 @@ L 1756.08 855.36
     <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(931.08625 496.811875)">MODE_EVT_NEXT)</text>
    </g>
    <g id="text_9">
-    <g id="patch_40">
+    <g id="patch_33">
      <path d="M 612.076344 477.75 
 L 626.323656 477.75 
 Q 627.433656 477.75 627.433656 476.64 
@@ -563,7 +481,7 @@ z
     <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(335.87 626.345625)">BUTTON_EVT_LONG?</text>
    </g>
    <g id="text_11">
-    <g id="patch_41">
+    <g id="patch_34">
      <path d="M 385.2 566.41 
 L 395.551906 566.41 
 Q 396.661906 566.41 396.661906 565.3 
@@ -583,7 +501,7 @@ z
     <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(911.82125 626.411875)">MODE_EVT_PAUSE_TOGGLE)</text>
    </g>
    <g id="text_13">
-    <g id="patch_42">
+    <g id="patch_35">
      <path d="M 612.076344 607.35 
 L 626.323656 607.35 
 Q 627.433656 607.35 627.433656 606.24 
@@ -599,7 +517,7 @@ z
     <text style="font-weight: 700; font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f6f8b" x="619.2" y="604.462266" transform="rotate(-0 619.2 604.462266)">yes</text>
    </g>
    <g id="text_14">
-    <g id="patch_43">
+    <g id="patch_36">
      <path d="M 385.2 696.01 
 L 395.551906 696.01 
 Q 396.661906 696.01 396.661906 694.9 
@@ -615,131 +533,82 @@ z
     <text style="font-weight: 700; font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f6f8b" x="385.2" y="693.122266" transform="rotate(-0 385.2 693.122266)">no</text>
    </g>
    <g id="text_15">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(319.013125 817.705625)">APP_JOY_MODE_RATE == 1?</text>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(323.829375 828.14875)">(D-JOY, compile time)</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(314.196875 827.05625)">scan_task_set_stick(js.x)</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(299.748125 837.42875)">(every poll, whatever the mode;</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(287.7075 847.53625)">scan_task ignores it outside MANUAL)</text>
    </g>
    <g id="text_16">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(918.801875 802.41625)">rate: target_deg += js.x * APP_JOY_RATE_DEG_PER_S</text>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(940.475 812.6775)">  * APP_INPUT_POLL_MS / 1000, clamped to</text>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(945.29125 822.825625)">APP_SWEEP_MIN_DEG .. APP_SWEEP_MAX_DEG</text>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(974.18875 833.24125)">start: current servo angle</text>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(962.148125 843.3975)">(TBD: how input_task learns it)</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #16202b" x="374.4" y="966.9175" transform="rotate(-0 374.4 966.9175)">vTaskDelay(APP_INPUT_POLL_MS)</text>
    </g>
    <g id="text_17">
-    <g id="patch_44">
-     <path d="M 633.676344 808.95 
-L 647.923656 808.95 
-Q 649.033656 808.95 649.033656 807.84 
-L 649.033656 800.44 
-Q 649.033656 799.33 647.923656 799.33 
-L 633.676344 799.33 
-Q 632.566344 799.33 632.566344 800.44 
-L 632.566344 807.84 
-Q 632.566344 808.95 633.676344 808.95 
-z
-" style="fill: #f4f6f8"/>
-    </g>
-    <text style="font-weight: 700; font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f6f8b" x="640.8" y="806.062266" transform="rotate(-0 640.8 806.062266)">yes</text>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #16202b" x="374.4" y="1032.51625" transform="rotate(-0 374.4 1032.51625)">A</text>
    </g>
    <g id="text_18">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(270.850625 961.77625)">position: target_deg = js.x (-1..+1) mapped</text>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(270.850625 971.945625)">onto APP_SWEEP_MIN_DEG .. APP_SWEEP_MAX_DEG</text>
-   </g>
-   <g id="text_19">
-    <g id="patch_45">
-     <path d="M 385.2 904.81 
-L 395.551906 904.81 
-Q 396.661906 904.81 396.661906 903.7 
-L 396.661906 896.3 
-Q 396.661906 895.19 395.551906 895.19 
-L 385.2 895.19 
-Q 384.09 895.19 384.09 896.3 
-L 384.09 903.7 
-Q 384.09 904.81 385.2 904.81 
-z
-" style="fill: #f4f6f8"/>
-    </g>
-    <text style="font-weight: 700; font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f6f8b" x="385.2" y="901.922266" transform="rotate(-0 385.2 901.922266)">no</text>
-   </g>
-   <g id="text_20">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(297.34 1069.7975)">scan_task_set_manual(target_deg)</text>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(273.25875 1080.01625)">(scan_task ignores it outside MODE_MANUAL)</text>
-   </g>
-   <g id="text_21">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #16202b" x="374.4" y="1161.3175" transform="rotate(-0 374.4 1161.3175)">vTaskDelay(APP_INPUT_POLL_MS)</text>
-   </g>
-   <g id="text_22">
-    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #16202b" x="374.4" y="1226.91625" transform="rotate(-0 374.4 1226.91625)">A</text>
-   </g>
-   <g id="text_23">
     <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="1681.2" y="722.518594" transform="rotate(-0 1681.2 722.518594)">Legend (ISO 5807 flowchart)</text>
    </g>
-   <g id="text_24">
+   <g id="text_19">
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="1785.6" y="772.786281" transform="rotate(-0 1785.6 772.786281)">start / end (return)</text>
    </g>
-   <g id="text_25">
+   <g id="text_20">
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="1785.6" y="822.897125" transform="rotate(-0 1785.6 822.897125)">process: a step in this task</text>
    </g>
-   <g id="text_26">
+   <g id="text_21">
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #16202b" transform="translate(1785.6 864.177125)">predefined process: a call</text>
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #16202b" transform="translate(1785.6 873.297125)">into a component or a</text>
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #16202b" transform="translate(1785.6 882.854719)">main/*.h function</text>
    </g>
-   <g id="text_27">
+   <g id="text_22">
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #16202b" transform="translate(1785.6 936.417125)">input / output: serial line,</text>
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #16202b" transform="translate(1785.6 944.777719)">queue, servo or sensor</text>
    </g>
-   <g id="text_28">
+   <g id="text_23">
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #16202b" transform="translate(1785.6 995.457125)">decision: every exit is</text>
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #16202b" transform="translate(1785.6 1005.313375)">labelled</text>
    </g>
-   <g id="text_29">
+   <g id="text_24">
     <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #16202b" x="1720.8" y="1059.87625" transform="rotate(-0 1720.8 1059.87625)">A</text>
    </g>
-   <g id="text_30">
+   <g id="text_25">
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #16202b" transform="translate(1785.6 1054.492969)">on-page connector (same</text>
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #16202b" transform="translate(1785.6 1063.617125)">letter = same point)</text>
    </g>
-   <g id="text_31">
+   <g id="text_26">
     <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #16202b" x="1720.8" y="1118.19625" transform="rotate(-0 1720.8 1118.19625)">1</text>
    </g>
-   <g id="text_32">
+   <g id="text_27">
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #16202b" transform="translate(1785.6 1114.977125)">off-page connector (flow</text>
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #16202b" transform="translate(1785.6 1124.386281)">continues on another sheet)</text>
    </g>
-   <g id="text_33">
+   <g id="text_28">
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #16202b" transform="translate(1785.6 1172.925656)">TBD: needed, but no name</text>
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #16202b" transform="translate(1785.6 1181.697125)">or value exists yet</text>
    </g>
+   <g id="text_29">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="1493.28" y="390.55875" transform="rotate(-0 1493.28 390.55875)">Notes (design)</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="425.950875" transform="rotate(-0 1493.28 425.950875)">D-OWN: input_task knows neither the mode nor the</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="449.029125" transform="rotate(-0 1493.28 449.029125)">servo angle (only scan_task touches the servo),</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="472.030875" transform="rotate(-0 1493.28 472.030875)">so it hands over the stick x, -1..+1 after the</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="495.109125" transform="rotate(-0 1493.28 495.109125)">dead zone, every poll. scan_task does the D-JOY</text>
+   </g>
    <g id="text_34">
-    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="1493.28" y="564.79875" transform="rotate(-0 1493.28 564.79875)">TBD list: needed here, not defined in any header, app_config.h or PLAN</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="518.110875" transform="rotate(-0 1493.28 518.110875)">mapping (rate or position, see scan_task 1/2).</text>
    </g>
    <g id="text_35">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="593.749125" transform="rotate(-0 1493.28 593.749125)">rate-control start angle  (MANUAL starts from the</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="541.189125" transform="rotate(-0 1493.28 541.189125)">x is a C11 _Atomic float. A full event queue</text>
    </g>
    <g id="text_36">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="616.069125" transform="rotate(-0 1493.28 616.069125)">                          current servo angle, but</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="564.190875" transform="rotate(-0 1493.28 564.190875)">drops the press: counter + ESP_LOGW in</text>
    </g>
    <g id="text_37">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="638.350875" transform="rotate(-0 1493.28 638.350875)">                          input_task cannot read it)</text>
-   </g>
-   <g id="text_38">
-    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16202b" x="1493.28" y="335.11875" transform="rotate(-0 1493.28 335.11875)">Notes (design)</text>
-   </g>
-   <g id="text_39">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="370.549125" transform="rotate(-0 1493.28 370.549125)">D-OWN: input_task does not know the mode, so it calls</text>
-   </g>
-   <g id="text_40">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="393.589125" transform="rotate(-0 1493.28 393.589125)">scan_task_set_manual() every poll; scan_task ignores</text>
-   </g>
-   <g id="text_41">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="416.590875" transform="rotate(-0 1493.28 416.590875)">it outside MODE_MANUAL. The target is a C11</text>
-   </g>
-   <g id="text_42">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="439.669125" transform="rotate(-0 1493.28 439.669125)">_Atomic float. A full event queue drops the press:</text>
-   </g>
-   <g id="text_43">
-    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="462.670875" transform="rotate(-0 1493.28 462.670875)">counter + ESP_LOGW in scan_task_post_event.</text>
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="1493.28" y="587.230875" transform="rotate(-0 1493.28 587.230875)">scan_task_post_event.</text>
    </g>
   </g>
  </g>

@@ -36,6 +36,9 @@
  *    last_full_ms = now.
  *  - FULL pass ends (searching) always run on_pass, even a partial first
  *    pass after a loss: it only sees fewer bins.
+ *  - pass_done (Joe 28/11): set by lock_loop_on_reading() when it consumes a
+ *    complete pass (on_pass ran); false on every other call (no pass, the
+ *    RESWEEP turnaround leg, a fast loss) and after init / reset.
  *  - reset: tracker reset, FULL keeping the angle, last_full_ms and
  *    locked_at_ms = 0.
  */
@@ -97,6 +100,7 @@ void lock_loop_init(lock_loop_t *ll, const lock_loop_cfg_t *cfg, float start_deg
     ll->last_full_ms = 0;
     ll->locked_at_ms = 0;
     ll->resweep_turned = false;
+    ll->pass_done = false;
 }
 
 float lock_loop_next_angle(lock_loop_t *ll)
@@ -107,6 +111,7 @@ float lock_loop_next_angle(lock_loop_t *ll)
 track_state_t lock_loop_on_reading(lock_loop_t *ll, const scan_map_t *map, uint32_t now_ms,
                                    float angle_deg, float dist_cm, reading_status_t status)
 {
+    ll->pass_done = false;
     if (ll->track.state == TRACK_LOCKED && ll->kind != LOCK_PLAN_RESWEEP &&
         target_track_on_ping(&ll->track, angle_deg, dist_cm, status) != TRACK_LOCKED) {
         go_full(ll, LOCK_PLAN_FULL);                 /* fast "lost" */
@@ -120,6 +125,7 @@ track_state_t lock_loop_on_reading(lock_loop_t *ll, const scan_map_t *map, uint3
         ll->resweep_turned = true;                   /* turnaround: only a leg */
         return ll->track.state;
     }
+    ll->pass_done = true;                            /* a complete pass ended: T line */
     const uint32_t max_age = max_age_ms(ll);
 
     const track_state_t st = target_track_on_pass(&ll->track, map, now_ms, max_age);
@@ -159,6 +165,12 @@ void lock_loop_reset(lock_loop_t *ll)
     go_full(ll, LOCK_PLAN_FULL);
     ll->last_full_ms = 0;
     ll->locked_at_ms = 0;
+    ll->pass_done = false;
+}
+
+bool lock_loop_pass_done(const lock_loop_t *ll)
+{
+    return ll->pass_done;
 }
 
 const target_track_t *lock_loop_track(const lock_loop_t *ll)
