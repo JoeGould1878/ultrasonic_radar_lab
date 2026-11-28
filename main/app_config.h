@@ -82,6 +82,9 @@
 #define APP_JOY_MODE_RATE         1   /* D-JOY: 1 = rate control, 0 = position control */
 #define APP_JOY_RATE_DEG_PER_S   90   /* MEASURE: full-stick slew speed (rate control) */
 #define APP_JOY_LONG_PRESS_MS   800
+/* Largest step MANUAL asks sweep_plan_next() for per ping: the full-stick slew
+ * speed times the ping gap (5.4 deg). Derived, not a tunable: change the two it uses. */
+#define APP_MANUAL_MAX_STEP_DEG  (APP_JOY_RATE_DEG_PER_S * APP_US_PING_GAP_MS / 1000.0f)
 
 /* ------------------------------------------------------------- display ---- */
 
@@ -93,9 +96,12 @@
 #define APP_FADE_SWEEPS           3   /* SIM S1 (s1_summary.txt); was 2 */
 /* Max age for scan_map_expire(), in passes. Must be > 2 passes or real objects
  * at the arc ends are forgotten before they are re-measured. Removed objects
- * still go within 2 passes (SC5): the re-ping replaces them, not the expiry.
- * TODO(I1): pass APP_EXPIRE_SWEEPS * pass time to scan_map_expire(). Not used yet. */
+ * still go within 2 passes (SC5): the re-ping replaces them, not the expiry. */
 #define APP_EXPIRE_SWEEPS         3   /* SIM S1 (s1_summary.txt) */
+/* The same in ms: scan_task passes this to scan_map_expire(). 4500 ms = the S1
+ * pass time (150 deg at 2 deg, 60 ms gap), so 3 passes = 13.5 s, the same value
+ * tools/radar_model.py uses in the viewer. Change both if the step or gap change. */
+#define APP_EXPIRE_MS            (APP_EXPIRE_SWEEPS * 4500)   /* PROPOSED */
 #define APP_STALE_MS           1500   /* no new reading for this long -> "STALE" banner */
 
 /* ------------------------------------------------------------- tasks ---- */
@@ -107,3 +113,11 @@
  * apart after debounce and scan_task drains every ping (~60 ms), so 4 is ample;
  * a full queue drops the event and counts it. */
 #define APP_INPUT_EVT_QUEUE_LEN   4   /* PROPOSED */
+/* While paused (D-OWN): scan_task sends an M line this often so the viewer shows
+ * PAUSED instead of a dead link, and polls its event queue this often. */
+#define APP_PAUSE_HEARTBEAT_MS 1000   /* PROPOSED */
+#define APP_PAUSE_POLL_MS        50   /* PROPOSED */
+/* Sensor fault (Joe 28/11; T-FAULT sets the final value): this many FAILED
+ * readings in a row -> MODE_EVT_SENSOR_FAULT; this many non-FAILED in a row ->
+ * MODE_EVT_SENSOR_OK. */
+#define APP_FAULT_FAILED_RUN      3   /* PROPOSED */

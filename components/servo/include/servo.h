@@ -27,7 +27,9 @@ esp_err_t servo_init(const servo_cfg_t *cfg);
 /** Command an angle 0–180° (clamped). */
 esp_err_t servo_set_deg(float deg);
 
-/** Stop sending pulses: servo goes limp, stops buzzing, saves power. */
+/** Stop sending pulses: servo goes limp, stops buzzing, saves power.
+ *  servo_set_deg() re-enables the pulses (Joe 28/11), so resuming needs no
+ *  separate call. */
 esp_err_t servo_release(void);
 
 /** Pure helper, testable on the laptop: angle -> pulse width in µs. */

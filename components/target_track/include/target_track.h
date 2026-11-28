@@ -21,10 +21,9 @@
  *    It is flagged and its bearing reported as low confidence, not held to
  *    SC3's +/-5 deg. arc_min/max_deg give the default limits;
  *    target_track_set_limits() narrows them while sweeping a sector.
- *  - bridge_gap_bins: a PROPOSED rule (APP_LOCK_BRIDGE_BINS, default 0 = off)
- *    that lets a cluster continue across this many non-OK bins. S2 showed one
- *    dropout splitting a smear in two (worst bearing error 6 deg). Stays 0
- *    until Joe approves it on the with/without evidence.
+ *  - bridge_gap_bins: lets a cluster continue across this many non-OK bins.
+ *    S2 showed one dropout splitting a smear in two (worst bearing error 6 deg).
+ *    APP_LOCK_BRIDGE_BINS = 1 since 3d066b0 (D-BRIDGE, S3 simulation); 0 = off.
  *  - gate_deg: how far a cluster's centre may move between passes and still
  *    count as the same object (confirming a candidate, following a lock).
  *    Needed because the header had no association rule; lock_loop sets it to

@@ -15,8 +15,10 @@
  *
  * T line: edge = 0|1 (D-EDGE: bearing is low confidence at an arc end). While
  * SEARCHING, centre/left/right/dist are "-" and edge is 0.
- * While paused, scan_task sends an M line every 1 s (heartbeat), so a viewer can
- * tell PAUSED from a dead link.
+ * While paused, scan_task sends an M line every APP_PAUSE_HEARTBEAT_MS (1 s,
+ * heartbeat), so a viewer can tell PAUSED from a dead link.
+ * T lines (Joe 28/11): sent at every pass end and on every tracker state change,
+ * not on every ping.
  *
  * D-OWN: call only from scan_task; each line is written with a single call,
  * so lines never interleave and no mutex is needed.

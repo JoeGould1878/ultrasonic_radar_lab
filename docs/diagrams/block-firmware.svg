@@ -418,8 +418,8 @@ L 1512 432
     <text style="font-size: 7.2px; font-family: 'DejaVu Sans Mono'; fill: #5d6b7b" transform="translate(631.286438 398.003063)">MODE_EVT_PAUSE_TOGGLE</text>
    </g>
    <g id="text_13">
-    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #5d6b7b" transform="translate(634.657813 567.925156)">full: drop the event</text>
-    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #5d6b7b" transform="translate(651.514688 577.334687)">and count it</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #5d6b7b" transform="translate(632.550703 567.925156)">full: drop the event,</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; fill: #5d6b7b" transform="translate(638.872031 576.559219)">count it, ESP_LOGW</text>
    </g>
    <g id="text_14">
     <text style="font-weight: 700; font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f6f8b" x="518.4" y="387.022266" transform="rotate(-0 518.4 387.022266)">post</text>
@@ -434,7 +434,7 @@ L 1512 432
     <text style="font-size: 7.4px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #1f6f8b" x="669.6" y="675.022266" transform="rotate(-0 669.6 675.022266)">scan_task_set_manual(target_deg)</text>
    </g>
    <g id="text_18">
-    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #b98a12" x="669.6" y="714.403063" transform="rotate(-0 669.6 714.403063)">shared value, TBD: how it is protected</text>
+    <text style="font-size: 6.8px; font-family: 'DejaVu Sans Mono'; text-anchor: middle; fill: #b98a12" x="669.6" y="714.403063" transform="rotate(-0 669.6 714.403063)">shared C11 _Atomic float</text>
    </g>
    <g id="text_19">
     <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans Mono'; text-anchor: start; fill: #16202b" x="871.2" y="80.129688" transform="rotate(-0 871.2 80.129688)">scan_task   prio 6</text>

@@ -207,7 +207,9 @@ T,<t_ms>,<state>,<centre_deg>,<left_deg>,<right_deg>,<dist_cm>,<edge>   state: S
 
 `T` line (Joe, 27 Nov): the last field `edge` is `0` or `1` (D-EDGE: the cluster touches an arc end, so the bearing is low confidence). While the state is SEARCH, `centre_deg`, `left_deg`, `right_deg` and `dist_cm` are `-` (D-PROTO-NULL style; there is no target), and `edge` is `0`: `T,5230,SEARCH,-,-,-,-,0`.
 
-Heartbeat (Joe, 27 Nov): while paused no `R` lines are sent, so `scan_task` sends an `M` line every 1 s. The viewer can then tell PAUSED (heartbeat still arriving) from a dead link (nothing arriving: STALE).
+`T` lines are sent at every pass end and on every tracker state change, not on every ping (Joe, 28 Nov).
+
+Heartbeat (Joe, 27 Nov): while paused no `R` lines are sent, so `scan_task` sends an `M` line every 1 s (`APP_PAUSE_HEARTBEAT_MS`). The viewer can then tell PAUSED (heartbeat still arriving) from a dead link (nothing arriving: STALE).
 
 `dist_cm` in `R` lines (D-PROTO-NULL): OK readings send the distance with 1 decimal place (`R,1234,SWEEP,90.0,52.3,OK`); NOECHO and FAIL send `-` (`R,1294,SWEEP,92.0,-,NOECHO`), never a number, so no reader can mistake them for an object at 0 cm.
 

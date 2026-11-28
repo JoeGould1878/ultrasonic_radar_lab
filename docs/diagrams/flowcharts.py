@@ -204,7 +204,7 @@ def scan_task_1(cfg):
     arrow(ax, [h1["b"], d2["t"]])
     m1 = data(ax, c1, 123, 56, 9, "serial_out_mode(t_ms, fsm.mode,\nfsm.paused, fsm.fault)  [M line]")
     arrow(ax, [d2["b"], m1["t"]], "yes", (c1 + 1.5, 130.4))
-    rp = process(ax, c1, 106, 56, 14, "mode changed: new plan\nSWEEP: sweep_plan_full(&plan)\nLOCK: lock_loop_reset(&ll)\n"
+    rp = process(ax, c1, 106, 58, 14, "mode changed: new plan from the\ncurrent angle\nSWEEP: sweep_plan_full(&plan)\nLOCK: lock_loop_reset(&ll)\n"
                  "MANUAL: sweep_plan_manual(&plan)")
     arrow(ax, [m1["b"], rp["t"]])
     arrow(ax, [rp["b"], (c1, 94.5)])
@@ -217,17 +217,21 @@ def scan_task_1(cfg):
     arrow(ax, [d1["r"], d3["l"]], "no", (c1 + 44, 168.8), ha="center", va="bottom")
 
     # ---- column 4: paused branch
-    sr = process(ax, c4, 167, 52, 8, "servo_release()\n(on entering pause)")
-    arrow(ax, [d3["r"], sr["l"]], "yes", (c2 + 40, 168.8), ha="center", va="bottom")
-    d4 = decision(ax, c4, 149, 58, 15, "1 s since the last\nM line?\nTBD: APP_PAUSE_HEARTBEAT_MS", tbd=True)
+    de = decision(ax, c4, 167, 52, 14, "just entered\npause?")
+    arrow(ax, [d3["r"], de["l"]], "yes", (c2 + 40, 168.8), ha="center", va="bottom")
+    sr = process(ax, c4, 150, 52, 9, "servo_release();\nwas_paused = true")
+    arrow(ax, [de["b"], sr["t"]], "yes", (c4 + 1.5, 157))
+    d4 = decision(ax, c4, 131, 58, 15, "APP_PAUSE_HEARTBEAT_MS\nsince the last\nM line? (1000 ms)")
     arrow(ax, [sr["b"], d4["t"]])
-    mh = data(ax, c4, 128, 56, 10, "serial_out_mode(t_ms, fsm.mode,\nfsm.paused, fsm.fault)\n[M line, heartbeat]")
-    arrow(ax, [d4["b"], mh["t"]], "yes", (c4 + 1.5, 136.8))
-    dl = process(ax, c4, 112, 50, 8, "vTaskDelay(TBD: pause poll ms)", tbd=True)
+    arrow(ax, [de["r"], (259, 167), (259, 142), (c4, 142)], "no", (257, 168.8), ha="center", va="bottom")
+    join(ax, c4, 142)
+    mh = data(ax, c4, 111, 56, 10, "serial_out_mode(t_ms, fsm.mode,\nfsm.paused, fsm.fault)\n[M line, heartbeat]")
+    arrow(ax, [d4["b"], mh["t"]], "yes", (c4 + 1.5, 119))
+    dl = process(ax, c4, 95, 50, 8, f"vTaskDelay(APP_PAUSE_POLL_MS)\n({cfg['APP_PAUSE_POLL_MS']} ms)")
     arrow(ax, [mh["b"], dl["t"]])
-    arrow(ax, [d4["r"], (261, 149), (261, 112), (dl["r"][0], 112)], "no", (257, 150.8), ha="center", va="bottom")
-    arrow(ax, [dl["b"], (c4, 101.5)])
-    connector(ax, c4, 99, "A")
+    arrow(ax, [d4["r"], (262, 131), (262, 95), (dl["r"][0], 95)], "no", (258, 132.8), ha="center", va="bottom")
+    arrow(ax, [dl["b"], (c4, 84.5)])
+    connector(ax, c4, 82, "A")
 
     # ---- aim: which plan gives the next angle
     d5 = decision(ax, c2, 151, 54, 14, "fsm.mode ==\nMODE_LOCK?")
@@ -237,7 +241,7 @@ def scan_task_1(cfg):
     d6 = decision(ax, c2, 135, 54, 14, "fsm.mode ==\nMODE_MANUAL?")
     arrow(ax, [d5["b"], d6["t"]], "no", (c2 + 1.5, 141.4))
     r2 = process(ax, c3, 135, 56, 12, "sweep_plan_manual(&plan,\nmanual_target_deg);\nangle = sweep_plan_next(&plan,\n"
-                 "TBD: manual max step)", tbd=True)
+                 "APP_MANUAL_MAX_STEP_DEG)")
     arrow(ax, [d6["r"], r2["l"]], "yes", (c2 + 34, 136.8), ha="center", va="bottom")
     p6 = process(ax, c2, 120, 62, 9, "angle = sweep_plan_next(&plan,\nAPP_SWEEP_STEP_DEG)")
     arrow(ax, [d6["b"], p6["t"]], "no", (c2 + 1.5, 126.4))
@@ -277,71 +281,93 @@ def scan_task_1(cfg):
     arrow(ax, [rd["b"], (c2, 7.4)])
 
     legend_flow(ax, 2, 2)
-    tbd_panel(ax, 186, 2, 80, [
-        "APP_PAUSE_HEARTBEAT_MS   (PLAN: 1 s; no constant)",
-        "pause poll ms            (delay while paused)",
-        "manual max step          (sweep_plan_next arg)",
-    ])
+    ax.add_patch(FancyBboxPatch((201, 2), 66, 31, boxstyle="round,pad=0,rounding_size=1", fc=PANEL, ec=LINE, lw=1.0))
+    ax.text(202.4, 30.6, "Notes (design)", fontsize=8, weight="bold", color=INK, va="top", family="DejaVu Sans")
+    for k, t in enumerate(["was_paused: local flag, set when",
+                           "servo_release() runs, cleared on every",
+                           "loop with !fsm.paused. servo_set_deg()",
+                           "re-enables the pulses on resume.",
+                           "APP_MANUAL_MAX_STEP_DEG =",
+                           "APP_JOY_RATE_DEG_PER_S * APP_US_PING_GAP_MS",
+                           "/ 1000 (derived, 5.4 deg)."]):
+        ax.text(202.4, 26.5 - 3.3 * k, t, fontsize=6.9, color=INK, va="top", family=MONO)
     return fig
 
 
 
 # --------------------------------------------------------- scan_task, sheet 2
 def scan_task_2(cfg):
-    fig, ax = sheet(292, 204, f"scan_task (2/2): map, R line, LOCK, fault tracking, ping gap.  {DESIGN_NOTE}",
+    fig, ax = sheet(292, 240, f"scan_task (2/2): map, R line, LOCK, fault tracking, ping gap.  {DESIGN_NOTE}",
                     "Continues from sheet 1 (connector 2). main/scan_task.h, serial_out.h, mode_fsm.h, "
                     "lock_loop.h, scan_map.h, docs/PLAN.md (serial protocol, D-GAP). scan_task is the only "
                     "caller of serial_out and mode_fsm.")
     m, s = 52, 142
-    offpage(ax, m, 190, "2", "from sheet 1 (scan_task 1/2)")
-    up = predefined(ax, m, 177, 72, 9, "scan_map_update(&map, r.angle_deg,\nr.dist_cm, r.status, r.t_ms)")
-    arrow(ax, [(m, 186.4), up["t"]])
-    ex = predefined(ax, m, 162, 72, 9, "scan_map_expire(&map, now_ms,\nTBD: APP_EXPIRE_SWEEPS x pass ms)", tbd=True)
+    offpage(ax, m, 226, "2", "from sheet 1 (scan_task 1/2)")
+    up = predefined(ax, m, 213, 72, 9, "scan_map_update(&map, r.angle_deg,\nr.dist_cm, r.status, r.t_ms)")
+    arrow(ax, [(m, 222.4), up["t"]])
+    ex = predefined(ax, m, 198, 72, 9, "scan_map_expire(&map, now_ms,\nAPP_EXPIRE_MS)")
     arrow(ax, [up["b"], ex["t"]])
-    rl = data(ax, m, 148, 66, 8, "serial_out_reading(&r)  [R line]")
+    rl = data(ax, m, 184, 66, 8, "serial_out_reading(&r)  [R line]")
     arrow(ax, [ex["b"], rl["t"]])
-    d9 = decision(ax, m, 132, 58, 14, "fsm.mode ==\nMODE_LOCK?")
+    d9 = decision(ax, m, 168, 58, 14, "fsm.mode ==\nMODE_LOCK?")
     arrow(ax, [rl["b"], d9["t"]])
-    lk = predefined(ax, s, 132, 72, 14, "st = lock_loop_on_reading(&ll,\n&map, now_ms, r.angle_deg,\nr.dist_cm, r.status)")
-    arrow(ax, [d9["r"], lk["l"]], "yes", (m + 36, 133.8), ha="center", va="bottom")
-    tl = data(ax, s, 113, 72, 11, "serial_out_track(t_ms,\nlock_loop_track(&ll))  [T line]\nTBD: T-line rate", tbd=True)
-    arrow(ax, [lk["b"], tl["t"]])
-    arrow(ax, [tl["b"], (s, 100), (m, 100)])
-    join(ax, m, 100)
-    d10 = decision(ax, m, 90, 58, 14, "r.status ==\nREADING_FAILED?")
-    arrow(ax, [d9["b"], (m, 100)], "no", (m + 1.5, 120), head=False)
-    arrow(ax, [(m, 100), d10["t"]])
-    fr = process(ax, s, 90, 50, 8, "failed_run++")
-    arrow(ax, [d10["r"], fr["l"]], "yes", (m + 36, 91.8), ha="center", va="bottom")
-    d11 = decision(ax, s, 73, 70, 15, "failed_run >=\nTBD: FAILED-run threshold?", tbd=True)
+    lk = predefined(ax, s, 168, 72, 14, "st = lock_loop_on_reading(&ll,\n&map, now_ms, r.angle_deg,\nr.dist_cm, r.status)")
+    arrow(ax, [d9["r"], lk["l"]], "yes", (m + 36, 169.8), ha="center", va="bottom")
+    dt = decision(ax, s, 150, 76, 16, "st != prev_st, or a pass\nended?  TBD: pass-end flag", tbd=True)
+    arrow(ax, [lk["b"], dt["t"]])
+    tl = data(ax, s, 133, 72, 10, "serial_out_track(t_ms,\nlock_loop_track(&ll));  prev_st = st\n[T line]")
+    arrow(ax, [dt["b"], tl["t"]], "yes", (s + 1.5, 140.4))
+    arrow(ax, [tl["b"], (s, 125), (m, 125)])
+    arrow(ax, [dt["r"], (190, 150), (190, 125), (s, 125)], "no", (186, 151.8), ha="center", va="bottom", head=False)
+    join(ax, s, 125)
+    join(ax, m, 125)
+    d10 = decision(ax, m, 112, 58, 14, "r.status ==\nREADING_FAILED?")
+    arrow(ax, [d9["b"], (m, 125)], "no", (m + 1.5, 150), head=False)
+    arrow(ax, [(m, 125), d10["t"]])
+    fr = process(ax, s, 112, 50, 9, "failed_run++;\nok_run = 0")
+    arrow(ax, [d10["r"], fr["l"]], "yes", (m + 36, 113.8), ha="center", va="bottom")
+    d11 = decision(ax, s, 95, 70, 15, "failed_run >=\nAPP_FAULT_FAILED_RUN?")
     arrow(ax, [fr["b"], d11["t"]])
-    fl = process(ax, s, 56, 66, 8, "evt = MODE_EVT_SENSOR_FAULT")
-    arrow(ax, [d11["b"], fl["t"]], "yes", (s + 1.5, 62.4))
-    ok = process(ax, m, 72, 66, 12, "failed_run = 0;\nevt = MODE_EVT_SENSOR_OK\nTBD: recovery rule", tbd=True)
-    arrow(ax, [d10["b"], ok["t"]], "no", (m + 1.5, 82))
-    hd = predefined(ax, m, 56, 66, 8, "changed =\nmode_fsm_handle(&fsm, evt)")
-    arrow(ax, [ok["b"], hd["t"]])
-    arrow(ax, [fl["l"], hd["r"]])
-    d12 = decision(ax, m, 41, 46, 11, "changed?")
+    fl = process(ax, s, 78, 66, 8, "evt = MODE_EVT_SENSOR_FAULT")
+    arrow(ax, [d11["b"], fl["t"]], "yes", (s + 1.5, 85))
+    ok = process(ax, m, 96, 58, 10, "failed_run = 0;\nok_run++")
+    arrow(ax, [d10["b"], ok["t"]], "no", (m + 1.5, 104))
+    d13 = decision(ax, m, 80, 58, 14, "ok_run >=\nAPP_FAULT_FAILED_RUN?")
+    arrow(ax, [ok["b"], d13["t"]])
+    eo = process(ax, m, 63, 58, 8, "evt = MODE_EVT_SENSOR_OK")
+    arrow(ax, [d13["b"], eo["t"]], "yes", (m + 1.5, 70))
+    hd = predefined(ax, m, 48, 66, 8, "changed =\nmode_fsm_handle(&fsm, evt)")
+    arrow(ax, [eo["b"], hd["t"]])
+    arrow(ax, [fl["b"], (s, 48), (hd["r"][0], 48)])
+    d12 = decision(ax, m, 32, 46, 11, "changed?")
     arrow(ax, [hd["b"], d12["t"]])
-    ml = data(ax, s, 41, 66, 9, "serial_out_mode(t_ms, fsm.mode,\nfsm.paused, fsm.fault)  [M line]")
-    arrow(ax, [d12["r"], ml["l"]], "yes", (m + 30, 42.8), ha="center", va="bottom")
-    wg = process(ax, m, 22, 72, 11, f"wait out the ping gap: until\nt_ping + APP_US_PING_GAP_MS\n({cfg['APP_US_PING_GAP_MS']} ms, D-GAP)")
-    arrow(ax, [d12["b"], wg["t"]], "no", (m + 1.5, 32))
-    arrow(ax, [ml["b"], (s, 22), (wg["r"][0], 22)])
-    arrow(ax, [d11["r"], (190, 73), (190, 22), (s, 22)], "no", (176, 74.8), ha="center", va="bottom", head=False)
-    join(ax, s, 22)
-    offpage(ax, m, 7, "A", "to sheet 1, connector A (top of the loop)")
-    arrow(ax, [wg["b"], (m, 10.6)])
+    ml = data(ax, s, 32, 66, 9, "serial_out_mode(t_ms, fsm.mode,\nfsm.paused, fsm.fault)  [M line]")
+    arrow(ax, [d12["r"], ml["l"]], "yes", (m + 30, 33.8), ha="center", va="bottom")
+    wg = process(ax, m, 17, 72, 11, f"wait out the ping gap: until\nt_ping + APP_US_PING_GAP_MS\n({cfg['APP_US_PING_GAP_MS']} ms, D-GAP)")
+    arrow(ax, [d12["b"], wg["t"]], "no", (m + 1.5, 24))
+    arrow(ax, [ml["b"], (s, 17), (wg["r"][0], 17)])
+    arrow(ax, [d11["r"], (190, 95), (190, 17), (s, 17)], "no", (176, 96.8), ha="center", va="bottom", head=False)
+    join(ax, s, 17)
+    arrow(ax, [d13["l"], (8, 80), (8, 17), (wg["l"][0], 17)], "no", (13, 81.8), ha="center", va="bottom")
+    offpage(ax, m, 5, "A", "to sheet 1, connector A (top of the loop)")
+    arrow(ax, [wg["b"], (m, 8.6)])
 
     legend_flow(ax, 214, 2)
-    tbd_panel(ax, 200, 84, 90, [
-        "scan_map_expire max age    (APP_EXPIRE_SWEEPS x pass ms;",
-        "                            app_config.h: not wired up yet)",
-        "T-line rate                (every ping, or on change?)",
-        "FAILED-run threshold       (consecutive FAILED readings)",
-        "SENSOR_OK recovery rule    (which reading clears fault)",
+    tbd_panel(ax, 200, 86, 90, [
+        "lock_loop pass-end flag   (lock_loop_on_reading consumes",
+        "                           sweep_plan_take_pass_done, so",
+        "                           scan_task cannot see a pass end)",
     ])
+    ax.add_patch(FancyBboxPatch((200, 112), 90, 34, boxstyle="round,pad=0,rounding_size=1", fc=PANEL, ec=LINE, lw=1.0))
+    ax.text(201.4, 144.6, "Notes (design)", fontsize=8, weight="bold", color=INK, va="top", family="DejaVu Sans")
+    for k, t in enumerate(["T line: at every pass end and on every tracker",
+                           "state change, not every ping (PLAN, Joe 28/11).",
+                           "Fault: APP_FAULT_FAILED_RUN FAILED in a row ->",
+                           "MODE_EVT_SENSOR_FAULT; as many non-FAILED in a",
+                           "row -> MODE_EVT_SENSOR_OK (3 each, T-FAULT).",
+                           "SENSOR events are no-ops in mode_fsm when the",
+                           "fault flag already has that value."]):
+        ax.text(201.4, 139.4 - 3.5 * k, t, fontsize=6.9, color=INK, va="top", family=MONO)
     return fig
 
 
@@ -374,13 +400,13 @@ def input_task(cfg):
     d3 = decision(ax, m, 62, 66, 15, "APP_JOY_MODE_RATE == 1?\n(D-JOY, compile time)")
     arrow(ax, [(m, 77), (m, 69.5)], head=False)
     arrow(ax, [(m, 74), d3["t"]])
-    rt = process(ax, s + 10, 62, 92, 14, f"rate: target_deg += js.x * APP_JOY_RATE_DEG_PER_S\n"
+    rt = process(ax, s + 10, 62, 92, 16, f"rate: target_deg += js.x * APP_JOY_RATE_DEG_PER_S\n"
                  f"  * APP_INPUT_POLL_MS / 1000, clamped to\nAPP_SWEEP_MIN_DEG .. APP_SWEEP_MAX_DEG\n"
-                 f"start value: TBD (see list)", tbd=True)
+                 f"start: current servo angle\n(TBD: how input_task learns it)", tbd=True)
     arrow(ax, [d3["r"], rt["l"]], "yes", (m + 37, 63.8), ha="center", va="bottom")
     ps = process(ax, m, 42, 92, 11, "position: target_deg = js.x (-1..+1) mapped\nonto APP_SWEEP_MIN_DEG .. APP_SWEEP_MAX_DEG")
     arrow(ax, [d3["b"], ps["t"]], "no", (m + 1.5, 51))
-    sm = predefined(ax, m, 27, 80, 9, "scan_task_set_manual(target_deg)\n(scan_task uses it only in MODE_MANUAL)")
+    sm = predefined(ax, m, 27, 80, 9, "scan_task_set_manual(target_deg)\n(scan_task ignores it outside MODE_MANUAL)")
     arrow(ax, [ps["b"], sm["t"]])
     arrow(ax, [rt["b"], (s + 10, 33.5), (m, 33.5)], head=False)
     join(ax, m, 33.5)
@@ -391,9 +417,9 @@ def input_task(cfg):
 
     legend_flow(ax, 232, 2)
     h = tbd_panel(ax, 206, 84, 94, [
-        "manual start target    (rate control integrates target_deg;",
-        "                        input_task cannot read the servo",
-        "                        angle or the mode)",
+        "rate-control start angle  (MANUAL starts from the",
+        "                          current servo angle, but",
+        "                          input_task cannot read it)",
     ])
     # design note
     ax.add_patch(FancyBboxPatch((206, 84 + h + 4), 94, 28, boxstyle="round,pad=0,rounding_size=1", fc=PANEL,
@@ -402,9 +428,9 @@ def input_task(cfg):
             family="DejaVu Sans")
     for i, t in enumerate(["D-OWN: input_task does not know the mode, so it calls",
                            "scan_task_set_manual() every poll; scan_task ignores",
-                           "it outside MODE_MANUAL.",
-                           "A full event queue drops the press (counted in",
-                           "scan_task_post_event)."]):
+                           "it outside MODE_MANUAL. The target is a C11",
+                           "_Atomic float. A full event queue drops the press:",
+                           "counter + ESP_LOGW in scan_task_post_event."]):
         ax.text(207.4, 84 + h + 4 + 21.6 - 3.2 * i, t, fontsize=7.2, color=INK, va="top", family=MONO)
     return fig
 
@@ -530,7 +556,7 @@ def firmware_blocks(cfg):
     # queue
     blk(76, 66, 36, 30, "event queue", f"FreeRTOS queue of mode_evt_t\nlength APP_INPUT_EVT_QUEUE_LEN\n= {cfg['APP_INPUT_EVT_QUEUE_LEN']}\n"
         "MODE_EVT_NEXT,\nMODE_EVT_PAUSE_TOGGLE", fill="#fff7e0", edge=NOTE_LINE, tsize=8.6)
-    ax.text(94, 62, "full: drop the event\nand count it", fontsize=7, color=MUTED, ha="center", va="top",
+    ax.text(94, 62, "full: drop the event,\ncount it, ESP_LOGW", fontsize=7, color=MUTED, ha="center", va="top",
             family=MONO, linespacing=1.25)
     arrow(ax, [(68, 84), (76, 84)])
     ax.text(72, 86, "post", fontsize=7.4, color=ACC, ha="center", va="bottom", weight="bold", family="DejaVu Sans")
@@ -542,7 +568,7 @@ def firmware_blocks(cfg):
     arrow(ax, [(68, 44), (118, 44)])
     ax.text(93, 46, "scan_task_set_manual(target_deg)", fontsize=7.4, color=ACC, ha="center", va="bottom",
             family=MONO)
-    ax.text(93, 41.5, "shared value, TBD: how it is protected", fontsize=6.8, color=NOTE_LINE, ha="center", va="top",
+    ax.text(93, 41.5, "shared C11 _Atomic float", fontsize=6.8, color=NOTE_LINE, ha="center", va="top",
             family=MONO)
 
     # scan_task

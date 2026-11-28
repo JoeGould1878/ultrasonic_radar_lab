@@ -41,7 +41,11 @@ typedef struct {
 esp_err_t hcsr04_init(const hcsr04_cfg_t *cfg);
 
 /** Fire one ping and wait (blocking the calling task only, not spinning)
- *  for the result. Caller enforces the >= 60 ms gap between pings. */
+ *  for the result. Caller enforces the >= 60 ms gap between pings.
+ *  A distance outside [APP_US_MIN_RANGE_CM, APP_US_MAX_RANGE_CM] is reported as
+ *  READING_NO_ECHO (Joe 28/11). APP_US_TIMEOUT_US (~170 cm) is deliberately longer
+ *  than the 150 cm range, as margin: an echo between the two is still timed, then
+ *  reported as NO_ECHO. */
 esp_err_t hcsr04_ping(hcsr04_result_t *out);
 
 /** Pure helper, testable on the laptop: echo time -> cm at temp_c. */
