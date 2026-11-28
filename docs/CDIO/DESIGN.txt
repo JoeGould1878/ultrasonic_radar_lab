@@ -200,6 +200,33 @@ Contents
                fallback if B2 shows jitter.
      Evidence: decision log. Hardware check: B2.
 
+   D-GAPWAIT  Where the ping-gap wait goes (28 Nov; Joe)
+     Options:  after the settle, just before the ping / at the loop end.
+     Criteria: SC4 (pass <= 5 s); matches the S1 model.
+     Chosen:   after the settle. Move + settle then fall inside
+               APP_US_PING_GAP_MS as S1 models it. Waiting at the loop end
+               gave about 85 ms per ping and about 6.4 s per pass (SC4 fail).
+     Evidence: eb7d690. Hardware check: T-SWEEP.
+
+   D-MODEPLAN  What a state change does to the plan (28 Nov; Joe)
+     Chosen:   a mode change re-initialises the new plan at the servo's
+               angle; pause and fault changes keep the plan and the lock; the
+               start-up M line is sent by scan_task (D-OWN). Evidence: eb7d690.
+
+   D-AGESLACK  Age limit for bins in lock_loop (28 Nov; Joe)
+     Options:  no slack (old) / 30 ms / 60 ms.
+     Criteria: a still target must keep both edges when ping timing jitters;
+               SC8 unchanged.
+     Chosen:   max bin age = one pass + one ping + APP_LOCK_AGE_SLACK_MS
+               (60 ms, PROPOSED). With exactly pass + one ping, a long servo
+               move at a sector recentre ages out the previous pass's oldest
+               bin and a still target loses an edge; the sim's perfect timing
+               never showed it. After the re-run SC8, removal and false locks
+               are unchanged; the SECTOR_HALF stress case (half 15, sudden 14
+               degree jump) kept 9 -> 8 of 10, which is not an SC.
+     Evidence: 7cdf538, lock_sim re-run 01c700e. Hardware check: I7 (the
+               real ping-period spread sets the value).
+
    Still open (docs/PLAN.md "Options under consideration"):
      D-MODEBTN  how modes are switched (joystick press / separate button /
                 from the page).
@@ -572,20 +599,25 @@ Contents
        (APP_LOCK_RESWEEP_S = 0, D-SC8); the diagram says so.
 
    5.3 Flowcharts (ISO 5807; docs/diagrams/)
-     flow-scan-task-1 and flow-scan-task-2 (57422ca, updated f4e3232):
-       scan_task, one loop. Take an event from the queue and pass it to
-       mode_fsm_handle(); on a change send an M line and start the new plan
-       from the current angle (SWEEP: sweep_plan_full, LOCK:
-       lock_loop_reset, MANUAL: sweep_plan_manual). If paused, release the
+     flow-scan-task-1 and flow-scan-task-2 (57422ca, f4e3232, eb7d690):
+       scan_task, one loop. The start-up M line is sent by scan_task itself
+       (D-OWN). Take an event from the queue and pass it to
+       mode_fsm_handle(); on a change send an M line. Only a change of mode
+       starts a new plan, re-initialised at the servo's angle
+       (sweep_plan_init / lock_loop_init); pause and fault changes keep the
+       plan and the lock (D-MODEPLAN). If paused, release the
        servo once and send an M heartbeat every APP_PAUSE_HEARTBEAT_MS
        (1000 ms) while polling every APP_PAUSE_POLL_MS (50 ms). Otherwise get
-       the next angle, servo_set_deg(), wait APP_SERVO_SETTLE_MS, then
-       hcsr04_ping(); the angle is tagged after settling (D-ANGLE-TAG). Map
+       the next angle, servo_set_deg(), wait APP_SERVO_SETTLE_MS, wait out
+       the rest of the ping gap, then hcsr04_ping() (D-GAPWAIT); the angle is tagged after settling (D-ANGLE-TAG). Map
        the reading (scan_map_update, scan_map_expire), send the R line, and
        in LOCK run lock_loop_on_reading() and send a T line. Count FAILED
-       readings for the fault event, then wait out the rest of the 60 ms gap
-       (D-GAP). Marked "design: implement against this" because scan_task.c
-       is still a stub.
+       readings for the fault event. The gap wait sits after the settle and
+       before the ping so that move + settle fall inside the 60 ms gap, as S1
+       models it (D-GAP, D-GAPWAIT). The loop is written (d1c5a21), untested
+       on hardware; its pure arithmetic (stick clean-up, D-JOY map, gap wait,
+       fault runs) is in scan_calc (1dceb3d), the host-tested part of
+       scan_task.
      flow-input-task (57422ca, updated f4e3232):
        input_task, every APP_INPUT_POLL_MS. Read the joystick, poll the
        button (short press -> MODE_EVT_NEXT, long press ->
@@ -593,8 +625,8 @@ Contents
        scan_task_set_stick(); scan_task does the position-or-rate mapping
        (APP_JOY_MODE_RATE, compile time; D-JOY open) because only it knows
        the servo angle (bfcb680; before that, input_task computed the
-       target and called scan_task_set_manual()). Design, not yet
-       implemented.
+       target and called scan_task_set_manual()). Written (e4a510c),
+       untested on hardware.
      flow-lock-loop (57422ca; the D-SC8 note was added on 28 Nov):
        lock_loop_on_reading(), drawn from the code at 749592d, not designed:
        the fast-lost check with target_track_on_ping(), the pass-end
@@ -1003,6 +1035,9 @@ Contents
    D-PROTO-NULL  26/11  "-" for NOECHO and FAIL distance          S2 logs
    D-EDGE        26/11  flag objects at the arc ends              S2
    D-ECHO        28/11  GPIO interrupt + esp_timer timestamps     Joe, B2 checks
+   D-GAPWAIT     28/11  gap wait after settle, before the ping    S1, eb7d690
+   D-MODEPLAN    28/11  new plan only on a mode change            eb7d690
+   D-AGESLACK    28/11  bin age slack 60 ms in lock_loop          S3 re-run
    D-OWN         27/11  scan_task owns mode_fsm + serial output   design review
    D-BRIDGE      27/11  bridge 1 non-OK bin in a cluster          S3
    D-LOSTPINGS   27/11  9 missed pings before "lost"              S3
