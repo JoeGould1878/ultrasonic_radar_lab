@@ -141,21 +141,21 @@ The brief wants a simulation that **answers a design question**, records its **a
 
 ## Phase B: bring-ups (kit week). Separate IDF projects in `bringup/`
 
-- [ ] **B1** `bringup/01_servo`: sweep 0→180 slowly; calibrate `APP_SERVO_MIN/MAX_US` against a protractor; measure the time for a 2° step + settle (camera at 240 fps or a sensor reading that stabilises); watch for brown-out resets when it starts. Sets `APP_SERVO_*`.
-- [ ] **B2** `bringup/02_hcsr04`: fixed angle, log `echo_us` and cm at 10/25/50/75/100/125/150 cm against a tape measure (10 pings each). Check ECHO at the GPIO with a meter/scope (≤ 3.3 V). Unplug ECHO → must log FAILED, not 0 cm. Sets `APP_US_*`, gives T-DIST data.
-- [ ] **B3** `bringup/03_joystick`: raw counts at rest, full left/right/up/down, centre drift; press detection. Sets `APP_JOY_DEADZONE`.
+- [ ] **B1** `bringup/01_servo`: sweep 0→180 slowly; calibrate `APP_SERVO_MIN/MAX_US` against a protractor; measure the time for a 2° step + settle (camera at 240 fps or a sensor reading that stabilises); watch for brown-out resets when it starts. Sets `APP_SERVO_*`. *28 Nov: project written (`bringup/01_*`, f1c7d79), run pending (kit).*
+- [ ] **B2** `bringup/02_hcsr04`: fixed angle, log `echo_us` and cm at 10/25/50/75/100/125/150 cm against a tape measure (10 pings each). Check ECHO at the GPIO with a meter/scope (≤ 3.3 V). Unplug ECHO → must log FAILED, not 0 cm. Sets `APP_US_*`, gives T-DIST data. *28 Nov: project written (`bringup/02_*`, b874b73), run pending (kit).*
+- [ ] **B3** `bringup/03_joystick`: raw counts at rest, full left/right/up/down, centre drift; press detection. Sets `APP_JOY_DEADZONE`. *28 Nov: project written (`bringup/03_*`, 8766953), run pending (kit).*
 - [ ] **B4** Check the kit parts: sensor version (HC-SR04 or 3.3 V HC-SR04P / RCWL-1601: decides the echo divider in D4), servo model (SG90 or MG90S: current), joystick module (switch? pinout). The kit screen isn't used (D-DISPLAY).
 
 ## Phase I: implement (kit week onwards)
 
 - [x] **I1** Pure components finished and tested (from S3) + `hcsr04_echo_to_cm` / `servo_deg_to_us` / `joystick_normalise` helpers with host tests. *Done 28 Nov: 8db69f5: helpers (hcsr04_echo_to_cm, hcsr04_range_status, servo_deg_to_us, joystick_normalise) host-tested; the driver .c files are still stubs.*
-- [ ] **I2** `servo` driver (LEDC 50 Hz, 14-bit).
+- [x] **I2** `servo` driver (LEDC 50 Hz, 14-bit). *28 Nov: built, untested on hardware (9d23735; servo_set_us + servo_us_to_duty added).*
 - [x] **I3** `serial_out` + protocol test against `radar_view.py`. *Done 28 Nov: b57fae8: R/M/T formatting in `proto_fmt`, one write per line in `serial_out`, protocol round trip (`make roundtrip`).*
-- [ ] **I4** `hcsr04` driver (D-ECHO choice); timeout → NO_ECHO; echo never rises / stuck high → FAILED.
+- [x] **I4** `hcsr04` driver (D-ECHO choice); timeout → NO_ECHO; echo never rises / stuck high → FAILED. *28 Nov: built, untested on hardware (fd06839).*
 - [ ] **I5** `scan_task` in SWEEP mode: next angle → move → settle → ping → map → serial. **Milestone M1: real scans on the PC viewer.** Commit and tag `m1-sweep`.
 - [ ] **I6** PC view (`radar_view.py`) finished on real data: rings + labels, beam, fading points, mode name, live distance, STALE/FAULT banners. **M2: PC view working on real data.** The web page is X1.
 - [ ] **I7** Model vs reality: record real sweeps of the S2 test scenes, compare the sweep time with S1 and the smear with S2, replay recordings through the S3 host tests, and update the assumptions. *This comparison is explicitly asked for.*
-- [ ] **I8** `joystick` + `input_task` + `mode_fsm` wired in: press cycles the mode, long press pauses. MANUAL mode with D-JOY (try both, keep the better one, log it).
+- [ ] **I8** `joystick` + `input_task` + `mode_fsm` wired in: press cycles the mode, long press pauses. MANUAL mode with D-JOY (try both, keep the better one, log it). *28 Nov: joystick driver (dabf341) and button logic `button_step()` + `APP_BUTTON_DEBOUNCE_MS` (823e14a) built, untested on hardware; input_task wiring not done, so not ticked.*
 - [ ] **I9** LOCK mode: `target_track` in `scan_task`, sector sweep, recentring, periodic full sweep, lock box on screen. **M3: all three modes.**
 - [ ] **I10** `main.c` start-up order, fault handling (sensor unplugged mid-run → FAULT banner, recovers), servo released when paused.
 - [ ] **I11** [TEAM] Build the mount/case from D5; re-run T-DIST at 3 points to check nothing changed.
@@ -280,7 +280,7 @@ Only decisions actually made go here, each with its reason/evidence. Everything 
 | D-VIEWLIB | 27/11 | pygame 2.6.1 for the PC view | matplotlib | Measured: pygame p95 119–134 fps, 0 frames over 50 ms; matplotlib full redraw 15–29 fps, below the SC7 20 fps floor; no tkinter here. Evidence: `docs/evidence/s4/s4_summary.txt` |
 | D-DISPLAY | 27/11 | PC radar view over USB serial first (`tools/radar_view.py`), then an ESP32-hosted web page (PC + phone, X1) fed by the same lines; kit screen not used | Kit screen; PC Web Serial page; MAX7219 | The PC view doesn't depend on the kit and the brief allows the core display on a lab PC; the kit screen is probably a character LCD (can't show positions); the web page gives the phone view almost free. Joe, team agreed 27 Nov. Risk: needs Python + pyserial on the lab PC (open question, check session 2); fallback: Web Serial page in Chrome, no install. |
 | D-MODES | 27/11 | SWEEP is essential; MANUAL then LOCK are desirable, in that order | LOCK only; MANUAL only; neither | CONCEIVE section 6 (essential vs desirable order), team agreed 27 Nov. MANUAL first because it is simple and reuses the sweep code; LOCK has the most to test (SC8). Builds on D-ORDER |
-| D-ECHO | 28/11 | GPIO interrupt on both edges + esp_timer timestamps | RMT receiver (fallback if B2 shows jitter); busy-wait (blocks scan_task) | 1 us resolution = 0.017 cm, far below SC2's +/-2 cm; simplest to explain; no RMT channel setup | Joe |
+| D-ECHO | 28/11 | GPIO interrupt on both edges + esp_timer timestamps | RMT receiver (fallback if B2 shows jitter); busy-wait (blocks scan_task) | 1 us resolution = 0.017 cm, far below SC2's +/-2 cm; simplest to explain; no RMT channel setup Implemented 28/11 (fd06839); the ISR also wakes the waiting task on the falling edge. Rules in `hcsr04.h`, in order: (1) ECHO high at the start of a ping: wait up to `HCSR04_BUSY_WAIT_US` for it to fall, still high -> FAILED (stuck high), no TRIG sent; (2) send the 10 us TRIG pulse; (3) no rising edge within `HCSR04_RISE_TIMEOUT_US` of the end of TRIG -> FAILED (echo never started); (4) rising edge but no falling edge within `timeout_us`, or a longer pulse -> NO_ECHO; (5) pulse <= `timeout_us` -> distance, OK inside [`APP_US_MIN_RANGE_CM`, `APP_US_MAX_RANGE_CM`] else NO_ECHO. MEASURE constants (B2): `HCSR04_RISE_TIMEOUT_US` 2000, `HCSR04_BUSY_WAIT_US` 45000. | Joe |
 | | | | | |
 
 ## Options under consideration (not decided)
