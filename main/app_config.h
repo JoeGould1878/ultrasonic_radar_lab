@@ -39,6 +39,9 @@
 #define APP_SERVO_MAX_US       2400   /* MEASURE: pulse for 180° (bring-up B1) */
 #define APP_SERVO_SPEED_MS_PER_DEG  2 /* MEASURE: SG90 datasheet ~0.1 s / 60° at 4.8 V */
 #define APP_SERVO_SETTLE_MS      20   /* SIM + MEASURE: wait after a step before pinging */
+/* Where main.c parks the servo at start-up and where scan_task's plans start:
+ * the middle of the arc, so the first move is short. */
+#define APP_SERVO_PARK_DEG       90   /* PROPOSED */
 
 /* --------------------------------------------------------------- sweep ---- */
 
@@ -107,8 +110,18 @@
 
 /* ------------------------------------------------------------- tasks ---- */
 
-#define APP_SCAN_TASK_PRIO        6
-#define APP_INPUT_TASK_PRIO       5
+/* scan_task above input_task: the ping timing (settle, 60 ms gap) matters more
+ * than a 10 ms joystick poll being a few ms late. Both well below the ESP-IDF
+ * system tasks (esp_timer 22, Wi-Fi 23 later) and above idle / app_main (1). */
+#define APP_SCAN_TASK_PRIO        6   /* PROPOSED */
+#define APP_INPUT_TASK_PRIO       5   /* PROPOSED */
+/* Stack in BYTES (ESP-IDF). scan_task keeps the map, plans and FSM in static
+ * storage, not on the stack; its deepest calls are ESP_LOGx (vprintf, ~2 KB) and
+ * serial_out (128-byte line + snprintf). MEASURE: uxTaskGetStackHighWaterMark at I5. */
+#define APP_SCAN_TASK_STACK    4096   /* PROPOSED */
+/* Core 1 (the APP core): core 0 runs the Wi-Fi / lwIP tasks once the web page
+ * (X1) exists, so they cannot delay the settle and the ping gap. */
+#define APP_SCAN_TASK_CORE        1   /* PROPOSED */
 #define APP_INPUT_POLL_MS        10
 /* Events input_task can have queued for scan_task (D-OWN). Presses are >= 100 ms
  * apart after debounce and scan_task drains every ping (~60 ms), so 4 is ample;
