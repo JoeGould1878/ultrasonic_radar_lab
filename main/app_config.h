@@ -78,6 +78,10 @@
  * smear, worst bearing error 6 deg). S3: worst 3 deg with 1, two dowels still
  * resolved from 20 deg apart (D-BRIDGE). */
 #define APP_LOCK_BRIDGE_BINS      1   /* SIM S3 (s3_summary.txt); was 0 */
+/* Extra max bin age for the tracker (lock_loop age_slack_ms, D-AGESLACK, Joe 28/11):
+ * real pings are not all exactly 60 ms, and without margin one slow ping ages the
+ * previous pass's turnaround bin out. One ping period of margin. */
+#define APP_LOCK_AGE_SLACK_MS    60   /* PROPOSED; MEASURE at I7 from the real ping-period spread */
 
 /* ------------------------------------------------------------ joystick ---- */
 

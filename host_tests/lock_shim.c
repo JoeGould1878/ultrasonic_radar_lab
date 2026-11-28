@@ -23,7 +23,7 @@
 enum {
     P_MIN_DEG, P_MAX_DEG, P_STEP_DEG,
     P_DIST_TOL, P_MIN_BINS, P_CONFIRM, P_LOST_PINGS, P_MAX_RANGE, P_BRIDGE, P_GATE,
-    P_SECTOR_HALF, P_RESWEEP_MS, P_PERIOD_MS, P_START_DEG, P_BIN_DEG,
+    P_SECTOR_HALF, P_RESWEEP_MS, P_PERIOD_MS, P_START_DEG, P_BIN_DEG, P_AGE_SLACK_MS,
     P_COUNT
 };
 
@@ -78,6 +78,7 @@ shim_t *ls_new(const double *p, int n)
         .sector_half_deg = (float)p[P_SECTOR_HALF],
         .resweep_ms = (uint32_t)p[P_RESWEEP_MS],
         .ping_period_ms = (uint32_t)p[P_PERIOD_MS],
+        .age_slack_ms = (uint32_t)p[P_AGE_SLACK_MS],
     };
     lock_loop_init(&s->ll, &c, (float)p[P_START_DEG]);
     scan_map_init(&s->map, (float)p[P_BIN_DEG]);
@@ -96,7 +97,7 @@ static uint32_t max_age_of(const lock_loop_t *ll)
     sweep_plan_pass_ends(&ll->plan, &lo, &hi);
     float steps = ceilf((hi - lo) / ll->plan.cfg.step_deg - 1e-4f);
     if (steps < 1.0f) steps = 1.0f;
-    return (uint32_t)steps * ll->cfg.ping_period_ms + ll->cfg.ping_period_ms;
+    return (uint32_t)steps * ll->cfg.ping_period_ms + ll->cfg.ping_period_ms + ll->cfg.age_slack_ms;
 }
 
 /* ------------------------------------------------------------------------

@@ -115,7 +115,7 @@ SHIM = ROOT / "host_tests" / "build" / "liblock_shim.so"
 # ls_new parameter order (host_tests/lock_shim.c enum P_*)
 PARAMS = ["min_deg", "max_deg", "step_deg", "dist_tol", "min_bins", "confirm", "lost_pings",
           "max_range", "bridge", "gate", "sector_half", "resweep_ms", "period_ms",
-          "start_deg", "bin_deg"]
+          "start_deg", "bin_deg", "age_slack_ms"]
 STATUS = {"OK": 1, "NOECHO": 2, "FAIL": 3}
 SEARCHING, CANDIDATE, LOCKED = 0, 1, 2
 PLAN_FULL, PLAN_SECTOR, PLAN_RESWEEP = 0, 1, 2
@@ -166,7 +166,7 @@ def base_params(cfg, timing) -> dict:
         bridge=cfg["APP_LOCK_BRIDGE_BINS"], gate=0.0,
         sector_half=cfg["APP_LOCK_SECTOR_HALF_DEG"], resweep_ms=cfg["APP_LOCK_RESWEEP_S"] * 1000.0,
         period_ms=timing["period_ms"], start_deg=cfg["APP_SWEEP_MIN_DEG"],
-        bin_deg=cfg["APP_SWEEP_STEP_DEG"])
+        bin_deg=cfg["APP_SWEEP_STEP_DEG"], age_slack_ms=cfg["APP_LOCK_AGE_SLACK_MS"])
 
 
 class Loop:

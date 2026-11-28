@@ -13,6 +13,7 @@
  *    steps between sweep_plan_pass_ends() x ping_period_ms + ping_period_ms.
  *    (Full arc at 2 deg / 60 ms: 75 x 60 + 60 = 4560 ms, so the previous
  *    pass's turnaround reading, 4500 ms old, still counts: it is real data.)
+ *    Plus cfg.age_slack_ms (D-AGESLACK, 28/11) for real ping-period jitter.
  *  - Lock: at a FULL pass end the tracker reaches LOCKED -> SECTOR around
  *    the target; locked_at_ms = now; the servo steps into the sector (no
  *    jump) and the first sector pass ends at the far sector end.
@@ -82,7 +83,7 @@ static uint32_t max_age_ms(const lock_loop_t *ll)
     if (steps < 1.0f) {
         steps = 1.0f;
     }
-    return (uint32_t)steps * ll->cfg.ping_period_ms + ll->cfg.ping_period_ms;
+    return (uint32_t)steps * ll->cfg.ping_period_ms + ll->cfg.ping_period_ms + ll->cfg.age_slack_ms;
 }
 
 void lock_loop_init(lock_loop_t *ll, const lock_loop_cfg_t *cfg, float start_deg)

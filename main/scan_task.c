@@ -242,6 +242,7 @@ esp_err_t scan_task_start(void)
         .sector_half_deg = APP_LOCK_SECTOR_HALF_DEG,
         .resweep_ms = APP_LOCK_RESWEEP_S * 1000u,
         .ping_period_ms = APP_US_PING_GAP_MS,
+        .age_slack_ms = APP_LOCK_AGE_SLACK_MS,
     };
     lock_loop_init(&s_ll, &s_ll_cfg, APP_SERVO_PARK_DEG);
     scan_map_init(&s_map, APP_SWEEP_STEP_DEG);

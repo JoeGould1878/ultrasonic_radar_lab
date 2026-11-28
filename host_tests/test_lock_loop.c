@@ -27,6 +27,9 @@ typedef struct {
     uint32_t    now;
     float       last_angle;
     int         big_steps;      /* steps > 2 deg: must stay 0 */
+    int         n_pings;
+    int         slow_ping;      /* this ping (1-based) takes PERIOD + slow_extra */
+    uint32_t    slow_extra;
     int         out_of_arc;
     float       min_seen, max_seen;
 } world_t;
@@ -66,7 +69,7 @@ static track_state_t ping(void)
     w.last_angle = a;
     w.min_seen = fminf(w.min_seen, a);
     w.max_seen = fmaxf(w.max_seen, a);
-    w.now += PERIOD;
+    w.now += PERIOD + (++w.n_pings == w.slow_ping ? w.slow_extra : 0u);
     float best = 1e9f;
     for (int i = 0; i < 3; i++) {
         obj_t *o = &w.obj[i];
@@ -484,6 +487,40 @@ static void test_reset(void)
     CHECK(w.big_steps == 0);
 }
 
+/* D-AGESLACK (28/11): object at 157..165 (bearing 163). Pass 1 ends at 165
+ * (ping 75), pass 2 at 15 (ping 150): the 165 reading is then exactly one
+ * pass (75 pings) old, the oldest bin on_pass may use. One slow ping in pass 2
+ * makes it older. Returns the target's right edge after pass 2. */
+static float right_edge_after_two_passes(uint32_t slack, uint32_t slow_ping_ms)
+{
+    lock_loop_cfg_t c = cfg();
+    c.age_slack_ms = slack;
+    start(&c, 15.0f);
+    w.obj[0] = (obj_t){.bearing = 163.0f, .dist = 60.0f, .present = true};
+    w.slow_ping = 100;
+    w.slow_extra = slow_ping_ms - PERIOD;
+    for (int k = 0; k < 150; k++) ping();
+    CHECK(lock_loop_pass_done(&w.ll));
+    CHECK(w.ll.track.target.valid);
+    return w.ll.track.target.right_deg;
+}
+
+static void test_age_slack(void)
+{
+    /* perfect timing: the turnaround bin (165) is kept with or without slack */
+    CHECK_NEAR(right_edge_after_two_passes(0, PERIOD), 165.0f, 1e-3);
+    CHECK_NEAR(right_edge_after_two_passes(60, PERIOD), 165.0f, 1e-3);
+    /* one 120 ms ping: 4500 + 60 = 4560 = the old max age exactly, still kept */
+    CHECK_NEAR(right_edge_after_two_passes(0, 120), 165.0f, 1e-3);
+    CHECK_NEAR(right_edge_after_two_passes(60, 120), 165.0f, 1e-3);
+    /* one 130 ms ping: slack 0 (the old behaviour) loses the 165 bin, slack 60 keeps it */
+    CHECK_NEAR(right_edge_after_two_passes(0, 130), 163.0f, 1e-3);
+    CHECK_NEAR(right_edge_after_two_passes(60, 130), 165.0f, 1e-3);
+    /* slack 60 covers up to one extra period in total: 180 ms kept, 181 ms not */
+    CHECK_NEAR(right_edge_after_two_passes(60, 180), 165.0f, 1e-3);
+    CHECK_NEAR(right_edge_after_two_passes(60, 181), 163.0f, 1e-3);
+}
+
 int main(void)
 {
     printf("test_lock_loop\n");
@@ -500,5 +537,6 @@ int main(void)
     test_pass_done();
     test_pass_done_fast_loss();
     test_reset();
+    test_age_slack();
     return TEST_RESULT();
 }

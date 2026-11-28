@@ -54,7 +54,17 @@ typedef struct {
     uint32_t    ping_period_ms;   /**< time per ping (S1 model / measured), used
                                        to set the tracker's max bin age to one
                                        pass of the current plan + one ping */
+    uint32_t    age_slack_ms;     /**< added to that max bin age (APP_LOCK_AGE_SLACK_MS);
+                                       0 = the old pass + one ping exactly */
 } lock_loop_cfg_t;
+/* Why age_slack_ms (Joe 28/11, D-AGESLACK): the max age is one pass + one ping,
+ * so the previous pass's turnaround bin (exactly one pass old) only survives
+ * if every ping took exactly ping_period_ms. A real ping can be slower (a long
+ * servo move at a sector recentre, a late task wake), and a pass with more
+ * than one ping period of total delay ages that bin out, so a still target's
+ * cluster loses an edge or, at the sector ends, the target. The simulation
+ * never shows it (perfect timing). The slack is added margin; the same code
+ * runs in scan_task and sim/lock_sim.py. */
 
 typedef enum {
     LOCK_PLAN_FULL = 0,           /**< searching: full sweep */
