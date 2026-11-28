@@ -609,4 +609,5 @@ DIAGRAMS = [
     ("flow-scan-task-2", scan_task_2),
     ("flow-input-task", input_task),
     ("flow-lock-loop", lock_loop_flow),
+    ("block-firmware", firmware_blocks),
 ]
