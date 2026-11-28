@@ -25,3 +25,13 @@ int servo_deg_to_us(const servo_cfg_t *cfg, float deg)
     const float us = (float)cfg->min_us + deg * (float)(cfg->max_us - cfg->min_us) / 180.0f;
     return (int)lroundf(us);
 }
+
+uint32_t servo_us_to_duty(int us)
+{
+    if (us < 0) {
+        us = 0;
+    } else if (us > 20000) {
+        us = 20000;                /* the whole 50 Hz period */
+    }
+    return (uint32_t)(((int64_t)us * 16384 + 10000) / 20000);   /* round to nearest */
+}

@@ -55,9 +55,31 @@ static void test_other_cal(void)
     CHECK(inside);
 }
 
+static void test_duty(void)
+{
+    printf("us_to_duty: 50 Hz, 14 bits (20 000 us = 16 384 counts)\n");
+    CHECK(servo_us_to_duty(0) == 0);
+    CHECK(servo_us_to_duty(20000) == 16384);
+    CHECK(servo_us_to_duty(1500) == 1229);              /* 1228.8 */
+    CHECK(servo_us_to_duty(500) == 410);                /* 409.6 */
+    CHECK(servo_us_to_duty(2400) == 1966);              /* 1966.08 */
+    CHECK(servo_us_to_duty(-5) == 0);
+    CHECK(servo_us_to_duty(25000) == 16384);
+    int prev = 0, mono = 1;
+    for (int us = 0; us <= 20000; us += 3) {
+        int d = (int)servo_us_to_duty(us);
+        if (d < prev) mono = 0;
+        prev = d;
+    }
+    CHECK(mono);
+    /* one count is 1.22 us: a 1 us step moves the duty by 0 or 1 */
+    CHECK(servo_us_to_duty(1501) - servo_us_to_duty(1500) <= 1);
+}
+
 int main(void)
 {
     printf("test_servo_calc\n");
+    test_duty();
     test_default();
     test_other_cal();
     return TEST_RESULT();
