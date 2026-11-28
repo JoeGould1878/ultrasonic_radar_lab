@@ -187,7 +187,7 @@ SC8 SPEED (Joe 27/11). Final config, resweeps ON every 10 s (forced: the rejecte
     firmware: highest tangential speed with every run 100 % locked: 2 cm/s; >= 95 %: 2 cm/s; radial 100 %: 10 cm/s (highest tested)
     EXP defer > 3 deg/s: highest tangential speed with every run 100 % locked: 2 cm/s; >= 95 %: 2 cm/s; radial 100 %: 10 cm/s (highest tested)
 
-SC8 OPTION 2 (resweeps off)  Joe 27/11, team agreed: no resweeps while locked, SC8 speed 5 cm/s.
+SC8 OPTION 2 (resweeps off)  Joe 27/11, team agreed: no resweeps while locked. SC8 speed 10 cm/s (D-SC8, 28/11); 5 cm/s also listed.
 Final config: bridge 1, lost_pings 9, fix (b)+(c), resweep 0 s (= APP_LOCK_RESWEEP_S 0), sector_half 15, dist_tol 8, min_bins 2, confirm 2.
 8 runs per case. Tangential/radial: movement starts at 10 s + offset 0.00, 1.29, 2.57, 3.86, 5.14, 6.43, 7.71, 9.00 s (phase of the back-and-forth; runs also differ in
 sensor noise). Tangential: 60 s of movement along the 50 cm arc, 45-135 deg, never pausing (S3-A6).
@@ -213,12 +213,15 @@ Radial: from 45 cm until 140 cm. % locked = share of the movement time with the 
     bearing (deg)         15    30    45    60    75    90   105   120   135   150   165
     locked <= 2 passes   8/8   8/8   8/8   8/8   8/8   8/8   8/8   8/8   8/8   8/8   8/8
     worst passes           2     2     2     2     2     2     2     2     2     2     2
-  VERDICT at 5 cm/s (a speed passes when every run stays 100 % locked):
+  VERDICT at 10 cm/s (SC8, D-SC8; a speed passes when every run stays 100 % locked):
     PASS  lock within 2 passes, 15-165 deg: 88/88 runs
-    PASS  keep the lock at 5 cm/s tangential: mean 100.0 %, worst run 100.0 %
-    PASS  keep the lock at 5 cm/s radial: worst run 100.0 %
+    PASS  keep the lock at 10 cm/s tangential: mean 100.0 %, worst run 100.0 %
+    PASS  keep the lock at 10 cm/s radial: worst run 100.0 %
     PASS  back to full sweep < 2 s: worst 1741 ms
     PASS  no false lock in 2 min empty: normal 0, noisy 0
+  Also at 5 cm/s (the SC8 speed until 28/11):
+    PASS  keep the lock at 5 cm/s tangential: mean 100.0 %, worst run 100.0 %
+    PASS  keep the lock at 5 cm/s radial: worst run 100.0 %
     highest tangential speed tested with every run >= 100 % locked: 10 cm/s (next tested speed fails)
     highest tangential speed tested with every run >= 95 % locked: 10 cm/s (next tested speed fails)
     radial: every run 100 % locked up to 10 cm/s (highest tested 10)

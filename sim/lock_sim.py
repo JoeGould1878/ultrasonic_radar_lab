@@ -28,7 +28,7 @@ DESIGN QUESTIONS
         fix help (defer a due resweep while the target moves), and what is
         the highest speed that stays 100 % / >= 95 % locked?
     Q7  SC8 option 2 (Joe 27/11, APP_LOCK_RESWEEP_S 0 = no resweep while
-        locked): does every SC8 sub-criterion pass at 5 cm/s, and what is the
+        locked): does every SC8 sub-criterion pass at 10 cm/s (SC8, D-SC8; 5 cm/s also listed), and what is the
         highest speed that holds 100 % / >= 95 %? Run on the app_config.h
         values as they are now (the "SC8 OPTION 2" section of the summary).
 
@@ -1179,7 +1179,7 @@ def summary(cfg, timing, P, eq, sc, st, bsw, off, rm, fl, fol, rsw, bd, spd, phs
         p(f"    {tag}: highest tangential speed with every run 100 % locked: {h100} cm/s; >= 95 %: {h95} cm/s; "
           f"radial 100 %: {r100} cm/s (highest tested)")
     p("")
-    p("SC8 OPTION 2 (resweeps off)  Joe 27/11, team agreed: no resweeps while locked, SC8 speed 5 cm/s.")
+    p("SC8 OPTION 2 (resweeps off)  Joe 27/11, team agreed: no resweeps while locked. SC8 speed 10 cm/s (D-SC8, 28/11); 5 cm/s also listed.")
     p(f"Final config: bridge {P['bridge']:g}, lost_pings {P['lost_pings']:g}, fix (b)+(c), resweep "
       f"{P['resweep_ms'] / 1000:g} s (= APP_LOCK_RESWEEP_S 0), sector_half {P['sector_half']:g}, "
       f"dist_tol {P['dist_tol']:g}, min_bins {P['min_bins']:g}, confirm {P['confirm']:g}.")
@@ -1203,24 +1203,32 @@ def summary(cfg, timing, P, eq, sc, st, bsw, off, rm, fl, fol, rsw, bd, spd, phs
     p("    bearing (deg)      " + " ".join(f"{b:>5d}" for b in sc8["lock"]))
     p("    locked <= 2 passes " + " ".join(f"{o['within2']:>3d}/{SC8_RUNS}" for o in sc8["lock"].values()))
     p("    worst passes       " + " ".join(f"{str(o['worst']):>5s}" for o in sc8["lock"].values()))
-    p("  VERDICT at 5 cm/s (a speed passes when every run stays 100 % locked):")
+    p("  VERDICT at 10 cm/s (SC8, D-SC8; a speed passes when every run stays 100 % locked):")
     sp = sc8["speed"]
-    keep = sp["tangential 5 cm/s"]
     rm_worst = max([o["worst_ms"] for o in sc8["removal"].values() if o["worst_ms"] is not None] or [None])
     lock_ok = all(o["within2"] == SC8_RUNS for o in sc8["lock"].values())
     verdict = [
         ("lock within 2 passes, 15-165 deg", lock_ok,
          f"{sum(o['within2'] for o in sc8['lock'].values())}/{SC8_RUNS * len(sc8['lock'])} runs"),
-        ("keep the lock at 5 cm/s tangential", keep["worst_pct"] >= 100.0 - 1e-9,
-         f"mean {keep['mean_pct']:.1f} %, worst run {keep['worst_pct']:.1f} %"),
-        ("keep the lock at 5 cm/s radial", sp["radial away 5 cm/s"]["worst_pct"] >= 100.0 - 1e-9,
-         f"worst run {sp['radial away 5 cm/s']['worst_pct']:.1f} %"),
+        ("keep the lock at 10 cm/s tangential", sp["tangential 10 cm/s"]["worst_pct"] >= 100.0 - 1e-9,
+         f"mean {sp['tangential 10 cm/s']['mean_pct']:.1f} %, worst run {sp['tangential 10 cm/s']['worst_pct']:.1f} %"),
+        ("keep the lock at 10 cm/s radial", sp["radial away 10 cm/s"]["worst_pct"] >= 100.0 - 1e-9,
+         f"worst run {sp['radial away 10 cm/s']['worst_pct']:.1f} %"),
         ("back to full sweep < 2 s", all(o["never"] == 0 for o in sc8["removal"].values())
          and rm_worst is not None and rm_worst < 2000, f"worst {rm_worst} ms"),
         ("no false lock in 2 min empty", sc8["empty"]["normal"] == 0 and sc8["empty"]["noisy"] == 0,
          f"normal {sc8['empty']['normal']}, noisy {sc8['empty']['noisy']}"),
     ]
     for name, ok, why in verdict:
+        p(f"    {'PASS' if ok else 'FAIL'}  {name}: {why}")
+    p("  Also at 5 cm/s (the SC8 speed until 28/11):")
+    keep5 = sp["tangential 5 cm/s"]
+    for name, ok, why in [
+        ("keep the lock at 5 cm/s tangential", keep5["worst_pct"] >= 100.0 - 1e-9,
+         f"mean {keep5['mean_pct']:.1f} %, worst run {keep5['worst_pct']:.1f} %"),
+        ("keep the lock at 5 cm/s radial", sp["radial away 5 cm/s"]["worst_pct"] >= 100.0 - 1e-9,
+         f"worst run {sp['radial away 5 cm/s']['worst_pct']:.1f} %"),
+    ]:
         p(f"    {'PASS' if ok else 'FAIL'}  {name}: {why}")
     for floor in (100.0, 95.0):
         best = None
