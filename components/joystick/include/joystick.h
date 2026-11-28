@@ -8,6 +8,14 @@
  * The centre is measured at start-up (sticks rarely rest at exactly mid-scale),
  * and a dead-zone stops the servo creeping when the stick is let go.
  * The push switch is read by the shared `button` component.
+ *
+ * Implementation (joystick.c, 28/11): ADC1 oneshot, 12 bit, 12 dB attenuation
+ * (0..~3.1 V, so a pot on 3.3 V stays in range), each reading is the average of
+ * JOYSTICK_SAMPLES conversions. ADC1 only: ADC2 is shared with Wi-Fi (the web
+ * page, X1), so a pin that is not on ADC1 is refused. UNTESTED ON HARDWARE
+ * (28/11, kit not here yet): B3 (bringup/03_joystick) is the first run.
+ * Sign: x grows to the right and y upward ONLY if the module is wired that way;
+ * B3 checks, and scan_task_set_stick() assumes positive x = larger angle.
  */
 #pragma once
 
@@ -16,6 +24,9 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+#define JOYSTICK_FULL_SCALE 4095   /**< largest raw count (12 bit) */
+#define JOYSTICK_SAMPLES       4   /**< conversions averaged per reading and axis */
 
 typedef struct {
     int   gpio_x;
@@ -31,7 +42,13 @@ typedef struct {
 /** Configure ADC and measure the resting centre (don't touch the stick). */
 esp_err_t joystick_init(const joystick_cfg_t *cfg);
 
+/** One reading of both axes (blocks for a few tens of µs per sample).
+ *  ESP_ERR_INVALID_STATE before joystick_init(). */
 esp_err_t joystick_read(joystick_state_t *out);
+
+/** The resting counts measured by joystick_init() (average of 16 samples),
+ *  added 28/11 so bring-up B3 can log the centre it normalises around. */
+esp_err_t joystick_centre(int *raw_x, int *raw_y);
 
 /** Pure helper (joystick_calc.c), testable on the laptop: raw ADC counts -> -1..+1.
  *  centre = the resting count measured at start-up, full_scale = the largest count

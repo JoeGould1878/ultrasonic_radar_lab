@@ -2,5 +2,5 @@
 idf_component_register(
     SRCS "joystick.c" "joystick_calc.c"
     INCLUDE_DIRS "include"
-    PRIV_REQUIRES esp_adc
+    PRIV_REQUIRES esp_adc log
 )
