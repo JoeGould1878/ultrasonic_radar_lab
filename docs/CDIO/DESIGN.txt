@@ -6,7 +6,7 @@ Joe is the only one who has worked on it this week (CLAUDE.md).
 
 How to read this: every claim names the file, decision ID or commit it comes
 from. Anything the repo does not yet hold is written [TBD: ...]. Nothing here
-is measured on hardware yet: the kit arrives next week (docs/PLAN.md Status),
+is measured on hardware yet: the kit arrived on 3 Dec and B1-B3 have not run,
 so every number from the simulations is a prediction, and section 4 says
 what the hardware must confirm for each one.
 
@@ -33,12 +33,12 @@ Contents
    draws the lines as a radar picture (tools/radar_view.py; D-DISPLAY). A
    web page served by the ESP32 for a PC or phone is the second display and
    is not built yet (X1). A joystick on the board changes the mode. The
-   kit parts (sensor version, servo model, joystick) are expected but not
-   confirmed until B4 (docs/PLAN.md Open questions).
+   kit parts were checked on 3 Dec (B4): HC-SR04 5 V version, SG90, and a
+   joystick module (GND/5V/VRX/VRY/SW) that we run from 3V3 (section 6.1).
 
    Hardware block diagram: docs/diagrams/hardware.svg / .png (77f001f).
      Parts: ESP32-S3; SG90 servo on GPIO14 (PWM 50 Hz, LEDC) with a bulk
-     capacitor of 470-1000 uF (value to be set in D4); HC-SR04 with TRIG on
+     capacitor of 470 uF (D4, section 6.5); HC-SR04 with TRIG on
      GPIO21 and ECHO on GPIO9 through a 1 k / 2 k divider (only if the
      sensor is the 5 V version, not the 3.3 V HC-SR04P); joystick on 3.3 V
      with VRx on GPIO4, VRy on GPIO5 and the switch on GPIO6; USB to the lab
@@ -957,7 +957,7 @@ Contents
                  2.965k = 3.23 V, so they agree). Highest 3.50 V (5 %
                  resistors at 5.25 V), still under 3.6 V; 1 % high 3.41 V.
                  Lowest 2.89 V (4.5 V rail, 1 % low), above V_IH 2.475 V.
-                 The edge reaches V_IH 28-107 ns after the sensor's edge
+                 The edge reaches V_IH 12-107 ns after the sensor's edge
                  (275 ns for a 1 us sensor edge), and both edges are
                  delayed alike: the pulse width changes by at most 22 ns =
                  0.004 mm of range, against 0.17 mm per timer tick and
@@ -1012,8 +1012,9 @@ Contents
                    4.4 V input is gone, so 3V3 sags a little (X1 risk).
                  - Plug-in: the PC charges the capacitors through the
                    cable, peak 4.7 A (board capacitor only), 6.9 A
-                   (470 uF), 7.3 A (1000 uF), gone within about 1 ms
-                   (2 ms at 1000 uF). The cable resistance sets the peak.
+                   (470 uF), 7.3 A (1000 uF), mostly gone within about
+                   1.5 ms (3 ms at 1000 uF). The cable resistance sets
+                   the peak.
      Assumptions: USB path 0.5 ohm + 1 uH (0.25 / 1.0 ohm run); port
                  5.0 V (4.75 V worst); board load 100 mA with a 10 uF input
                  capacitor; C1 ESR 0.15 ohm, ESL 10 nH; the motor's L, C
@@ -1203,7 +1204,8 @@ Contents
                    come from the SG90 datasheet in D4.
        Effect:     ESP32 resets mid-sweep, or the sensor reads wrongly.
        L / S:      Med / High.
-       Mitigation: 470-1000 uF bulk capacitor at the servo (value from D4);
+       Mitigation: 470 uF bulk capacitor at the servo (section 6.5; the
+                   SPICE run in 6.9 predicts a ~0.26 V dip and no reset);
                    servo moves first at start-up (main.c order); servo
                    released when paused; separate supply if B1 shows resets.
        Test:       B1 (watch for resets), T-POWER (current per mode).

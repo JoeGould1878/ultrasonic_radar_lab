@@ -356,7 +356,7 @@ def write_summary(ver, cfg, E, S):
     a("  burst (not with a low-dropout type): small margin, but no reset.")
     a(f"  Plug-in: the PC charges the capacitors through the cable: peak {n0['i_usb_plugin_peak']:.1f} A (board cap only) /")
     a(f"  {n4['i_usb_plugin_peak']:.1f} A (470 uF) / {n10['i_usb_plugin_peak']:.1f} A (1000 uF). The cable resistance sets the peak;")
-    a("  a bigger C1 makes the surge last longer (twice the charge at 1000 uF), and it is gone within about a millisecond.")
+    a("  a bigger C1 makes the surge last longer (twice the charge at 1000 uF): mostly gone in ~1.5 ms (3 ms at 1000 uF).")
     a("  Decision for the circuit: C1 stays 470 uF (1000 uF buys about 0.02 V and twice the plug-in charge).")
     a("Assumptions: USB path 0.5 ohm (0.25 / 1.0 run) + 1 uH; port 5.0 V (4.75 V in the worst cases); board load")
     a("  100 mA with a 10 uF input capacitor (left out in the 'no board cap' cases); C1 ESR 0.15 ohm (0.1 for 1000 uF),")

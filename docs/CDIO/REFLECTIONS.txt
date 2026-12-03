@@ -80,10 +80,10 @@ outset.
 
 DESIGN REFLECTION (Canvas)
 Draft, Sat 28 Nov 2026. Questions copied from the Canvas quiz (5 questions).
-Q1-Q3 are answered from docs/CDIO/DESIGN.txt (sections in brackets) and the
-decision log in docs/PLAN.md. Q4 and Q5 are left for later on purpose: see the
-marks below. Anything marked [TEAM] needs the team to confirm before it is
-pasted into Canvas. Nothing here is measured on hardware yet; every number
+Q1-Q4 are answered from docs/CDIO/DESIGN.txt (sections in brackets) and the
+decision log in docs/PLAN.md (Q4 drafted 3 Dec from DESIGN section 6).
+Q5 is left for later on purpose: see the mark below. Anything marked [TEAM]
+needs the team to confirm before it is pasted into Canvas. Nothing here is measured on hardware yet; every number
 from a simulation is a prediction.
 
 Q1. What alternative approaches did you consider, and why did you select the
@@ -176,14 +176,44 @@ evidence or reasoning supports that decision.
 Q4. Show the complete simulation of your circuits. Highlight one particular
 issue you encountered.
 
-  [TO DO, later: not answerable yet. We have not done a circuit simulation.
-  The electrical design (D4: echo divider, servo supply and bulk capacitor,
-  joystick on 3.3 V) waits for the kit, because the sensor version and servo
-  decide the values (DESIGN section 6). When the schematic exists (KiCad
-  project + ERC), simulate the circuit (e.g. the echo divider and servo
-  supply), show the whole simulation, and pick one issue we hit. The S1-S4
-  simulations are firmware and display models, not circuit simulations, so
-  do not use them here.]
+  We simulated the two parts of our circuit where a wrong value could damage
+  something or reset the board, with ngspice (sim/spice/, run by
+  sim/spice/run_spice.py). The schematic is the KiCad project in
+  hardware/kicad/: it passes KiCad's ERC with no errors, and we checked its
+  netlist net by net (DESIGN section 6.8). Each value was calculated first
+  (DESIGN 6.2 and 6.5), then simulated. Charts and every number are in
+  docs/evidence/sim/spice_* (show spice_echo_edges.png,
+  spice_servo_step.png and spice_servo_cases.png).
+  1. Echo divider. Our HC-SR04 is the 5 V version, so its ECHO pulse goes
+     through R1 1 k and R2 2 k to GPIO 9. Question: is the pin at or below
+     3.3 V, and does the divider slow the edge enough to cost range? In 10
+     cases (resistor tolerance, supply 4.5-5.25 V, extra wire capacitance,
+     slow or fast sensor edges) the pin reaches 3.23 V nominally and 3.50 V
+     at worst, under the 3.6 V limit. The pulse width changes by at most
+     22 ns, which is 0.004 mm of range. We kept 1 % resistors because 5 %
+     ones leave under 0.1 V of margin.
+  2. Servo supply. The SG90 runs from the board's 5 V, which comes from the
+     PC's USB port. We modelled the USB cable as 0.5 ohm and 1 uH, and the
+     servo as a switched DC motor that draws 0.6 A at the start and 0.2 A
+     running. Question: how far does the 5 V dip when the servo starts, with
+     and without the bulk capacitor C1? A 2 degree step dips it about
+     0.26 V, to 4.7 V. The worst case (stalled servo plus a Wi-Fi burst on a
+     weak 4.75 V port) leaves 3.19 V on the 3.3 V rail, far above the
+     2.44 V brown-out level, so no case resets the chip.
+  The issue: our first servo model said C1 mattered a lot (a 0.72 V dip
+  without it). The trace showed the dip came when the servo's driver
+  switched off: the rail rang between 4.23 and 5.99 V. The cable's
+  inductance was ringing with the only small capacitor left, because we had
+  forgotten the board's own input capacitor. With that capacitor added, the
+  dip was 0.28 V without C1 and 0.26 V with it. So C1 does not hold up the
+  5 V; nothing practical can, because the dip lasts as long as the motor
+  current. What C1 does is damp the ringing, whatever capacitance the board
+  really has. That changed why we fit it, not its value: 1000 uF gained
+  only 0.02 V and doubled the charge drawn when the cable is plugged in, so
+  we kept 470 uF. These are predictions: B1 checks for brown-out resets and
+  measures the 5 V pin during a sweep, and B2 measures ECHO at GPIO 9.
+  [TEAM: check that the screenshots chosen above are the ones we want to
+  paste.]
 
 Q5. Show the complete CAD design of the casing that you use for your design.
 Highlight at least one issue that might affect the way in which you build the
