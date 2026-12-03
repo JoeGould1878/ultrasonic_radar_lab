@@ -1,7 +1,7 @@
 # Ultrasonic sonar — running context
 
 Kept by Claude so any new chat or Claude Code session can pick up where we left off. Update after each task.
-**Last updated:** Sat 28 Nov 2026
+**Last updated:** Thu 3 Dec 2026
 
 ## How we work
 
@@ -20,8 +20,8 @@ Kept by Claude so any new chat or Claude Code session can pick up where we left 
 ## Hardware
 
 - Known: Freenove ESP32-S3-WROOM (camera unplugged), MC2 parts, 32×8 MAX7219, and a screen in the box (type unknown; may be a long character LCD, which would rule it out for the radar picture).
-- Expected in the kit (next week): HC-SR04, SG90, analogue joystick. Not confirmed.
-- Pins: `main/app_config.h`, all PROPOSED.
+- Kit checked 3 Dec 2026 (B4, Joe, kit in hand): **HC-SR04, 5 V version** (ECHO is 5 V, so the 1 k / 2 k divider to GPIO 9 is needed); **"micro servo 9g SG90"**; **joystick module** with pins GND, 5V, VRX, VRY, SW, powered from **3V3** (not 5V) so VRX/VRY never exceed the ADC range, SW goes to GND when pressed (internal pull-up). No pin or wiring changes.
+- Pins: `main/app_config.h`, all PROPOSED (unchanged by B4; D6 after B1-B3).
 
 ## Decided
 
@@ -112,3 +112,4 @@ See `docs/PLAN.md` → Open questions.
 - **28 Nov:** builder 1's round 3. 7d249c8: SC8 verdict relabelled to 10 cm/s, numbers unchanged. Drivers (all built, untested on hardware): 9d23735 servo, fd06839 hcsr04 (D-ECHO; rules in `hcsr04.h`), dabf341 joystick, 823e14a button. Bring-ups written, run pending (kit): f1c7d79 B1 servo, b874b73 B2 hcsr04, 8766953 B3 joystick. Header changes: `servo_set_us()` + `servo_us_to_duty()`, `hcsr04_cfg_t.min_cm` / `max_cm` + the two timing constants (`HCSR04_RISE_TIMEOUT_US` 2000, `HCSR04_BUSY_WAIT_US` 45000, MEASURE), `joystick_centre`, `button_step()`. New `APP_BUTTON_DEBOUNCE_MS` 30 (PROPOSED). Host tests: 11 suites. PLAN: I2 and I4 ticked, B1-B3 noted. S1 assumption A6 corrected: the driver stops waiting for an echo after about 12 ms, not 38 ms; pass time unchanged (60 ms gap).
 - **28 Nov (docs chat):** wording (8e8e5fb): LOCK -> MANUAL -> SWEEP is two presses, so "one press returns to SWEEP" is corrected everywhere (no code change); merge angle cites the bridge 1 row (0 % at 17.5 deg).
 - **28 Nov:** I-phase main built, all untested on hardware: eb7d690 flowchart changes (gap wait before the ping, start-up M line, new plan only on a mode change, from the servo angle), 1dceb3d `scan_calc` + test, d1c5a21 `scan_task`, e4a510c `input_task`, 7de4c46 `main`. D-GAPWAIT, D-MODEPLAN, D-AGESLACK logged (7cdf538 `test_age_slack`; lock_sim re-run 01c700e). Host tests: 12 suites. New PROPOSED in `app_config.h`: `APP_SERVO_PARK_DEG` 90, `APP_SCAN_TASK_STACK` / `APP_INPUT_TASK_STACK` 4096 / 3072, `APP_SCAN_TASK_CORE` / `APP_INPUT_TASK_CORE` 1, `APP_LOCK_AGE_SLACK_MS` 60. Note: the echo ISR is registered on core 0; move it to core 1 when X1 adds Wi-Fi. Handover: everything pre-kit is built; next is kit day (B1-B3, flash main, `radar_view --port` for M1, then D4 schematics). PLAN I5, I8, I9, I10 noted, none ticked.
+- **3 Dec 2026:** B4 done (Joe, kit in hand): HC-SR04 5 V version (ECHO divider needed, 1 k / 2 k as planned), "micro servo 9g SG90", joystick module GND/5V/VRX/VRY/SW run from 3V3 with SW to GND + internal pull-up. No pin or wiring changes; decision log untouched. PLAN B4 ticked and the kit open question closed. Next: D4 (electrical design, schematics, circuit simulation).

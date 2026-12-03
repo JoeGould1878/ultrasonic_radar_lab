@@ -144,7 +144,7 @@ The brief wants a simulation that **answers a design question**, records its **a
 - [ ] **B1** `bringup/01_servo`: sweep 0→180 slowly; calibrate `APP_SERVO_MIN/MAX_US` against a protractor; measure the time for a 2° step + settle (camera at 240 fps or a sensor reading that stabilises); watch for brown-out resets when it starts. Sets `APP_SERVO_*`. *28 Nov: project written (`bringup/01_*`, f1c7d79), run pending (kit).*
 - [ ] **B2** `bringup/02_hcsr04`: fixed angle, log `echo_us` and cm at 10/25/50/75/100/125/150 cm against a tape measure (10 pings each). Check ECHO at the GPIO with a meter/scope (≤ 3.3 V). Unplug ECHO → must log FAILED, not 0 cm. Sets `APP_US_*`, gives T-DIST data. *28 Nov: project written (`bringup/02_*`, b874b73), run pending (kit).*
 - [ ] **B3** `bringup/03_joystick`: raw counts at rest, full left/right/up/down, centre drift; press detection. Sets `APP_JOY_DEADZONE`. *28 Nov: project written (`bringup/03_*`, 8766953), run pending (kit).*
-- [ ] **B4** Check the kit parts: sensor version (HC-SR04 or 3.3 V HC-SR04P / RCWL-1601: decides the echo divider in D4), servo model (SG90 or MG90S: current), joystick module (switch? pinout). The kit screen isn't used (D-DISPLAY).
+- [x] **B4** Check the kit parts: sensor version (HC-SR04 or 3.3 V HC-SR04P / RCWL-1601: decides the echo divider in D4), servo model (SG90 or MG90S: current), joystick module (switch? pinout). The kit screen isn't used (D-DISPLAY). *Done 3 Dec (Joe, kit in hand): HC-SR04 5 V version (ECHO divider needed, 1 k / 2 k as planned); "micro servo 9g SG90"; joystick module pins GND, 5V, VRX, VRY, SW, powered from 3V3 (not 5V) so VRX/VRY stay inside the ADC range, SW to GND when pressed with the internal pull-up. No pin or wiring changes.*
 
 ## Phase I: implement (kit week onwards)
 
@@ -299,7 +299,7 @@ Only decisions actually made go here, each with its reason/evidence. Everything 
 
 ## Open questions
 
-- [ ] What's actually in the kit: HC-SR04 or HC-SR04P (3.3 V)? SG90 or MG90S? Joystick module?
+- [x] What's actually in the kit: HC-SR04 or HC-SR04P (3.3 V)? SG90 or MG90S? Joystick module? *Answered 3 Dec (B4): HC-SR04 5 V, SG90, joystick module GND/5V/VRX/VRY/SW (run from 3V3).*
 - [ ] Team members and roles for this challenge [TEAM]
 - [ ] Demo date (session 6)? Canvas reflection deadlines?
 - [ ] Can the lab PC run Python with pyserial **and pygame** for the viewer (re-run `--bench` there to check the 20 fps floor)? Check in session 2. This is the D-DISPLAY risk; fallback: a Web Serial page in Chrome, no install.
