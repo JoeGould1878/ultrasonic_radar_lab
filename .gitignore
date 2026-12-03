@@ -26,3 +26,7 @@ __pycache__/
 
 # Simulation outputs are kept (evidence); only caches ignored
 sim/**/__pycache__/
+
+# KiCad local settings
+hardware/kicad/*.kicad_prl
+hardware/kicad/*-backups/

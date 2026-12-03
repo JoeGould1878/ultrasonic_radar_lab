@@ -59,4 +59,5 @@ cd host_tests && make          # laptop tests, no board needed
 - Previous prototype used as reference (no code reused): [CDIO Lab-in-a-Box ESP32 Wi-Fi Ultrasonic Radar](https://cdioatc.blogspot.com/2026/07/esp32-wifi-ultrasonic-radar-prototype.html) (J. Wang)
 - [pygame](https://www.pygame.org) 2.6.1 (LGPL, pygame.org): drawing for `tools/radar_view.py` (library only, no code copied)
 - `components/button` reused from our MC2 project ([spectrum_visualiser_lab](https://github.com/JoeGould1878/spectrum_visualiser_lab))
+- Schematic generators (`hardware/kicad/gen_kicad_sch.py`, `docs/diagrams/gen_schematic_kicad.py`): approach and KiCad look from our MC2 project's scripts of the same names (rewritten for KiCad 9's library format; new circuit). KiCad 10 / its standard symbol library (CC-BY-SA 4.0) for the symbols embedded in `ultrasonic_radar.kicad_sch`
 - AI use: plan, interfaces (headers) and drafts developed by Joe Gould with Claude (Anthropic); all requirements, design decisions, hardware testing and evaluation by the team. Each source file's header says who designed and who implemented it.

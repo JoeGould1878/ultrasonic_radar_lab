@@ -1,0 +1,27 @@
+ERC report (2026-12-03T12:44:43, Encoding UTF8)
+Report includes: Errors, Warnings, Exclusions
+
+***** Sheet /
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(58.42 mm, 45.72 mm): Global Label 'GPIO21'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(144.78 mm, 68.58 mm): Global Label 'GPIO14'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(238.76 mm, 50.80 mm): Global Label 'GPIO4'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(238.76 mm, 53.34 mm): Global Label 'GPIO5'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(238.76 mm, 55.88 mm): Global Label 'GPIO6'
+
+ ** ERC messages: 5  Errors 0  Warnings 5
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters
