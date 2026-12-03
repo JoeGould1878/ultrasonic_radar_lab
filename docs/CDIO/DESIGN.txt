@@ -16,7 +16,7 @@ Contents
    3. Key decisions and the evidence that decided them
    4. Simulation and modelling (S1-S4)
    5. Firmware design: state diagrams, flowcharts, design gaps
-   6. Electrical design (D4): placeholder, waits for the kit
+   6. Electrical design (D4): calculations, schematics, circuit simulation
    7. Case and mount design (D5): placeholder, waits for the kit
    8. Risks and failure modes (D8)
    9. Evaluation plan (D7)
@@ -686,38 +686,267 @@ Contents
      a recorded log draws exactly like the live device.
 
 
-6. ELECTRICAL DESIGN (D4)  [placeholder: waits for the kit]
-   Not started. PLAN D4: "Don't draw until the kit arrives: the sensor
-   version decides the echo divider." What will go here, with the calculation
-   for every component value:
-     - Echo divider: 1 k / 2 k gives 3.33 V from a 5 V ECHO; check the
-       current and the edge speed. Only for the 5 V HC-SR04, not the 3.3 V
-       HC-SR04P (R13).
-     - Joystick on 3.3 V, and why not 5 V (the ADC limit; hardware.svg).
-     - Servo supply: SG90 peak and stall current from its datasheet, whether
-       the board's 5 V pin (the PC's USB port) can supply it, the bulk
-       capacitor, and the brown-out risk when the servo starts (R12).
-     - Wi-Fi peak current for the web page (X1).
-     - Power budget per mode (T-POWER measures it).
-     - Two schematic outputs (PLAN D4): a KiCad-style drawing
-       (docs/diagrams/gen_schematic_kicad.py) and a real KiCad project
-       (hardware/kicad/) that passes kicad-cli ERC and a net-by-net netlist
-       check. Needs KiCad installed.
-   Open questions (they decide this section):
-     [TBD: SG90 peak and stall current from the datasheet. Is the kit servo
-      an SG90 or an MG90S (B4)? The figure sets the capacitor and whether
-      USB alone can supply it.]
-     [TBD: sensor version, HC-SR04 or 3.3 V HC-SR04P / RCWL-1601 (B4). It
-      decides whether the echo divider is fitted.]
-     [TBD: bulk capacitor value, 470-1000 uF proposed (hardware.svg); to be
-      set from the servo current and the brown-out test in B1.]
-     [TBD: final pin map (D6); until then all pins in app_config.h are
-      PROPOSED. ECHO is on GPIO9 (R14).]
-     [TBD: servo supply from the board's 5 V or a separate supply, if B1
-      shows resets (R12 mitigation).]
-   What exists now: the hardware block diagram (docs/diagrams/hardware.svg)
-   with the proposed pins and a "depends on the kit (B4)" box, and the risks
-   R12-R15 in section 8.
+6. ELECTRICAL DESIGN (D4)
+   Written 3 Dec 2026, after B4 (kit in hand). Every component value on the
+   schematics comes from a calculation below; each calculation names its
+   source and its assumptions, and says which test checks it. Sources are
+   listed in 6.11. Nothing in this section is measured yet: B1, B2, B3 and
+   T-POWER measure it (6.10).
+
+   6.1 What the kit decided (B4, Joe, 3 Dec)
+     - Sensor: HC-SR04, 5 V version. Its ECHO output swings to 5 V, so the
+       echo divider is fitted (R13). (The 3.3 V HC-SR04P / RCWL-1601 would
+       run from 3V3 with no divider; not in our kit.)
+     - Servo: "micro servo 9g SG90".
+     - Joystick module: pins GND, 5V, VRX, VRY, SW. We power it from 3V3,
+       not 5V (6.4). SW goes to GND when pressed; GPIO 6 uses the internal
+       pull-up.
+     - No pin or wiring change: the pins stay as in main/app_config.h
+       (TRIG GPIO21, ECHO GPIO9, servo GPIO14, VRX GPIO4, VRY GPIO5,
+       SW GPIO6), still PROPOSED until D6.
+
+   Parts (the same on both schematics, 6.8)
+     R1   1 k, 1 %, 0.25 W     ECHO divider, top        (6.2)
+     R2   2 k, 1 %, 0.25 W     ECHO divider, bottom     (6.2)
+     C1   470 uF, 16 V, electrolytic   servo bulk cap   (6.5)
+     C2   100 nF ceramic       at the servo connector   (6.5)
+     C3   100 nF ceramic       at the HC-SR04 connector (6.5)
+     J1   HC-SR04 (VCC, TRIG, ECHO, GND)
+     J2   SG90 (brown GND, red +5V, orange signal)
+     J3   joystick module (GND, 5V pin -> board 3V3, VRX, VRY, SW)
+
+   6.2 Echo divider (R1 = 1 k, R2 = 2 k)
+     Question: does the 5 V ECHO pulse reach GPIO 9 at a safe and valid
+     level, at what current, and does the divider slow the edges enough to
+     cost range resolution?
+     Limits (ESP32-S3-WROOM-1 datasheet v1.8, Table 6-3, 3.3 V, 25 C):
+       V_IH min = 0.75 x VDD = 2.475 V; V_IH max = VDD + 0.3 = 3.6 V;
+       V_IL max = 0.25 x VDD = 0.825 V; pin capacitance C_IN = 2 pF;
+       internal pull-down R_PD = 45 k (typ).
+     Output voltage. The driver turns on GPIO 9's internal pull-down
+     (components/hcsr04/hcsr04.c, so an unplugged sensor reads low), and it
+     sits in parallel with R2: 2 k || 45 k = 1.915 k.
+       V_GPIO = 5.0 x 1.915 / (1.0 + 1.915) = 3.29 V   (3.33 V without
+       the pull-down). Inside 2.475 ... 3.6 V.
+     Tolerance, worst cases (ECHO high = the sensor's 5 V rail, assumed;
+     USB gives 4.75-5.25 V at the port, assumed range 4.5-5.25 V at the
+     sensor after the cable drop, 6.5):
+       1 % resistors: 5.25 V, R1 -1 %, R2 +1 %  -> 3.47 V (max)
+                      4.5 V,  R1 +1 %, R2 -1 %  -> 2.94 V (min)
+       5 % resistors: 5.25 V, R1 -5 %, R2 +5 %  -> 3.56 V, only 0.04 V
+                      under the 3.6 V limit.
+       So we use 1 % (metal film) resistors: 0.13 V margin at the top,
+       0.46 V above V_IH at the bottom.
+     Current while ECHO is high: 5.0 V / (1.0 k + 1.915 k) = 1.7 mA. The
+       HC-SR04 output only has to source 1.7 mA; R1 dissipates 2.9 mW. The
+       echo is high for at most APP_US_TIMEOUT_US (10 ms) of each 60 ms ping
+       gap, so the average is under 0.3 mA.
+     Edge speed. The GPIO sees the divider's Thevenin resistance
+       R_TH = R1 || (R2 || R_PD) = 1 k || 1.915 k = 657 ohm
+     driving C = C_IN (2 pF, datasheet) + about 10 pF of breadboard row
+     and 10-20 cm of jumper wire (ASSUMED) = 12 pF:
+       tau = 657 x 12 pF = 7.9 ns; 10-90 % rise = 2.2 tau = 17 ns.
+       Delay to cross V_IH on the rising edge: tau x ln(1/(1 - 2.475/3.29))
+       = 11 ns; to cross V_IL on the falling edge: tau x ln(3.29/0.825)
+       = 11 ns.
+     Effect on range: both edges are delayed by the same ~11 ns, so the
+     measured pulse width changes by much less than that. Even a full 11 ns
+     error is 343 m/s x 11 ns / 2 = 0.002 mm of range; the esp_timer
+     resolution (1 us = 0.17 mm, D-ECHO) and SC2's +/- 2 cm are about 90
+     and 10 000 times bigger. The divider costs no range resolution. The
+     sensor's own output edge (unknown; not in the ElecFreaks datasheet)
+     is the bigger unknown, and B2 measures the whole chain against a tape.
+     Checked by: the SPICE run in 6.9 (sim/spice/echo_divider.cir); B2
+     (meter on ECHO at GPIO 9, must be <= 3.3 V nominal, < 3.6 V always).
+
+   6.3 TRIG from a 3.3 V pin (no part)
+     TRIG is driven straight from GPIO 21. The ESP32-S3's V_OH is at least
+     0.8 x VDD = 2.64 V (Table 6-3). The HC-SR04 datasheet only says "10 us
+     TTL pulse"; a TTL input's V_IH is 2.0 V (ASSUMED: the datasheet gives
+     no number). Margin 0.64 V, so no level shifter. B2 confirms: if the
+     sensor never starts a ping, the driver reports FAILED ("echo never
+     started", D-ECHO rule 3), not a distance.
+
+   6.4 Joystick on 3V3, not 5V (no part)
+     The module's "5V" pin feeds two potentiometers whose wipers go to
+     VRX/VRY. Each wiper swings from 0 V to the pin's supply.
+     - On 5 V the wiper reaches 5 V, above V_IH max = VDD + 0.3 = 3.6 V
+       (Table 6-3): it could damage GPIO 4/5. And the 12 dB ADC range ends
+       at about 2.9 V (ESP32-S3 datasheet v2.2, Table 5-6: ATTEN3
+       "effective measurement range of 0 ~ 2900 mV"), so 2.9/5 = 58 % of
+       the stick travel would be usable, the rest stuck at full scale.
+     - On 3V3 the wiper stays at or below 3.3 V, inside the pin's rating.
+       Only the top 0.2-0.4 V (6-12 % of the travel, at one end of each
+       axis) can saturate: 2.9 V is the datasheet's calibrated range,
+       about 3.1 V the raw range quoted in joystick.h (both figures; the
+       raw end point is what B3 measures). joystick_normalise() works from
+       the measured centre and the dead zone, so a slightly early clip at
+       one end only makes full speed come a little sooner in MANUAL.
+     - The same applies to SW if the module has its own pull-up to its
+       "5V" pin (many do; ASSUMED, B3 checks): on 3V3 that pull-up also goes
+       to 3.3 V, so SW never puts 5 V on GPIO 6.
+     Current: two pots, assumed 10 k each (a typical module value; B3 can
+     check with a meter, unpowered): 2 x 3.3 V / 10 k = 0.66 mA. SW pressed
+     with the 45 k internal pull-up: 3.3 / 45 k = 0.07 mA.
+
+   6.5 Servo supply: SG90 current, the USB 5 V, and C1 / C2 / C3
+     SG90 current. The sources disagree, so we say which we use:
+       - Tower Pro SG90 datasheet: 4.8 V (~5 V), 0.1 s/60 deg, 1.8 kgf.cm
+         stall torque; it gives NO current figure.
+       - Kjell & Company SG90 datasheet (item 87897): 4.8-6 V,
+         0.12 s/60 deg at 4.8 V, "Current max: < 600 mA".
+       - ProtoSupplies SG90 product page (seller's own test): idle 10 mA
+         (typical), 100-250 mA while moving (typical), stall 360 mA
+         (measured), at 5 V.
+       - Other listings quote about 650 mA stall; none is a manufacturer
+         datasheet, so we do not use it.
+     Design values: idle 10 mA, moving 250 mA (top of the typical range),
+     start / stall peak 600 mA (the only datasheet figure, and the worst
+     case of the two). The measured 360 mA suggests real peaks are lower;
+     B1 / T-POWER measure ours.
+     Can the board's 5 V supply it? The 5V pin is the PC's USB VBUS
+     through the board (we have not found the Freenove schematic: whether
+     there is a diode or fuse in the path, and which 3.3 V regulator, are
+     UNKNOWN; Joe reads the markings, 6.10). A USB 2.0 port is rated
+     500 mA (900 mA for USB 3). Our average (6.7) is 95-155 mA, well
+     inside it. Peaks are not: servo 600 mA + board and sensor ~100 mA
+     = about 700 mA for the first milliseconds of a move, about 1.06 A if a
+     Wi-Fi transmit lands at the same moment (6.6). Ports do not cut off a
+     millisecond-long peak (their over-current protection is a fuse or
+     switch set above the rating; ASSUMED), so the real limit is the
+     voltage drop, not the port:
+       dip = I x R_source. R_source = 1 m USB cable (two 28 AWG power wires,
+       2 x 0.21 ohm) + connectors + board track, about 0.5 ohm (ASSUMED;
+       0.25 and 1.0 ohm also simulated).
+       600 mA servo peak: 0.3 V -> the rail falls from 5.0 to about 4.7 V
+       (4.45 V from a port at the 4.75 V minimum).
+       With a coincident Wi-Fi peak (X1): 1.06 A x 0.5 = 0.53 V -> 4.47 V.
+     What the dip does. The ESP32-S3 runs from the board's 3.3 V regulator
+     fed from this rail. It stays in regulation while 5V > 3.3 V + its
+     dropout. For an AMS1117-class regulator (dropout up to about 1.1 V;
+     ASSUMED, the worst common type) that is 4.4 V; a low-dropout type
+     (about 0.2 V) holds down to about 3.5 V. The brown-out detector resets
+     the chip when 3V3 falls below about 2.44 V (sdkconfig
+     CONFIG_ESP_BROWNOUT_DET_LVL_SEL_7, "2.44V" in ESP-IDF v6.1's
+     Kconfig, called an estimate there). So a reset needs a 5 V rail
+     below about 3.5 V: far below the 4.45 V worst case without Wi-Fi.
+     With Wi-Fi on a 4.75 V port the worst case (about 4.2 V) can push an
+     AMS1117 just out of regulation (3V3 dips but stays above 2.44 V):
+     not a reset, but the margin is small. This is why R12 is real for X1
+     and why the regulator marking matters (6.10).
+     C1, the bulk capacitor (470 uF). A capacitor cannot fix a dip that
+     lasts several milliseconds: the time constant R_source x C is 0.24 ms
+     for 470 uF and 0.5 ohm (0.5 ms for 1000 uF), much shorter than a
+     servo move (4 ms for a 2 deg step at 2 ms/deg, APP_SERVO_SPEED_MS_PER_DEG;
+     0.18 s for the 90 deg move at start-up). What it does do is supply the
+     fast part of each current step locally, so it does not travel down
+     the shared cable and board track to the ESP32 and the HC-SR04: every
+     edge faster than the corner frequency
+       f_c = 1 / (2 pi x R_source x C) = 1 / (2 pi x 0.5 x 470 uF) = 680 Hz
+     is carried mostly by C1. The servo's motor drive switches in pulses
+     with microsecond edges, and the brushed motor's commutation ripple is
+     in the kHz range (ASSUMED: the gear ratio and motor speed are not in
+     any datasheet), both above 680 Hz. 470 uF is the bottom of PLAN D4's
+     470-1000 uF range: 1000 uF halves f_c (320 Hz) but doubles the charge
+     the board draws from the PC when the USB cable is plugged in
+     (C x 5 V = 2.35 mC at 470 uF, 5 mC at 1000 uF; the USB 2.0 spec limits
+     a device to 10 uF on VBUS at attach, section 7.2.4.1, from memory, not
+     re-checked) and is a bigger can to mount near the servo (D5). The
+     SPICE run in 6.9 compares none / 470 / 1000 uF; if 1000 uF is clearly
+     better there, we change C1 and log why.
+     Voltage rating: 16 V, over 3x the 5.25 V maximum (a 10 V part is the
+     usual minimum, 2x the rail; 16 V costs the same in a kit).
+     Polarity: + to +5V. C1 sits at the servo connector (J2), not at the
+     board (D5: "the capacitor and divider sit near the servo and sensor").
+     C2 and C3 (100 nF ceramic). An electrolytic's own inductance and ESR
+     make it a poor capacitor above about 100 kHz; a 100 nF ceramic is
+     1.6 ohm at 1 MHz and takes the motor brush noise at J2 (C2) and the
+     sensor's 40 kHz transmit burst at J1 (C3). Standard decoupling value;
+     no calculation beyond that impedance.
+
+   6.6 Wi-Fi peak current (X1, the web page)
+     ESP32-S3-WROOM-1 datasheet v1.8, Table 6-4 (TX at 100 % duty, 3.3 V,
+     25 C): 802.11b 1 Mbps @ 20.5 dBm 355 mA peak; 802.11g 54 Mbps 297 mA;
+     802.11n HT20 MCS7 286 mA; RX 95 mA (HT20). Table 6-2 asks for a
+     supply that can deliver at least 0.5 A to the module.
+     The 3.3 V regulator is linear (ASSUMED), so the same current comes
+     from the 5 V rail: +355 mA in a transmit burst, about +45-60 mA on
+     average while Wi-Fi listens (95 mA RX instead of the ~50 mA CPU-only
+     figure in 6.7). Effect: 6.5 (the worst coincident peak, ~1.06 A).
+     If X1 shows resets or a sagging 3V3, the options are lower TX power
+     (esp_wifi_set_max_tx_power) or a separate 5 V supply for the servo
+     (R12 mitigation). X1 is a stretch goal, so this is a note, not a
+     change now.
+
+   6.7 Power budget per mode (from the 5 V USB rail)
+     Assumptions (each ASSUMED unless a source is named):
+       ESP32-S3 module at 240 MHz, Wi-Fi off: 47.6 mA (dual core idle,
+         WAITI, peripheral clocks on) to 81.3 mA (both cores busy):
+         WROOM-1 datasheet v1.8, Table 6-6 (CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240).
+       Board extras (power LED, regulator quiescent current): 5 mA.
+       HC-SR04: 15 mA (ElecFreaks datasheet "working current"; used for
+         idle too, as an upper bound).
+       Divider < 0.3 mA (6.2); joystick 0.66 mA (6.4).
+       Servo: idle 10 mA; moving 250 mA (6.5). SWEEP and LOCK move 2 deg
+         per 60 ms ping at 2 ms/deg = 4 ms moving in 60 ms:
+         10 + 240 x 4/60 = 26 mA average. MANUAL at full stick:
+         APP_JOY_RATE_DEG_PER_S 90 -> 5.4 deg per ping = 10.8 ms moving:
+         10 + 240 x 10.8/60 = 53 mA.
+     Mode        average (mA)   peak (mA)    notes
+     SWEEP          95 - 128       ~700      peak = start of a step
+     LOCK           95 - 128       ~700      same step rate, narrower arc
+     MANUAL, rest   79 - 112       ~700      stick centred, servo holds
+     MANUAL, full  122 - 155       ~700      stick at full slew, 90 deg/s
+     paused           ~78           ~100     servo released, no pings
+     + Wi-Fi (X1)   +45 - 60       +355      a TX burst (6.6)
+     All averages are under a quarter of a USB 2.0 port's 500 mA. Paused
+     saves 20-50 mA (sustainability, CONCEIVE section 9), mostly CPU and
+     servo. T-POWER measures every row with a USB power meter.
+
+   6.8 Schematics
+     [Added with the schematic commits: KiCad-style drawing and KiCad
+      project.]
+
+   6.9 Circuit simulation
+     [Added with the SPICE commit.]
+
+   6.10 What the hardware must confirm, and what Joe must check
+     - B2: meter on ECHO at GPIO 9 with the sensor seeing a near object:
+       about 3.3 V when high (must be < 3.6 V). Unplug ECHO: FAILED, not
+       0 cm (already in B2).
+     - B2: the sensor starts a ping from the 3.3 V TRIG (6.3).
+     - B1: watch for brown-out resets ("Brownout detector was triggered"
+       in the log) during the start-up move and sweeps; meter (or scope)
+       on the board's 5V pin during a move: expect about 4.7 V or more
+       (6.5, 6.9).
+     - B3: raw ADC counts at full deflection on each axis (saturation at
+       one end, 6.4); whether the module has a pull-up on SW.
+     - T-POWER: average current per mode against 6.7.
+     - Read the markings: the 3.3 V regulator next to the USB port, and
+       whether there is a diode between USB VBUS and the 5V pin (6.5). A
+       diode drops about 0.3 V more and makes the dip margin smaller.
+     - Resistor colour bands: R1 brown-black-black-brown-brown (1 k, 1 %),
+       R2 red-black-black-brown-brown (2 k, 1 %), before fitting.
+
+   6.11 Sources for this section
+     - ESP32-S3-WROOM-1 & WROOM-1U datasheet v1.8 (Espressif): Tables 6-2,
+       6-3, 6-4, 6-6.
+       https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf
+     - ESP32-S3 Series datasheet v2.2 (Espressif): Table 5-6 (ADC range).
+       https://documentation.espressif.com/esp32-s3_datasheet_en.html
+     - ESP-IDF v6.1, components/esp_hw_support/power_supply/port/esp32s3/
+       Kconfig.power (brown-out levels).
+     - HC-SR04 datasheet (ElecFreaks, 2011): 5 V, 15 mA working current,
+       10 us TTL trigger. https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf
+     - Tower Pro SG90 datasheet (copy at
+       https://tams.informatik.uni-hamburg.de/lehre/2023ss/vorlesung/es/doc/sg90.pdf).
+     - Kjell & Company SG90 datasheet, item 87897:
+       https://www.kjell.com/globalassets/mediaassets/701916_87897_datasheet_en.pdf
+     - ProtoSupplies SG90 page (measured stall current):
+       https://protosupplies.com/product/servo-motor-micro-sg90/
+     - USB 2.0 specification: 500 mA per port; 10 uF at attach
+       (section 7.2.4.1, from memory, not re-checked).
+     - 28 AWG copper: about 0.21 ohm per metre (standard wire table).
 
 
 7. CASE AND MOUNT DESIGN, AND ITS IMPACT ON THE CIRCUIT (D5)  [placeholder]
