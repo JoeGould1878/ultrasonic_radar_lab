@@ -16,6 +16,8 @@
  * (28/11, kit not here yet): B3 (bringup/03_joystick) is the first run.
  * Sign: x grows to the right and y upward ONLY if the module is wired that way;
  * B3 checks, and scan_task_set_stick() assumes positive x = larger angle.
+ * B3 (3 Dec): on our module x grows to the right; since 0 deg is on the right,
+ * input_task flips it with APP_JOY_X_SIGN (-1) before scan_task_set_stick().
  */
 #pragma once
 

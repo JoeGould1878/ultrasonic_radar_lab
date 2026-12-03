@@ -227,7 +227,7 @@ One spec for both displays (D-DISPLAY): `tools/radar_view.py` (S4, I6) and the E
 
 **Geometry** (from `radar_gfx_fit` / `radar_gfx_to_xy`):
 - A half-disc with the sensor at bottom centre; 90° points straight up the screen. The max range (`APP_US_MAX_RANGE_CM`) fits the window with a margin and scales with the window size.
-- Which side 0° is on must match the bench tape marks (LAB_TESTS) and the servo mounting: fix it at B1 and note it here.
+- Which side 0° is on must match the bench tape marks (LAB_TESTS) and the servo mounting: fix it at B1 and note it here. *B1 (3 Dec): 0° is on the right and 180° on the left (180 -> 0 turns clockwise seen from above), as drawn; the stick is flipped to match (D-JOYSIGN).*
 - The scanned arc (15–165°) is drawn; outside it is greyed, so "not scanned" never looks like "empty".
 
 **Range rings and labels:** rings with cm labels (CONCEIVE section 2 "clear range rings with cm labels"), PROPOSED every 50 cm to 150 cm; bearing lines with degree labels at the arc ends and 90°.
@@ -284,6 +284,7 @@ Only decisions actually made go here, each with its reason/evidence. Everything 
 | D-GAPWAIT | 28/11 | The ping-gap wait comes after the settle, just before the ping, so move + settle fall inside `APP_US_PING_GAP_MS` as S1 models it | Wait at the loop end | Waiting at the loop end gave ~85 ms per ping and ~6.4 s per pass (SC4 fail). Evidence: S1 model; eb7d690. Joe approved. |
 | D-MODEPLAN | 28/11 | A mode change re-initialises the new plan at the servo's angle (`sweep_plan_init` / `lock_loop_init`); pause and fault changes keep the plan and the lock; the start-up M line is sent by `scan_task` (D-OWN) | New plan on every event | Keeps the lock through pause and fault, and the servo does not jump on a mode change. eb7d690. Joe approved. |
 | D-AGESLACK | 28/11 | `lock_loop`'s max bin age = one pass + one ping + `APP_LOCK_AGE_SLACK_MS` (60 ms, PROPOSED, MEASURE at I7 from the real ping-period spread) | No slack (old); 30 ms | With exactly pass + one ping, real ping jitter (a long servo move at a sector recentre) ages out the previous pass's oldest bin and a still target loses an edge; the sim's perfect timing never showed it. lock_sim re-run (01c700e): SC8, removal and false locks unchanged; cost: SECTOR_HALF jump table, half 15 / sudden 14 deg jump, kept 9 -> 8 of 10 (a stress case, not an SC). 7cdf538. Joe approved. |
+| D-JOYSIGN | 03/12 | Flip the stick x in `input_task` (`APP_JOY_X_SIGN` -1) so pushing right turns the sensor right | Turn the servo or the joystick module round; flip the display | B3: pushing right raises raw x. B1: 0° is on the right (180 -> 0 clockwise seen from above), which matches the display, but `scan_task_set_stick()` takes positive = larger angle (left), so unflipped the stick would move the sensor the wrong way. One tested constant; no wiring or mount change, so the mount (D5) cannot undo it. Evidence: `docs/evidence/logs/2026-12-03_B3_joystick.txt`, `docs/evidence/logs/2026-12-03_B1_servo_run2.txt`. T-JOY confirms on hardware. Joe approved. |
 | | | | | |
 
 ## Options under consideration (not decided)

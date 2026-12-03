@@ -430,7 +430,7 @@ def input_task(cfg):
     join(ax, 190, 90)
     arrow(ax, [d2["b"], (m, 77)], "no", (m + 1.5, 80), head=False)
     join(ax, m, 74)
-    sm = predefined(ax, m, 60, 80, 11, "scan_task_set_stick(js.x)\n(every poll, whatever the mode;\nscan_task ignores it outside MANUAL)")
+    sm = predefined(ax, m, 60, 80, 11, "scan_task_set_stick(APP_JOY_X_SIGN * js.x)\n(every poll, whatever the mode;\nscan_task ignores it outside MANUAL)")
     arrow(ax, [(m, 77), (m, 74)], head=False)
     arrow(ax, [(m, 74), sm["t"]])
     dl = process(ax, m, 42, 66, 8, f"vTaskDelay(APP_INPUT_POLL_MS)")

@@ -533,7 +533,7 @@ z
     <text style="font-weight: 700; font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f6f8b" x="385.2" y="693.122266" transform="rotate(-0 385.2 693.122266)">no</text>
    </g>
    <g id="text_15">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(314.196875 827.05625)">scan_task_set_stick(js.x)</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(273.25875 827.05625)">scan_task_set_stick(APP_JOY_X_SIGN * js.x)</text>
     <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(299.748125 837.42875)">(every poll, whatever the mode;</text>
     <text style="font-size: 8px; font-family: 'DejaVu Sans Mono'; fill: #16202b" transform="translate(287.7075 847.53625)">scan_task ignores it outside MANUAL)</text>
    </g>

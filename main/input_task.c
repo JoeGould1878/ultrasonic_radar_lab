@@ -50,7 +50,7 @@ static void input_task(void *arg)
         } else if (evt == BUTTON_EVT_LONG) {             /* [evt == BUTTON_EVT_LONG?] */
             scan_task_post_event(MODE_EVT_PAUSE_TOGGLE);
         }
-        scan_task_set_stick(js.x);                       /* [scan_task_set_stick(js.x)] */
+        scan_task_set_stick(APP_JOY_X_SIGN * js.x);      /* [scan_task_set_stick(APP_JOY_X_SIGN * js.x)] */
         vTaskDelay(pdMS_TO_TICKS(APP_INPUT_POLL_MS));    /* [vTaskDelay(APP_INPUT_POLL_MS)] */
     }
 }

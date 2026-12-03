@@ -86,6 +86,12 @@
 /* ------------------------------------------------------------ joystick ---- */
 
 #define APP_JOY_DEADZONE        0.10f /* MEASURE: fraction of full scale */
+/* Stick direction (D-JOYSIGN, 3 Dec). B3: pushing right raises raw x; B1: 0 deg
+ * is on the right (180 -> 0 turns clockwise seen from above), as the display
+ * draws it. scan_task_set_stick() takes "positive = larger angle" (leftward), so
+ * input_task multiplies x by -1: stick right turns the sensor right.
+ * Evidence: docs/evidence/logs/2026-12-03_B3_joystick.txt, 2026-12-03_B1_servo_run2.txt */
+#define APP_JOY_X_SIGN        (-1.0f) /* MEASURE (B1 + B3, 3 Dec): +1 or -1 only */
 #define APP_JOY_MODE_RATE         1   /* D-JOY: 1 = rate control, 0 = position control */
 #define APP_JOY_RATE_DEG_PER_S   90   /* MEASURE: full-stick slew speed (rate control) */
 #define APP_JOY_LONG_PRESS_MS   800
