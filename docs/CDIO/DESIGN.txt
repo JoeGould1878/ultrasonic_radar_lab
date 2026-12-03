@@ -852,8 +852,11 @@ Contents
      (C x 5 V = 2.35 mC at 470 uF, 5 mC at 1000 uF; the USB 2.0 spec limits
      a device to 10 uF on VBUS at attach, section 7.2.4.1, from memory, not
      re-checked) and is a bigger can to mount near the servo (D5). The
-     SPICE run in 6.9 compares none / 470 / 1000 uF; if 1000 uF is clearly
-     better there, we change C1 and log why.
+     SPICE run in 6.9 compares none / 470 / 1000 uF. Result: 1000 uF is
+     not better (0.02 V), so C1 stays 470 uF; and what C1 does in the
+     model is damp ringing between the cable's inductance and the small
+     capacitors when the servo's driver switches (6.9, Q2), which is the
+     reason to fit it.
      Voltage rating: 16 V, over 3x the 5.25 V maximum (a 10 V part is the
      usual minimum, 2x the rail; 16 V costs the same in a kit).
      Polarity: + to +5V. C1 sits at the servo connector (J2), not at the
@@ -933,8 +936,100 @@ Contents
      small S-expression reader, because KiCad 9's library files are
      multi-line and MC2's regexes no longer match them.
 
-   6.9 Circuit simulation
-     [Added with the SPICE commit.]
+   6.9 Circuit simulation (ngspice; closes REFLECTIONS Q4)
+     Two netlists in sim/spice/, run by sim/spice/run_spice.py with
+     ngspice-44.2 in batch mode, one parameter changed per case. Outputs in
+     docs/evidence/sim/: spice_summary.txt (the full write-up and tables),
+     spice_results.csv (every number), spice_echo_edges.png,
+     spice_servo_step.png, spice_servo_cases.png, spice_plugin.png. Re-runs
+     are byte-identical. The servo move times are read from app_config.h
+     (2 deg x 2 ms/deg = 4 ms; 90 deg start-up move = 180 ms).
+
+     Q1  Echo divider (sim/spice/echo_divider.cir)
+     Question:   is GPIO 9 <= 3.3 V (always < 3.6 V), and does the divider
+                 slow the edge enough to cost range resolution?
+     Method:     transient of a 5 V ECHO pulse through the sensor's output
+                 resistance, R1, R2 || the 45k pull-down, 2 pF pin + stray
+                 capacitance; 10 cases: tolerance corners, pull-down off,
+                 stray 0-100 pF, sensor edge 10 ns-1 us.
+     Result:     nominal 3.23 V at GPIO 9 (the hand value 3.29 V less the
+                 assumed 50 ohm sensor output resistance: 5 x 1.915k /
+                 2.965k = 3.23 V, so they agree). Highest 3.50 V (5 %
+                 resistors at 5.25 V), still under 3.6 V; 1 % high 3.41 V.
+                 Lowest 2.89 V (4.5 V rail, 1 % low), above V_IH 2.475 V.
+                 The edge reaches V_IH 28-107 ns after the sensor's edge
+                 (275 ns for a 1 us sensor edge), and both edges are
+                 delayed alike: the pulse width changes by at most 22 ns =
+                 0.004 mm of range, against 0.17 mm per timer tick and
+                 SC2's +/- 20 mm. The divider costs no range resolution.
+     Assumptions: the sensor output is an ideal pulse through 50 ohm with
+                 100 ns edges (neither is in the datasheet; 10 ns and 1 us
+                 also run); ECHO high = the 5 V rail; 10 pF stray (0-100 pF
+                 run); pull-down 45k (datasheet typical).
+     Hardware must confirm: B2, meter on ECHO at GPIO 9 while the sensor
+                 sees a near object (about 3.2-3.3 V, must be < 3.6 V);
+                 B2's tape-measure table shows any fixed offset (it would
+                 come from the sensor, not from R1/R2).
+     Changed the design: nothing; confirms R1 1k / R2 2k at 1 %.
+
+     Q2  Servo start and the 5 V rail (sim/spice/servo_supply.cir)
+     Question:   how far does the board's 5 V dip when the SG90 starts,
+                 with and without C1, and is it near a brown-out?
+     Method:     USB port behind 0.5 ohm + 1 uH; board load 100 mA + the
+                 board's own 10 uF input capacitor; C1 (with ESR and ESL)
+                 and C2 at the servo plug, 0.1 ohm from the board. Servo
+                 inrush model: the servo's driver switches a DC motor
+                 across the rail; motor = R + L in series with the
+                 mechanical analogue C || R, set so stall = 0.6 A (Kjell
+                 datasheet), running = 0.2 A (ProtoSupplies), electrical
+                 time constant 62 us, mechanical 6.7 ms. 3V3 = min(3.3 V,
+                 5V - regulator dropout). USB plugged in at t = 0, servo
+                 started at 20 ms. 13 cases: C1 none / 470 / 1000 uF,
+                 board capacitor left out, USB path 0.25 / 1.0 ohm, the
+                 180 ms start-up move, a 100 ms stall, Wi-Fi TX burst on a
+                 4.75 V port, low-dropout regulator.
+     Result:     - 2 deg step: the 5V pin dips 0.28 V without C1, 0.26 V
+                   with 470 uF, 0.24 V with 1000 uF (to about 4.7 V). This
+                   is I x R of the USB path, and it lasts as long as the
+                   motor current (milliseconds), far longer than
+                   R_source x C1 (0.24 ms), so no practical capacitor
+                   removes it (as 6.5 predicted).
+                 - The issue we found: our first model left out the
+                   board's own input capacitor. Without it and without C1,
+                   the cable's inductance rang with C2 (100 nF) when the
+                   servo's driver switched off: the 5V pin swung 4.23-5.99
+                   V and 3V3 dipped to 3.13 V. Adding C1 470 uF to the same
+                   case gave 4.69-4.95 V: its ESR damps the ringing. So
+                   C1's real job is to keep the rail calm whatever
+                   capacitance the board has (unknown: no schematic) and
+                   close to the servo whatever the wire length, not to
+                   "hold up" the rail.
+                 - Worst case (stall + Wi-Fi TX on a 4.75 V port): 5V
+                   4.29 V, 3V3 3.19 V with an AMS1117-class regulator
+                   (3.30 V with a low-dropout one). The lowest 3V3 in any
+                   case is 3.13 V; brown-out is 2.44 V, so no case resets
+                   the chip. With Wi-Fi the margin above the AMS1117's
+                   4.4 V input is gone, so 3V3 sags a little (X1 risk).
+                 - Plug-in: the PC charges the capacitors through the
+                   cable, peak 4.7 A (board capacitor only), 6.9 A
+                   (470 uF), 7.3 A (1000 uF), gone within about 1 ms
+                   (2 ms at 1000 uF). The cable resistance sets the peak.
+     Assumptions: USB path 0.5 ohm + 1 uH (0.25 / 1.0 ohm run); port
+                 5.0 V (4.75 V worst); board load 100 mA with a 10 uF input
+                 capacitor; C1 ESR 0.15 ohm, ESL 10 nH; the motor's L, C
+                 and R are not in any datasheet. Not modelled: the analog
+                 servo's real drive (pulses in each 20 ms frame, slowing
+                 near the target) and the brush commutation noise; the
+                 regulator is ideal with a fixed dropout (part unknown).
+     Hardware must confirm: B1, the log shows no "Brownout detector was
+                 triggered" during the start-up move and sweeps; a meter
+                 on the board's 5V pin during a sweep reads about 4.7 V or
+                 more (a scope would show any ringing at the servo's
+                 switching edges); T-POWER, the current per mode; read the
+                 regulator marking and look for a diode in the 5 V path.
+     Changed the design: C1 stays 470 uF (1000 uF gains 0.02 V and doubles
+                 the plug-in charge), and the reason for fitting it is now
+                 the ringing result, not the dip. 6.5 is corrected below.
 
    6.10 What the hardware must confirm, and what Joe must check
      - B2: meter on ECHO at GPIO 9 with the sensor seeing a near object:

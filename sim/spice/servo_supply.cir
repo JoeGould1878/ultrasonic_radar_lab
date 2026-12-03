@@ -1,0 +1,91 @@
+* servo_supply.cir - D4d question 2 (docs/CDIO/DESIGN.txt 6.5 and 6.9)
+*
+* Question: how far does the board's 5 V rail dip when the SG90 starts, with
+* and without the bulk capacitor C1, and is that near a brown-out?
+*
+* Supply (ASSUMED, 6.5): the PC's USB port = VUSB behind RSRC (1 m cable,
+* two 28 AWG wires + connectors + board track ~0.5 ohm) and LSRC (1 uH for
+* 1 m of cable). v5 = the board's 5V pin. RTRACK = breadboard + jumpers
+* from the board to the servo plug (ASSUMED 0.1 ohm), where C1 and C2 sit (vs).
+* Board load (ESP32-S3 board + HC-SR04, ~100 mA, DESIGN 6.7): RBOARD = 50 ohm.
+* The board's own 5 V input capacitor (regulator input; ASSUMED 10 uF ceramic,
+* 10 mohm: the Freenove schematic was not found) = CBRD; 1p removes it.
+* Wi-Fi TX burst (X1, 355 mA, WROOM-1 Table 6-4): RWIFI switched in at the
+* same moment as the servo (worst case); RWIFI = 1e9 means Wi-Fi off.
+* C1: electrolytic with ESR1 and ESL1 (ASSUMED 0.15 ohm, 10 nH for a
+* general-purpose 470 uF 16 V can); C1 = 1p is "no capacitor".
+*
+* Servo inrush model (ASSUMED, the "stated model" of DESIGN 6.9): the SG90's
+* driver switches its DC motor straight across vs (RDRV 0.5 ohm on) for TON.
+* Motor = RM + LM in series with the standard mechanical analogue CM || RLOSS
+* (CM = inertia, its voltage = back-EMF; RLOSS = friction + gear load):
+*   stall current = 4.8 V / (RDRV + RM) = 0.6 A   (Kjell datasheet "< 600 mA")
+*   running current = 4.8 V / (RDRV + RM + RLOSS) = 0.2 A (ProtoSupplies 100-250 mA)
+*   electrical time constant LM / 8 ohm = 62 us; mechanical (CM x 5.3 ohm) = 6.7 ms
+* LM and CM are not in any datasheet (ASSUMED; B1 / T-POWER measure).
+* A body diode (D1) carries the motor current when the driver switches off.
+* Stall (end stop) = CM 1 F: the motor never builds back-EMF.
+*
+* 3.3 V regulator: v33 = min(3.3, v5 - DROP), DROP 1.1 V (AMS1117-class,
+* ASSUMED worst common type; 0.2 V for a low-dropout type). The brown-out
+* detector resets the chip below about 2.44 V (sdkconfig level 7).
+*
+* Events: t = 0 USB plugged in (VUSB ramps up in 10 us, every capacitor
+* starts empty: the plug-in inrush); t = TSTART the servo starts a move.
+*
+* The tran stop time (40m) is changed by run_spice.py for the long moves.
+* Run alone: ngspice -b servo_supply.cir   (writes servo_supply.txt)
+* sim/spice/run_spice.py runs it for every case, one .param changed at a time.
+* Written by Claude (Anthropic) for Joe Gould, 3 Dec 2026.
+
+.param VUSB=5.0
+.param RSRC=0.5
+.param LSRC=1u
+.param RTRACK=0.1
+.param RBOARD=50
+.param CBRD=10u
+.param RWIFI=1e9
+.param C1V=470u
+.param ESR1=0.15
+.param ESL1=10n
+.param RM=7.5
+.param LM=0.5m
+.param CM=1.25m
+.param RLOSS=16
+.param DROP=1.1
+.param TSTART=20m
+.param TON=4m
+
+VUSB usb 0 PWL(0 0 10u {VUSB})
+RSRC usb n1 {RSRC}
+LSRC n1 v5 {LSRC}
+RBRD v5 0 {RBOARD}
+CBRD v5 cb {CBRD}
+RCB cb 0 10m
+SWIFI v5 nw ctl 0 swmod
+RWIFI nw 0 {RWIFI}
+RTRK v5 vs {RTRACK}
+C1 vs c1a {C1V}
+RESR c1a c1b {ESR1}
+LESL c1b 0 {ESL1}
+C2 vs 0 100n
+VCTL ctl 0 PULSE(0 1 {TSTART} 1u 1u {TON} 1)
+SDRV vs m1 ctl 0 swmod
+RM m1 m2 {RM}
+LM m2 m3 {LM}
+CM m3 0 {CM}
+RLOSS m3 0 {RLOSS}
+D1 0 m1 dmod
+B33 v33 0 V = min(3.3, max(0, V(v5) - {DROP}))
+R33 v33 0 1k
+.model swmod sw(vt=0.5 vh=0.1 ron=0.5 roff=1e7)
+.model dmod d(is=1e-9 n=1.5 rs=0.05)
+
+.control
+set wr_singlescale
+set wr_vecnames
+option numdgt=7
+tran 1u 40m 0 2u uic
+wrdata servo_supply.txt v(v5) v(vs) v(v33) vusb#branch lm#branch
+.endc
+.end

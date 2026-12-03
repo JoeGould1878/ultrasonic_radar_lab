@@ -1,0 +1,24 @@
+question,case,what,delay_vih_ns,delay_vil_ns,dip,i_motor_peak,i_usb_peak_move,i_usb_plugin_peak,range_err_mm,rise_10_90_ns,t_min_ms,v33_min,v5_before,v5_max,v5_min,v5_min_fast,v5_plugin_max,vmax,vs_min,width_err_ns
+Q1 echo,nominal,"5.0 V, 1k/2k, pull-down on, 12 pF, 100 ns sensor edge",34.78,32.59,,,,,-0.0003759,80.99,,,,,,,,3.229,,-2.192
+Q1 echo,no pull-down,internal pull-down off,33.75,33.1,,,,,-0.0001116,81.03,,,,,,,,3.279,,-0.6506
+Q1 echo,1% high,"USB max 5.25 V, R1 -1 %, R2 +1 %",30.62,33.95,,,,,0.0005712,80.98,,,,,,,,3.414,,3.331
+Q1 echo,1% low,"rail sagged to 4.5 V, R1 +1 %, R2 -1 %",43.9,29.58,,,,,-0.002458,81,,,,,,,,2.887,,-14.33
+Q1 echo,5% high,5 % resistors at 5.25 V,28.65,34.46,,,,,0.0009978,80.95,,,,,,,,3.504,,5.818
+Q1 echo,stray 0 pF,pin capacitance only (2 pF),28,25.81,,,,,-0.0003756,80,,,,,,,,3.229,,-2.19
+Q1 echo,stray 50 pF,long jumper / cable,62.39,59.23,,,,,-0.0004165,112,,,,,,,,3.229,,-2.429
+Q1 echo,stray 100 pF,1 m of cable to the sensor,106.5,100.3,,,,,-0.0005197,174.3,,,,,,,,3.229,,-3.03
+Q1 echo,sensor edge 10 ns,fast sensor output,12.34,11.61,,,,,-6.108e-05,19.85,,,,,,,,3.229,,-0.3562
+Q1 echo,sensor edge 1 us,slow sensor output,274.6,252.7,,,,,-0.003756,800,,,,,,,,3.229,,-21.9
+Q2 servo,"step, C1 none",2 deg step (4 ms drive),,,0.2786,0.5628,0.6563,4.695,,,0.3092,3.3,4.95,4.955,4.672,4.678,5.006,,4.616,
+Q2 servo,"step, C1 470u",2 deg step (4 ms drive),,,0.2568,0.5814,0.6127,6.948,,,1.182,3.3,4.95,4.95,4.694,4.818,4.95,,4.642,
+Q2 servo,"step, C1 1000u",2 deg step (4 ms drive),,,0.2396,0.5885,0.5783,7.297,,,1.94,3.3,4.95,4.95,4.711,4.864,4.948,,4.662,
+Q2 servo,"step, C1 none, no board cap",first model: the board's own 5 V input capacitor left out,,,0.7187,0.5628,0.6562,0.1438,,,4.003,3.132,4.95,5.992,4.232,4.677,5.039,,4.235,
+Q2 servo,"step, C1 470u, no board cap",first model: the board's own 5 V input capacitor left out,,,0.257,0.5812,0.6131,6.53,,,1.173,3.3,4.95,4.95,4.693,4.816,4.95,,4.642,
+Q2 servo,"step, Rsrc 0.25","USB path 0.25 ohm, C1 470u",,,0.1371,0.5892,0.6479,10.54,,,0.8732,3.3,4.975,4.975,4.838,4.886,4.975,,4.783,
+Q2 servo,"step, Rsrc 1.0","USB path 1.0 ohm, C1 470u",,,0.4584,0.5713,0.5565,4.112,,,1.688,3.3,4.902,4.902,4.444,4.73,4.901,,4.397,
+Q2 servo,"start-up move, C1 none",90 deg move at start-up (180 ms),,,0.2786,0.5628,0.6563,4.695,,,0.3092,3.3,4.95,4.953,4.672,4.678,5.006,,4.616,
+Q2 servo,"start-up move, C1 470u",90 deg move at start-up (180 ms),,,0.2568,0.5814,0.6127,6.948,,,1.182,3.3,4.95,4.95,4.694,4.818,4.95,,4.642,
+Q2 servo,stall 100 ms,"end stop: motor never turns, C1 470u",,,0.285,0.5916,0.6691,6.948,,,3.301,3.3,4.95,4.95,4.665,4.817,4.95,,4.608,
+Q2 servo,"step + Wi-Fi, 4.75 V port","worst case X1: low port, 355 mA TX burst at the same time",,,0.3877,0.5418,0.8695,6.6,,,1.281,3.215,4.703,4.703,4.315,4.479,4.703,,4.268,
+Q2 servo,"step + Wi-Fi, 4.75 V, LDO 0.2 V",same with a low-dropout regulator,,,0.3877,0.5418,0.8695,6.6,,,1.281,3.3,4.703,4.703,4.315,4.479,4.703,,4.268,
+Q2 servo,"stall + Wi-Fi, 4.75 V port",worst of all: stall + TX on a 4.75 V port,,,0.4149,0.5505,0.9239,6.6,,,3.357,3.188,4.703,4.703,4.288,4.478,4.703,,4.235,

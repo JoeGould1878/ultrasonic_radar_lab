@@ -1,0 +1,46 @@
+* echo_divider.cir - D4d question 1 (docs/CDIO/DESIGN.txt 6.2 and 6.9)
+*
+* Question: with the HC-SR04 (5 V version) ECHO through R1 1k / R2 2k, is
+* GPIO 9 at or below 3.3 V (and always under the 3.6 V pin limit), and how
+* slow is the edge: does the divider cost range resolution?
+*
+* Circuit = the schematic (hardware/kicad): J1 ECHO -> R1 -> GPIO9 node ->
+* R2 -> GND, plus what the schematic does not draw: GPIO 9's internal
+* pull-down (driver enables it; 45k typ, WROOM-1 datasheet v1.8 Table 6-3),
+* its pin capacitance (2 pF, same table) and the breadboard/jumper
+* capacitance (ASSUMED 10 pF).
+* The sensor's output is modelled as an ideal 0 -> VECHO pulse with rise/fall
+* TR through RS (both ASSUMED: the ElecFreaks datasheet gives neither).
+* TW = 20 us: the edges do not depend on the width, and a real 2.9 ms (50 cm)
+* echo would only make the run longer.
+*
+* Run alone: ngspice -b echo_divider.cir   (writes echo_divider.txt)
+* sim/spice/run_spice.py runs it for every case, one .param changed at a time.
+* Written by Claude (Anthropic) for Joe Gould, 3 Dec 2026.
+
+.param VECHO=5.0
+.param RS=50
+.param TR=100n
+.param R1V=1k
+.param R2V=2k
+.param RPD=45k
+.param CIN=2p
+.param CSTRAY=10p
+.param TW=20u
+
+VS src 0 PULSE(0 {VECHO} 2u {TR} {TR} {TW} 100u)
+RS src echo5 {RS}
+R1 echo5 gpio {R1V}
+R2 gpio 0 {R2V}
+RPD gpio 0 {RPD}
+CIN gpio 0 {CIN}
+CSTR gpio 0 {CSTRAY}
+
+.control
+set wr_singlescale
+set wr_vecnames
+option numdgt=7
+tran 0.2n 30u 0 0.2n
+wrdata echo_divider.txt v(src) v(echo5) v(gpio)
+.endc
+.end
